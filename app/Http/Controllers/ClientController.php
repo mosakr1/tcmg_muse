@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Concerns\ManagesRecords;
+use Illuminate\View\View;
+use App\Services\DatabaseChartData;
+
+class ClientController extends Controller
+{
+    use ManagesRecords;
+    protected string $module = 'clients';
+    public function index(Request $request, DatabaseChartData $charts): View
+    {
+        $clients = $this->records('clients');
+        $chartData = $charts->clientCharts();
+        $countries = ['مصر', 'السعودية', 'الإمارات'];
+        $clientTypes = ['أفراد', 'شركات'];
+
+        return view('clients.index', [
+            'clients' => $clients,
+            'clientsTotal' => count($clients),
+            'clientsCurrentPage' => 1,
+            'clientsLastPage' => 1,
+            'clientsBarChart' => $chartData['monthly'],
+            'nationalitiesChart' => $chartData['nationalities'],
+            'countries' => $countries,
+            'clientTypes' => $clientTypes,
+        ]);
+    }
+
+    public function update(Request $request, int $record): RedirectResponse|JsonResponse
+    {
+        $item = \App\Models\Record::where('module', 'clients')->findOrFail($record);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'country' => ['required', 'in:مصر,السعودية,الإمارات'],
+            'phone' => ['required', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'client_type' => ['required', 'in:أفراد,شركات'],
+        ]);
+
+        $item->update(['data' => $validated]);
+
+        return $this->saved($request, $item, 'تم تحديث بيانات العميل بنجاح.');
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'country' => ['required', 'in:مصر,السعودية,الإمارات'],
+            'phone' => ['required', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'client_type' => ['required', 'in:أفراد,شركات'],
+        ]);
+
+        return $this->saveRecord($request, 'clients', $validated);
+    }
+}

@@ -1,0 +1,15 @@
+TCMG - Homepage + Dashboard Step 1 integration
+
+This is an overlay patch for the existing TCMG Laravel project. It is NOT a replacement full project.
+Base used: TCMG-public-site-v2 (full dashboard project).
+Homepage source checked: the HTML and assets uploaded on 2026-12-17. The required image/CSS assets match the earlier homepage asset set byte-for-byte.
+
+Apply only after making a backup of the current project folder. Extract this ZIP into the Laravel project root and preserve folder paths.
+Then run from the project root:
+  php artisan migrate
+  php artisan optimize:clear
+  php artisan route:list --name=public.consultation
+
+The public homepage form stores visitor requests in public_consultations. The dashboard inbox is shown only to the admin when the branch selector is set to all, because public visitors do not select a branch. Internal consultations and branch data remain separate.
+
+No .env, database contents, user accounts, production site, or domain settings are included or changed.

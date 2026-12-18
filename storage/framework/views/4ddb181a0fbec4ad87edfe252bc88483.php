@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo $__env->yieldContent('title', 'TCMG Law Firm'); ?></title>
+<meta name="description" content="المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.">
+<link rel="icon" href="<?php echo e(asset('favicon.ico')); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/1e29b7f28235f968.css') . '?v=' . (@filemtime(public_path('site-reference/1e29b7f28235f968.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/664027a1e466bacd.css') . '?v=' . (@filemtime(public_path('site-reference/664027a1e466bacd.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/fb9a9af3f6f81ba5.css') . '?v=' . (@filemtime(public_path('site-reference/fb9a9af3f6f81ba5.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/4e0addf6c219a7e0.css') . '?v=' . (@filemtime(public_path('site-reference/4e0addf6c219a7e0.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/e86d6d6ce96f13c5.css') . '?v=' . (@filemtime(public_path('site-reference/e86d6d6ce96f13c5.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/9bc1ffd3896e0178.css') . '?v=' . (@filemtime(public_path('site-reference/9bc1ffd3896e0178.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/15f327d555b121c1.css') . '?v=' . (@filemtime(public_path('site-reference/15f327d555b121c1.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/c4a92e60a2620f36.css') . '?v=' . (@filemtime(public_path('site-reference/c4a92e60a2620f36.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/98d132227fc2003f.css') . '?v=' . (@filemtime(public_path('site-reference/98d132227fc2003f.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/0583c6a16f164bfc.css') . '?v=' . (@filemtime(public_path('site-reference/0583c6a16f164bfc.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/832d70a15152fa83.css') . '?v=' . (@filemtime(public_path('site-reference/832d70a15152fa83.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/aea1067069299152.css') . '?v=' . (@filemtime(public_path('site-reference/aea1067069299152.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('site-reference/e5e31263e17ad64c.css') . '?v=' . (@filemtime(public_path('site-reference/e5e31263e17ad64c.css')) ?: 1)); ?>">
+<style>
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#2b3b57 #0d152c}html::-webkit-scrollbar{width:10px;height:10px}html::-webkit-scrollbar-track{background:#0d152c}html::-webkit-scrollbar-thumb{background:#2b3b57;border-radius:10px;border:2px solid #0d152c}html::-webkit-scrollbar-thumb:hover{background:#3a4e70}html::-webkit-scrollbar-corner{background:#0d152c}body{margin:0;background:#0d152c;color:#fff;font-family:'janna reg',sans-serif}.hp .hero{background-color:#0d152c!important;background-image:radial-gradient(ellipse at 15% 20%,rgba(149,171,244,.1),transparent 55%),url('<?php echo e(asset('images/hero-waves.svg')); ?>')!important;background-repeat:no-repeat!important;background-position:0 0!important;background-size:auto,cover!important}
+@media(max-width:1191px){.hp .hero{background-size:auto,auto!important}}.tcmg-dashboard-link{font-size:13px;font-weight:700;color:#fff;padding:8px 12px;border:1px solid rgba(255,255,255,.42);border-radius:4px}.tcmg-form-alert{position:relative;z-index:1000;max-width:1100px;margin:16px auto;padding:14px 18px;border-radius:8px;text-align:center;font-weight:700}.tcmg-form-success{background:#e7f7ed;color:#17633a}.tcmg-form-error{background:#fff0f0;color:#8b1d1d}
+@media(max-width:900px){.Nav_menu__wS9Y3{display:none!important}.tcmg-mobile-close{position:fixed;top:20px;left:20px;color:white;background:none;border:0;font-size:32px}}
+
+/* top bar: navy, white transparent logo, menu sliding in from the right edge */
+.Nav_nav__o8sSc.Nav_transparent__9icSl{background-color:transparent}
+.tcmg-lang{font-size:13px;font-weight:700;color:#dfe6ef;white-space:nowrap;align-self:center}
+.tcmg-mobile-menu{position:fixed;inset:0;z-index:9990;background:#0d152c;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .6s cubic-bezier(.4,0,.2,1),visibility .6s;display:block;padding:0}
+.tcmg-mobile-menu.open{transform:none;visibility:visible}
+
+/* Menu open: the page behind is frozen so only the panel scrolls, and the page
+   is put back exactly where it was when the panel closes. */
+body.tcmg-scroll-lock{overflow:hidden!important;overscroll-behavior:none;padding-inline-end:var(--tcmg-sbw,0px)}
+body.tcmg-menu-open .tcmg-mobile-menu{z-index:10001}
+body.tcmg-menu-open .Nav_nav__o8sSc{pointer-events:none}
+/* the close X lives inside the panel, so it scrolls up with the panel's content */
+.tcmg-panel-close{position:absolute;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;z-index:5}
+.tcmg-panel-close::before,.tcmg-panel-close::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:2px;background:#fff;border-radius:2px}
+.tcmg-panel-close::before{transform:translate(-50%,-50%) translateY(var(--tcmg-xdy,0px)) rotate(45deg)}
+.tcmg-panel-close::after{transform:translate(-50%,-50%) translateY(var(--tcmg-xdy,0px)) rotate(-45deg)}
+.tcmg-mobile-close{display:none!important}
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.tcmg-mobile-menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.tcmg-mobile-menu .tcmg-menu-desk.SideNav_sideNav__5zLJI{position:static;display:block;height:auto;min-height:100%;background:transparent;overflow:visible}
+.tcmg-mobile-menu .tcmg-menu-mob.SideNavMob_sideNav__4E3Xm{position:static;display:none;height:auto;min-height:100%;background:transparent;overflow:visible}
+@media(max-width:1024px){
+ .tcmg-mobile-menu .tcmg-menu-desk.SideNav_sideNav__5zLJI{display:none}
+ .tcmg-mobile-menu .tcmg-menu-mob.SideNavMob_sideNav__4E3Xm{display:block}
+}
+.tcmg-grow{flex:1 1 auto;min-width:0}
+.tcmg-mob-lang{display:grid;place-items:center;cursor:pointer}
+.SideNav_sideLinks__sNw3G span,.SideNavMob_menuItem__MSAs2{cursor:pointer}
+.SideNav_links__hQ8p8 a,.SideNav_login__CNviT,.SideNavMob_login__M0Ixt,.SideNavMob_registerLink__r7kcN{text-decoration:none}
+.tcmg-mobile-close{display:none}
+.tcmg-mobile-login{display:flex;align-items:center;justify-content:center;width:min(1180px,calc(100% - 44px));margin:26px auto 0;background:var(--gold,#b28a55);color:#fff;font-weight:800;font-size:16px;padding:16px;text-decoration:none;border-radius:2px}
+body.tcmg-menu-open .Nav_menu__wS9Y3{opacity:0;pointer-events:none}
+body.tcmg-menu-open .Nav_logo__98dCe{opacity:0;pointer-events:none}
+body.tcmg-menu-open .page_iconsChat__S3aq4{display:none}
+body.tcmg-menu-open .Nav_side__EwZt9 > *:not([aria-label="القائمة"]){opacity:0;pointer-events:none}
+body.tcmg-menu-open .Nav_nav__o8sSc{z-index:10000;position:fixed;inset:0 0 auto 0;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+body.tcmg-menu-open .tcmg-grow{padding-inline-end:0}
+.tcmg-mobile-menu .SideNav_top__DM8Zc{padding-inline-end:0}
+body.tcmg-menu-open .SideNavMob_header__dxHtH{padding-inline-end:56px}
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"] img{display:none}
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]{position:relative}
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]::before,
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:2px;background:#fff;border-radius:2px}
+/* --tcmg-xdy is measured at open time so the X sits on the search field's centre */
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]::before{transform:translate(-50%,-50%) translateY(var(--tcmg-xdy,0px)) rotate(45deg)}
+body.tcmg-menu-open .Nav_iconBtn__C1GLi[aria-label="القائمة"]::after{transform:translate(-50%,-50%) translateY(var(--tcmg-xdy,0px)) rotate(-45deg)}
+.SideNav_logo__AAzFy img,.tcmg-menu-mob .SideNavMob_header__dxHtH img{object-fit:contain}
+/* their menu background patterns: wide on the content column, narrow on the side column and on the mobile overlay */
+.tcmg-mobile-menu .SideNav_content____PU8{position:relative;z-index:0}
+.tcmg-mobile-menu .SideNav_content____PU8::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-image:url('<?php echo e(asset('images/menu/sideleftpattern.svg')); ?>');background-size:cover;background-repeat:no-repeat;width:100%;height:100%;opacity:.2;z-index:-1}
+.tcmg-mobile-menu .SideNav_side__zTuxJ{position:relative;z-index:0}
+.tcmg-mobile-menu .SideNav_side__zTuxJ::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-image:url('<?php echo e(asset('images/menu/siderightpattern.svg')); ?>');background-size:cover;background-repeat:no-repeat;width:100%;height:100%;opacity:.2;z-index:-1}
+.tcmg-mobile-menu .SideNavMob_sideNav__4E3Xm{z-index:0}
+.tcmg-mobile-menu .SideNavMob_sideNav__4E3Xm::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-image:url('<?php echo e(asset('images/menu/siderightpattern.svg')); ?>');background-size:cover;background-repeat:no-repeat;opacity:.2;z-index:-1}
+
+/* Inline bar search, measured from the original site: the field takes the place
+   of the links, the magnifier becomes the close X, everything else stays put. */
+.tcmg-searchwrap{display:none;position:absolute;right:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;z-index:2}
+body.tcmg-bar-searchopen .tcmg-searchwrap{display:block}
+body.tcmg-bar-searchopen .Nav_menu__wS9Y3,
+body.tcmg-bar-searchopen .navlinks{position:relative}
+/* the links keep their space so the X and فروعنا do not move: they only go invisible */
+body.tcmg-bar-searchopen .Nav_menu__wS9Y3 > a{visibility:hidden}
+.tcmg-search{position:relative;height:41px;display:flex;align-items:center}
+.tcmg-search input{width:100%;height:47px;box-sizing:border-box;background:transparent;outline:none;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:10px 40px 10px 20px;
+ font-family:"janna reg",sans-serif;font-size:18px;font-weight:400;line-height:27px;color:#fff;text-align:right}
+.tcmg-search input::placeholder{color:#9ca3af;opacity:1}
+.Nav_iconBtn__C1GLi img[src*="close.svg"]{width:26px;height:26px;max-width:none;transform:scale(1.2308)}
+.tcmg-search .tcmg-search-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none}
+@media(max-width:1240px){.tcmg-searchwrap{width:560px}}
+.tcmg-searchwrap-mob{display:block;padding:16px 18px 4px}
+.tcmg-searchwrap-mob .tcmg-search{height:47px;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:0 6px}
+.tcmg-searchwrap-mob .tcmg-search input{width:100%}
+/* Nav side group, measured on the original at 1440: فروعنا, the | separator and EN
+   are 16px / weight 400 / #fff, and their separator is the character, not a rule. */
+.navlinks, .Nav_menu__wS9Y3 { color:#fff; }
+.lang, .tcmg-lang { font-size:16px; font-weight:400; color:#fff; }
+.nav-sep { width:auto; height:auto; background:none; margin:0 2px; font-size:16px; font-weight:400; line-height:24px; color:#fff; }
+.nav-sep::before { content:"|"; }/* search inside the bar at widths where the inline field cannot fit: the X lives
+   in the same flex row as the field, so their centres always match */
+.tcmg-searchwrap--bar{position:absolute;top:0;bottom:0;right:auto;left:50%;transform:translateX(-50%);width:560px;display:none;align-items:center;gap:12px;z-index:4}
+body.tcmg-bar-searchopen .tcmg-searchwrap--bar{display:flex}
+.tcmg-searchwrap--bar .tcmg-search{flex:1 1 auto;height:41px;min-width:0}
+.tcmg-searchwrap--bar .tcmg-search input{padding:10px 40px 10px 16px}
+.tcmg-search-x{flex:0 0 auto;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer}
+.tcmg-search-x img{width:32px;height:32px;max-width:none;display:block}
+@media(max-width:1240px){
+ body.tcmg-bar-searchopen .nav > *,
+ body.tcmg-bar-searchopen .Nav_nav__o8sSc > *{visibility:hidden}
+ body.tcmg-bar-searchopen .tcmg-searchwrap--bar,
+ body.tcmg-bar-searchopen .tcmg-searchwrap--bar *{visibility:visible}
+}
+
+/* Nav fits the window at every width: their bar keeps its 100px side padding only while
+   there is room for it. Below 1320 the padding shrinks and the gaps tighten, so the bar
+   can never be wider than the viewport (it was 4px wider at 1200px, which let the page
+   overflow sideways). */
+.Nav_menu__wS9Y3{min-width:0}
+.Nav_side__EwZt9{flex-shrink:0}
+@media (max-width:1319px){
+.Nav_nav__o8sSc{padding-left:40px;padding-right:40px;gap:16px}
+}
+@media (max-width:1099px){
+.Nav_nav__o8sSc{padding-left:22px;padding-right:22px;gap:12px}
+}
+@media (max-width:399px){
+.Nav_nav__o8sSc{padding-left:10px;padding-right:10px;gap:6px}
+.Nav_side__EwZt9{gap:10px;font-size:14px}
+.Nav_ctaMini__sNsKM{padding:6px 10px;font-size:13px}
+}
+.tcmg-mobile-menu .SideNav_toggle__S4t1Q{width:40px;height:41px}
+.tcmg-mobile-menu .SideNav_toggle__S4t1Q img{width:40px;height:40px}
+.Footer_centerLinks__IlzuP .Footer_boldLink__O_6qK{font-size:25px!important;font-weight:700!important;line-height:37.5px!important}
+
+main li strong, main li b, main p strong, main p b{font-size:16px!important;font-weight:700!important;line-height:28.8px!important}
+main .text-white\/75{color:rgba(255,255,255,.75)!important}
+@media(min-width:601px){a.underline[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:25px!important;font-weight:700!important;line-height:37.5px!important}}
+
+@media(min-width:601px){.page_heading__Tlv_3 h3, .page_heading__Tlv_3 h2{font-weight:100!important}}
+main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px!important;line-height:84px!important}
+
+@media(max-width:600px){
+ .lang, .tcmg-lang{font-size:14px!important;line-height:21px!important}
+ a[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:14px!important;font-weight:700!important;line-height:19.6px!important}
+}
+</style>
+<link rel="stylesheet" href="<?php echo e(asset('css/tcmg-type.css') . '?v=' . (@filemtime(public_path('css/tcmg-type.css')) ?: 1)); ?>">
+</head>
+<body>
+<?php echo $__env->yieldContent('content'); ?>
+<?php echo $__env->make('partials.tcmg-menu', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const nav=document.querySelector('nav.Nav_nav__o8sSc');
+ const menu= document.getElementById('tcmgMobileMenu');
+ const links=document.querySelector('.Nav_menu__wS9Y3');
+
+ const mobileLinks=document.getElementById('tcmgMobileLinks');
+ 
+ const menuButton=nav ? Array.from(nav.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='القائمة') : null;
+ const closeButton=menu ? menu.querySelector('.tcmg-mobile-close') : null;
+ function tcmgLockY(){return Math.round(window.scrollY||window.pageYOffset||document.documentElement.scrollTop||0);}
+ function tcmgJumpTo(y){var de=document.documentElement,pv=de.style.scrollBehavior;de.style.scrollBehavior='auto';window.scrollTo(0,y);de.style.scrollBehavior=pv;}
+ var tcmgSavedY=0;
+ // anything that still tries to move the page while the menu is open is put back
+ function tcmgPinned(){if(!document.body.classList.contains('tcmg-scroll-lock'))return;if(Math.abs(tcmgLockY()-tcmgSavedY)>1)tcmgJumpTo(tcmgSavedY);}
+ function tcmgPanelCanScroll(){return !!(menu&&menu.scrollHeight>menu.clientHeight+1);}
+ function lockScroll(){
+  if(document.body.classList.contains('tcmg-scroll-lock')) return;
+  tcmgSavedY=tcmgLockY();
+  var sbw=Math.max(0,window.innerWidth-document.documentElement.clientWidth);
+  document.documentElement.style.setProperty('--tcmg-sbw',sbw+'px');
+  document.documentElement.classList.add('tcmg-scroll-lock');
+  document.body.classList.add('tcmg-scroll-lock');
+  window.addEventListener('scroll',tcmgPinned,{passive:true});
+ }
+ function unlockScroll(){
+  if(!document.body.classList.contains('tcmg-scroll-lock')) return;
+  window.removeEventListener('scroll',tcmgPinned);
+  document.documentElement.classList.remove('tcmg-scroll-lock');
+  document.body.classList.remove('tcmg-scroll-lock');
+  tcmgJumpTo(tcmgSavedY);
+ }
+ // touch: only the panel may pan, and only when it actually has something to scroll
+ document.addEventListener('touchmove',function(e){
+  if(!document.body.classList.contains('tcmg-scroll-lock')) return;
+  if(tcmgPanelCanScroll()&&menu&&menu.contains(e.target)) return;
+  var el=e.target;
+  while(el&&el!==document.body){
+   if(el!==menu&&el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return;
+   el=el.parentElement;
+  }
+  if(e.cancelable) e.preventDefault();
+ },{passive:false});
+ function closeMenu(){if(menu){menu.classList.remove('open');menu.setAttribute('aria-hidden','true');}document.body.classList.remove('tcmg-menu-open');unlockScroll();}
+ // the close X is drawn 32x32 like the inner pages, centred on the menu's search field
+ function tcmgAlignMenuX(){
+  if(!menuButton||!menu) return 0;
+  var f=null;
+  menu.querySelectorAll('input[type="text"],input[type="search"]').forEach(function(el){if(!f&&el.getBoundingClientRect().height>0) f=el;});
+  var dy=0;
+  if(f){var fr=f.getBoundingClientRect(), br=menuButton.getBoundingClientRect();
+   if(fr.height>0&&br.height>0) dy=Math.round(((fr.top+fr.bottom)/2-(br.top+br.bottom)/2)*10)/10;}
+  menuButton.style.setProperty('--tcmg-xdy',dy+'px');
+  positionPanelX(dy);
+  return dy;
+ }
+ /* the panel's own close X sits exactly where the bar's X is, then scrolls with the panel */
+ function positionPanelX(dy){
+  var px=menu?menu.querySelector('.tcmg-panel-close'):null;
+  if(!px||!menuButton) return;
+  var br=menuButton.getBoundingClientRect();
+  px.style.width=br.width+'px'; px.style.height=br.height+'px';
+  px.style.left=br.left+'px'; px.style.top=(br.top+menu.scrollTop)+'px';
+  px.style.setProperty('--tcmg-xdy',(dy||0)+'px');
+ }
+ window.addEventListener('resize',function(){if(menu&&menu.classList.contains('open')) tcmgAlignMenuX();});
+ if(menuButton && menu){menuButton.addEventListener('click',()=>{if(menu.classList.contains('open')){closeMenu();return;}menu.classList.add('open');menu.setAttribute('aria-hidden','false');document.body.classList.add('tcmg-menu-open');tcmgAlignMenuX();});}
+document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListener('click',function(){window.location.href=el.getAttribute('data-href');});});
+ if(closeButton){closeButton.addEventListener('click',closeMenu);}
+ var panelClose=menu?menu.querySelector('.tcmg-panel-close'):null;
+ if(panelClose){panelClose.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeMenu();});}
+ if(menu){menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));}
+ const selectButton=document.querySelector('.sselect-btn');
+ const selectList=document.querySelector('.sselect-list');
+ const selectValue=document.querySelector('input[name="service"]');
+ const selectLabel=selectButton ? selectButton.querySelector('.ph') : null;
+ if(selectButton && selectList){
+   selectButton.addEventListener('click',()=>{selectList.hidden=!selectList.hidden;selectButton.setAttribute('aria-expanded',String(!selectList.hidden));});
+   selectList.querySelectorAll('[role="option"]').forEach(option=>option.addEventListener('click',()=>{const value=option.textContent.trim();if(selectValue)selectValue.value=value;if(selectLabel)selectLabel.textContent=value;selectList.querySelectorAll('[role="option"]').forEach(item=>item.setAttribute('aria-selected',String(item===option)));selectList.hidden=true;selectButton.setAttribute('aria-expanded','false');}));
+   document.addEventListener('click',e=>{if(!selectButton.contains(e.target)&&!selectList.contains(e.target)){selectList.hidden=true;selectButton.setAttribute('aria-expanded','false');}});
+ }
+ // bar background on scroll: transparent at the top, their dark state past 40px
+ var tcmgBar=document.querySelector('.Nav_nav__o8sSc');
+ if(tcmgBar){
+  var tcmgBarState=function(){
+   if(window.scrollY>40){tcmgBar.classList.add('Nav_scrolled__3_vrA');tcmgBar.classList.remove('Nav_transparent__9icSl');}
+   else{tcmgBar.classList.remove('Nav_scrolled__3_vrA');tcmgBar.classList.add('Nav_transparent__9icSl');}
+  };
+  tcmgBarState();
+  window.addEventListener('scroll',tcmgBarState,{passive:true});
+ }
+
+// inline bar search: the field takes the links' place, the magnifier turns into the X
+ (function(){
+  var bar=null,wrap=null,btnEl=null,normalIcon='',wrapBar=null;
+  var closeIcon='<img src="/images/menu/close.svg" alt="" width="26" height="26">';
+  function ensure(){
+   bar=bar||document.querySelector('nav.Nav_nav__o8sSc')||document.querySelector('header.header');
+   if(!bar) return false;
+   var host=bar.querySelector('.Nav_menu__wS9Y3')||bar.querySelector('.navlinks');
+   if(!host) return false;
+   if(!wrap||!wrap.isConnected){
+    wrap=document.createElement('div');
+    wrap.className='tcmg-searchwrap';
+    wrap.innerHTML='<div class="tcmg-search"><img class="tcmg-search-ico" src="/images/menu/searchwhite.svg" alt=""><input type="text" name="search" placeholder="كيف يمكننا مساعدتك ؟" aria-label="بحث"></div>';
+    host.insertBefore(wrap,host.firstChild);
+   }
+   return true;
+  }
+
+  // mobile: the magnifier opens the panel and the panel carries the same field
+  function ensureMob(){
+   var mob=document.querySelector('#tcmgMobileMenu .tcmg-menu-mob')||document.querySelector('.drawer');
+   if(!mob) return null;
+   var hdr=mob.querySelector('[class*="SideNavMob_header"]')||mob.querySelector('.drawer-top');
+   var w=mob.querySelector('.tcmg-searchwrap-mob');
+   if(!w){
+    w=document.createElement('div');
+    w.className='tcmg-searchwrap-mob';
+    w.innerHTML='<div class="tcmg-search"><img class="tcmg-search-ico" src="/images/menu/searchwhite.svg" alt=""><input type="text" name="search" placeholder="كيف يمكننا مساعدتك ؟" aria-label="بحث"></div>';
+    if(hdr&&hdr.parentNode===mob){hdr.insertAdjacentElement('afterend',w);}else{mob.insertBefore(w,mob.firstChild);}
+   }
+   return w;
+  }
+  function hostVisible(){var h=bar.querySelector('.Nav_menu__wS9Y3')||bar.querySelector('.navlinks');return !!(h&&h.getBoundingClientRect().width>0);}
+  function fitField(){
+   var host=bar.querySelector('.Nav_menu__wS9Y3')||bar.querySelector('.navlinks');
+   if(!host||!wrap) return;
+   var b=host.querySelector('button[aria-label="بحث"]');
+   var hr=host.getBoundingClientRect();
+   var w=b?Math.round(hr.right-b.getBoundingClientRect().right)-12:Math.round(hr.width);
+   if(w>120) wrap.style.width=Math.min(560,w)+'px';
+  }
+
+  // at widths where the inline field cannot fit, the search opens inside the bar
+  function barWrap(){
+   if(wrapBar) return wrapBar;
+   wrapBar=document.createElement('div');
+   wrapBar.className='tcmg-searchwrap--bar';
+   wrapBar.innerHTML='<div class="tcmg-search"><img class="tcmg-search-ico" src="/images/menu/searchwhite.svg" alt=""><input type="text" name="search" placeholder="كيف يمكننا مساعدتك ؟" aria-label="بحث"></div><button type="button" class="tcmg-search-x" aria-label="إغلاق البحث"><img src="/images/menu/close.svg" alt="" width="32" height="32"></button>';
+   bar.appendChild(wrapBar);
+   wrapBar.querySelector('.tcmg-search-x').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setOpen(false);});
+   return wrapBar;
+  }
+  window.tcmgSearchClose=function(){setOpen(false);};
+  function closePanel(){var m=document.getElementById('tcmgMobileMenu')||document.querySelector('.drawer');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');}document.body.classList.remove('tcmg-menu-open','nav-open');}
+  function setOpen(v){
+   document.body.classList.toggle('tcmg-bar-searchopen',v);
+   if(btnEl){btnEl.innerHTML=v?closeIcon:normalIcon;btnEl.setAttribute('aria-expanded',v?'true':'false');}
+   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); }
+  }
+  window.addEventListener('resize',function(){if(document.body.classList.contains('tcmg-bar-searchopen')) fitField();});
+  document.addEventListener('click',function(e){
+   if(!ensure()) return;
+   var btn=e.target.closest?e.target.closest('button[aria-label="بحث"]'):null;
+   var host=bar.querySelector('.Nav_menu__wS9Y3')||bar.querySelector('.navlinks');
+   var isMob=btn?(btn.classList.contains('tcmg-bar-search-m')||/Nav_showM/.test(btn.className||'')):false;
+   if(btn&&!isMob){
+    e.preventDefault();
+    if(btnEl!==btn){btnEl=btn;normalIcon=btn.innerHTML;btn.setAttribute('aria-expanded','false');}
+    setOpen(!document.body.classList.contains('tcmg-bar-searchopen'));
+    return;
+   }
+   if(btn&&isMob){
+    e.preventDefault();
+    setOpen(!document.body.classList.contains('tcmg-bar-searchopen'));
+    return;
+   }
+   if(document.body.classList.contains('tcmg-bar-searchopen')&&!bar.contains(e.target)) setOpen(false);
+  },true);
+  if(document.readyState!=='loading') ensure(); else document.addEventListener('DOMContentLoaded',ensure);
+ })();
+
+
+});
+</script>
+<script src="<?php echo e(asset('js/tcmg-nav.js') . '?v=' . (@filemtime(public_path('js/tcmg-nav.js')) ?: 1)); ?>" defer></script>
+<?php echo $__env->make('partials.cookies', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+<script>
+(function(){
+  function upd(){ document.querySelectorAll('.swiper').forEach(function(sw){ if(sw.swiper&&sw.swiper.update){ try{sw.swiper.update();}catch(e){} } }); }
+  window.addEventListener('load',function(){ setTimeout(upd,250); setTimeout(upd,1200); });
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(upd,600); });
+})();
+</script>
+<script>
+/* الأكورديون: الضغط على رأس العنصر بيفتح/يقفل المحتوى (نفس كلاس الأصل page_open) */
+(function () {
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        var h = t && t.closest ? t.closest('[class*="accordionItemHeader"]') : null;
+        if (!h) return;
+        var item = h.parentElement;
+        var c = item ? item.querySelector('[class*="accordionContent"]') : null;
+        if (!c) return;
+        c.classList.toggle('page_open__FGu6K');
+    });
+})();
+</script>
+<!-- tcmg-accordion-toggle -->
+<script>
+/* الفورمات العامة: بتبعت البيانات للسيرفر وتحفظها في قاعدة البيانات */
+(function () {
+    function label() {
+        var p = location.pathname.replace(/\/$/, '');
+        var map = {
+            '/offices': 'نموذج تواصل - الفروع',
+            '/ask-a-lawyer': 'اسأل محامي',
+            '/careers': 'التقديم على وظيفة',
+            '/internship': 'طلب تدريب',
+            '/subscriptions': 'الاشتراك في القائمة البريدية',
+            '/power-of-attorney': 'توكيل محامي'
+        };
+        return map[p] || 'نموذج الموقع';
+    }
+    function notice(form, text, ok) {
+        var box = form.querySelector('.tcmg-form-note');
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'tcmg-form-note';
+            box.style.cssText = 'margin-top:10px;font-weight:700;font-size:14px;';
+            form.appendChild(box);
+        }
+        box.textContent = text;
+        box.style.color = ok ? '#7ee2a8' : '#ff9a9a';
+    }
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        /* فورمات الموقع بس: أي فورم ليه action (زي تسجيل الدخول) بيسيب المتصفح يبعته عادي */
+        if (form.getAttribute('action')) return;
+        if (form.closest('[class*=dashboard],[class*=admin]')) return;
+        var named = form.querySelectorAll('input[name],select[name],textarea[name]');
+        if (!named.length) return;
+        e.preventDefault();
+        var fd = new FormData();
+        fd.append('form', label());
+        var hasValue = false;
+        named.forEach(function (el) {
+            if (el.type === 'checkbox') { if (el.checked) { fd.append('agree', '1'); } return; }
+            if (el.type === 'file') { if (el.files && el.files[0]) { fd.append(el.name, el.files[0]); hasValue = true; } return; }
+            if (el.value) { fd.append(el.name, el.value); hasValue = true; }
+        });
+        if (!hasValue) { notice(form, 'يرجى إدخال بياناتك أولاً.', false); return; }
+        var token = document.querySelector('meta[name="csrf-token"]');
+        fetch('/site-form', {
+            method: 'POST',
+            body: fd,
+            headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+              if (res.ok && res.j && res.j.ok) {
+                  notice(form, res.j.message || 'تم الاستلام بنجاح.', true);
+                  form.reset();
+              } else {
+                  var msg = (res.j && res.j.message) || '';
+                  if (!msg || msg.indexOf('.') > -1 && msg.indexOf(' ') === -1) {
+                      msg = 'تعذر إرسال البيانات — تأكد من البيانات وحاول مرة أخرى.';
+                  }
+                  notice(form, msg, false);
+              }
+          })
+          .catch(function () { notice(form, 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.', false); });
+    }, true);
+})();
+</script>
+<!-- tcmg-site-forms -->
+</body></html><?php /**PATH C:\xampp\htdocs\tcmg\resources\views/layouts/public-home-reference.blade.php ENDPATH**/ ?>

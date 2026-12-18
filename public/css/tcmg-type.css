@@ -1,0 +1,198 @@
+/* TCMG typography layer. One place for the site's type: Janna LT, two faces.
+   Sizes, weights and line-heights measured from tcmglaw.com at 1440.
+   Nothing here changes color, spacing, layout or shadow. */
+
+@font-face { font-family: "janna reg"; src: url("/fonts/JannaLT-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "janna bol"; src: url("/fonts/JannaLT-Bold.ttf"); font-display: swap; }
+
+/* ============ public inner pages (body.tcmg-pub) ============ */
+
+body.tcmg-pub { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+
+/* top bar */
+body.tcmg-pub .topline,
+body.tcmg-pub .topline a { font-family: "janna reg", sans-serif; font-size: 13.5px; line-height: 24px; font-weight: 400; }
+body.tcmg-pub .brand-name { font-family: "janna bol", sans-serif; font-size: 16px; font-weight: 700; line-height: 22px; }
+body.tcmg-pub .brand-name small { font-family: "janna reg", sans-serif; font-size: 10px; font-weight: 700; line-height: 14px; letter-spacing: 1.3px; }
+body.tcmg-pub .navlinks a { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; }
+body.tcmg-pub .lang { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; }
+body.tcmg-pub .nav-actions .btn { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; }
+
+/* hero */
+body.tcmg-pub .eyebrow { font-family: "janna reg", sans-serif; font-size: 15px; font-weight: 400; line-height: 27px; letter-spacing: .3px; }
+body.tcmg-pub .hero h1 { font-family: "janna bol", sans-serif; font-size: 46px; font-weight: 700; line-height: 62px; }
+body.tcmg-pub .hero p { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 32px; }
+
+/* sections */
+body.tcmg-pub .section-head h2 { font-family: "janna bol", sans-serif; font-size: 32px; font-weight: 700; line-height: 46px; }
+body.tcmg-pub .section-head p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .card h3 { font-family: "janna bol", sans-serif; font-size: 24px; font-weight: 700; line-height: 35px; }
+body.tcmg-pub .card p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .card .num { font-family: "janna bol", sans-serif; font-size: 40px; font-weight: 700; line-height: 72px; }
+body.tcmg-pub .checks li,
+body.tcmg-pub .content-section li { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 26px; }
+body.tcmg-pub .btn { font-family: "janna bol", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .step b { font-family: "janna bol", sans-serif; font-size: 40px; font-weight: 700; line-height: 72px; }
+body.tcmg-pub .step h3 { font-family: "janna bol", sans-serif; font-size: 24px; font-weight: 700; line-height: 35px; }
+body.tcmg-pub .step p,
+body.tcmg-pub .person p,
+body.tcmg-pub .office p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .person h3,
+body.tcmg-pub .office h3 { font-family: "janna bol", sans-serif; font-size: 24px; font-weight: 700; line-height: 35px; }
+body.tcmg-pub .stat strong { font-family: "janna bol", sans-serif; font-size: 40px; font-weight: 700; line-height: 72px; }
+body.tcmg-pub .stat span { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 26px; }
+body.tcmg-pub .feature-band h2 { font-family: "janna bol", sans-serif; font-size: 32px; font-weight: 700; line-height: 46px; }
+body.tcmg-pub .feature-band p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .faq summary { font-family: "janna bol", sans-serif; font-size: 20px; font-weight: 700; line-height: 30px; }
+body.tcmg-pub .faq p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .contact-info h3 { font-family: "janna bol", sans-serif; font-size: 24px; font-weight: 700; line-height: 35px; }
+body.tcmg-pub .contact-info p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .article-card h3 { font-family: "janna bol", sans-serif; font-size: 24px; font-weight: 700; line-height: 35px; }
+body.tcmg-pub .article-card p { font-family: "janna reg", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+body.tcmg-pub .article-card time { font-family: "janna reg", sans-serif; font-size: 13.5px; font-weight: 400; line-height: 24px; }
+
+/* forms */
+body.tcmg-pub .contact-form label { font-family: "janna bol", sans-serif; font-size: 15px; font-weight: 400; line-height: 27px; }
+body.tcmg-pub .contact-form input,
+body.tcmg-pub .contact-form select,
+body.tcmg-pub .contact-form textarea { font-family: "janna reg", sans-serif; font-size: 16px; font-weight: 400; line-height: 29px; }
+body.tcmg-pub .tcmg-form-alert { font-family: "janna bol", sans-serif; font-size: 15px; font-weight: 400; line-height: 27px; }
+
+/* footer */
+body.tcmg-pub .footer h4 { font-family: "janna reg", sans-serif; font-size: 25px; font-weight: 700; line-height: 37px; }
+body.tcmg-pub .footer p,
+body.tcmg-pub .footer a,
+body.tcmg-pub .footer-links a { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 27px; }
+body.tcmg-pub .copyright { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 27px; }
+
+/* menu */
+body.tcmg-pub .SideNav_sideLinks__sNw3G span,
+body.tcmg-pub .SideNavMob_menuItem__MSAs2 { font-family: "janna reg", sans-serif; font-size: 24px; font-weight: 700; line-height: 36px; }
+body.tcmg-pub .SideNav_card__LPi5z h2 { font-family: "janna bol", sans-serif; font-size: 35px; font-weight: 400; line-height: 49px; }
+body.tcmg-pub .SideNav_links__hQ8p8 a { font-family: "janna reg", sans-serif; font-size: 24px; font-weight: 400; line-height: 36px; }
+body.tcmg-pub .SideNav_login__CNviT,
+body.tcmg-pub .SideNavMob_login__M0Ixt { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 700; line-height: 27px; }
+body.tcmg-pub .SideNav_reg__i_0Ho span,
+body.tcmg-pub .SideNavMob_reg__zuLvX span { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 700; line-height: 27px; }
+body.tcmg-pub .SideNav_reg__i_0Ho a,
+body.tcmg-pub .SideNavMob_registerLink__r7kcN { font-family: "janna bol", sans-serif; font-size: 17px; font-weight: 400; line-height: 31px; }
+
+/* service pages: their larger scale */
+body.tcmg-pub .page-hero h1 { font-family: "janna bol", sans-serif; font-size: 60px; font-weight: 400; line-height: 84px; }
+body.tcmg-pub .page-hero p { font-family: "janna reg", sans-serif; font-size: 30px; font-weight: 400; line-height: 45px; }
+body.tcmg-pub .content-section h2 { font-family: "janna bol", sans-serif; font-size: 50px; font-weight: 400; line-height: 70px; }
+body.tcmg-pub .content-section p { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 32px; }
+
+/* article pages: their article scale */
+body.tcmg-pub .article-detail h1 { font-family: "janna bol", sans-serif; font-size: 60px; font-weight: 700; line-height: 60px; }
+body.tcmg-pub .article-detail h2 { font-family: "janna bol", sans-serif; font-size: 30px; font-weight: 700; line-height: 36px; }
+body.tcmg-pub .article-detail h3 { font-family: "janna reg", sans-serif; font-size: 24px; font-weight: 700; line-height: 32px; }
+body.tcmg-pub .article-detail p { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 32px; }
+body.tcmg-pub .article-detail .meta { font-family: "janna reg", sans-serif; font-size: 13.5px; font-weight: 400; line-height: 24px; }
+
+/* breakpoints, only where they change */
+@media (max-width: 1024px) {
+  body.tcmg-pub .hero h1 { font-size: 36px; line-height: 48px; }
+  body.tcmg-pub .hero p { font-size: 26px; line-height: 35px; }
+  body.tcmg-pub .section-head h2 { font-size: 32px; line-height: 46px; }
+  body.tcmg-pub .card h3 { font-size: 20px; line-height: 29px; }
+  body.tcmg-pub .card p { font-size: 16px; line-height: 29px; }
+  body.tcmg-pub .stat strong, body.tcmg-pub .step b, body.tcmg-pub .card .num { font-size: 24px; line-height: 40px; }
+  body.tcmg-pub .nav-actions .btn { font-size: 13px; line-height: 20px; }
+  body.tcmg-pub .lang { font-size: 14px; line-height: 21px; }
+  body.tcmg-pub .navlinks { display: none; }
+}
+@media (max-width: 768px) {
+  body.tcmg-pub .hero h1 { font-size: 29px; line-height: 39px; }
+  body.tcmg-pub .hero p { font-size: 19px; line-height: 30px; }
+  body.tcmg-pub .section-head h2 { font-size: 25px; line-height: 36px; }
+  body.tcmg-pub .card h3 { font-size: 24px; line-height: 35px; }
+  body.tcmg-pub .stat strong, body.tcmg-pub .step b, body.tcmg-pub .card .num { font-size: 20px; line-height: 34px; }
+  body.tcmg-pub .footer h4 { font-size: 20px; line-height: 30px; }
+  body.tcmg-pub .SideNavMob_menuItem__MSAs2 { font-size: 24px; font-weight: 700; line-height: 38px; }
+  body.tcmg-pub .article-detail h1 { font-size: 24px; line-height: 32px; }
+  body.tcmg-pub .article-detail h2 { font-size: 20px; line-height: 28px; }
+  body.tcmg-pub .article-detail p { font-size: 16px; line-height: 28px; }
+  body.tcmg-pub .page-hero h1 { font-size: 36px; line-height: 50px; }
+  body.tcmg-pub .page-hero p { font-size: 20px; line-height: 32px; }
+  body.tcmg-pub .content-section h2 { font-size: 30px; line-height: 42px; }
+}
+@media (max-width: 400px) {
+  body.tcmg-pub .footer h4 { font-size: 16px; line-height: 24px; }
+  body.tcmg-pub .footer p, body.tcmg-pub .footer a, body.tcmg-pub .footer-links a, body.tcmg-pub .copyright { font-size: 14px; line-height: 21px; }
+}
+
+
+/* article pages carry their own scale, marked by body.tcmg-article */
+body.tcmg-article .page-hero h1 { font-family: "janna bol", sans-serif; font-size: 60px; font-weight: 700; line-height: 60px; }
+body.tcmg-article .article-detail h2 { font-family: "janna bol", sans-serif; font-size: 30px; font-weight: 700; line-height: 36px; }
+body.tcmg-article .article-detail h3 { font-family: "janna reg", sans-serif; font-size: 24px; font-weight: 700; line-height: 32px; }
+body.tcmg-article .article-detail p { font-family: "janna reg", sans-serif; font-size: 18px; font-weight: 400; line-height: 32px; }
+@media (max-width: 767px) {
+  body.tcmg-article .page-hero h1 { font-size: 24px; line-height: 32px; }
+  body.tcmg-article .article-detail h2 { font-size: 20px; line-height: 28px; }
+  body.tcmg-article .article-detail p { font-size: 16px; line-height: 28px; }
+}
+
+/* ============ dashboard and login: family only ============ */
+/* He set every size, weight, line-height and spacing here himself. Only the
+   typeface changes, so nothing below touches font-size, weight, line-height,
+   letter-spacing, color or layout. */
+
+body.tcmg-dash,
+body.tcmg-dash button,
+body.tcmg-dash input,
+body.tcmg-dash select,
+body.tcmg-dash textarea,
+body.tcmg-dash optgroup,
+body.tcmg-dash table,
+body.tcmg-dash td,
+body.tcmg-dash th,
+body.tcmg-dash label,
+body.tcmg-dash h1,
+body.tcmg-dash h2,
+body.tcmg-dash h3,
+body.tcmg-dash h4,
+body.tcmg-dash h5,
+body.tcmg-dash h6,
+body.tcmg-dash small { font-family: "janna reg", sans-serif; }
+
+body.tcmg-login,
+body.tcmg-login button,
+body.tcmg-login input,
+body.tcmg-login select,
+body.tcmg-login textarea,
+body.tcmg-login label,
+body.tcmg-login h1,
+body.tcmg-login h2,
+body.tcmg-login h3,
+body.tcmg-login a,
+body.tcmg-login span,
+body.tcmg-login p { font-family: "janna reg", sans-serif; }
+
+/* the bold face, where his own markup asks for weight. Family only. */
+body.tcmg-dash h1, body.tcmg-dash h2, body.tcmg-dash h3, body.tcmg-dash h4,
+body.tcmg-dash th, body.tcmg-dash b, body.tcmg-dash strong,
+body.tcmg-dash .font-bold, body.tcmg-dash .font-semibold, body.tcmg-dash .font-extrabold { font-family: "janna bol", sans-serif; }
+
+body.tcmg-login h1, body.tcmg-login h2, body.tcmg-login h3, body.tcmg-login b, body.tcmg-login strong,
+body.tcmg-login .font-bold, body.tcmg-login .font-semibold { font-family: "janna bol", sans-serif; }
+
+/* ============ top bar width: holds the 16px links ============
+   The measured 16px links need 1342px of row; the 1180px content column
+   cannot hold them, so the bar row uses the screen width (its background
+   already spans the screen). Gaps tighten only on narrower desktops, and the
+   mobile bar steps in at 1240 instead of 1050 so nothing ever clips. */
+.header > .container { width: min(1640px, calc(100% - 44px)); }
+@media (max-width: 1400px) {
+  .navlinks { gap: 12px; }
+  .nav { gap: 16px; }
+}
+/* 1051-1240: the row can no longer hold the links, so the bar takes the mobile
+   treatment here (it already does at 1050 and below, which is untouched). */
+@media (max-width: 1240px) and (min-width: 1051px) {
+  .navlinks, .nav-sep { display: none; }
+  .nav { gap: 14px; }
+  .nav-actions .tcmg-bar-search-m { display: grid; }
+  .mobile-login { display: inline-flex; }
+}
