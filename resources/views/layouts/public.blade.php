@@ -302,4 +302,12 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="@vasset('js/tcmg-nav.js')" defer></script>
 @stack('scripts')
 @include('partials.cookies')
+
+<script>
+(function(){
+  function upd(){ document.querySelectorAll('.swiper').forEach(function(sw){ if(sw.swiper&&sw.swiper.update){ try{sw.swiper.update();}catch(e){} } }); }
+  window.addEventListener('load',function(){ setTimeout(upd,250); setTimeout(upd,1200); });
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(upd,600); });
+})();
+</script>
 </body></html>

@@ -3,42 +3,62 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\BookingCatalog;
+use App\Support\ModuleLandingPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use App\Support\ModuleLandingPage;
 
 class LoginController extends Controller
 {
-    public function showLoginForm(): View|RedirectResponse
+    public function showLoginForm(Request $request): View|RedirectResponse
     {
-        if (Auth::check()) return redirect()->to(ModuleLandingPage::url(Auth::user()));
+        if (Auth::check()) {
+            return redirect()->to($this->destination($request));
+        }
+
         return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'username' => ['required', 'string', 'max:50'],
+            'username' => ['required', 'string', 'max:190'],
             'password' => ['required', 'string'],
         ], [
-            'username.required' => 'أدخل اسم المستخدم.',
-            'password.required' => 'أدخل كلمة المرور.',
+            'username.required' => 'الرجاء ملء جميع الحقول',
+            'password.required' => 'الرجاء ملء جميع الحقول',
         ]);
 
-        $attempt = [
-            'username' => trim($credentials['username']),
+        $identifier = trim($credentials['username']);
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        if ($field === 'email') {
+            $identifier = mb_strtolower($identifier);
+        }
+
+        $flow = $request->session()->get('booking_flow', []);
+
+        if (! Auth::attempt([
+            $field => $identifier,
             'password' => $credentials['password'],
             'is_active' => true,
-        ];
-
-        if (!Auth::attempt($attempt, $request->boolean('remember'))) {
-            return back()->withErrors(['username' => 'اسم المستخدم أو كلمة المرور غير صحيحة، أو الحساب موقوف.'])->onlyInput('username');
+        ], $request->boolean('remember'))) {
+            return back()
+                ->withErrors(['username' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.'])
+                ->onlyInput('username');
         }
 
         $request->session()->regenerate();
-        return redirect()->to(ModuleLandingPage::url(Auth::user()));
+
+        if (! empty($flow['service'])) {
+            $flow['guest_email'] = null;
+            $flow['registration_complete'] = true;
+            $flow['current_step'] = 2;
+            $request->session()->put('booking_flow', $flow);
+        }
+
+        return redirect()->to($this->destination($request));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -46,6 +66,25 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
+    }
+
+    private function destination(Request $request): string
+    {
+        $flow = $request->session()->get('booking_flow', []);
+        if (! empty($flow['service'])) {
+            return route('public.payment', [
+                'service' => $flow['service'],
+                'client_type' => BookingCatalog::service($flow['service'])['client_type'],
+                'step' => 2,
+            ]);
+        }
+
+        if ($request->user()?->role === 'client') {
+            return url('/legal-advice#reserve');
+        }
+
+        return ModuleLandingPage::url(Auth::user());
     }
 }

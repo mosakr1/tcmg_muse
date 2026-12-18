@@ -141,15 +141,20 @@ body.tcmg-bar-searchopen .tcmg-searchwrap--bar{display:flex}
 
 main li strong, main li b, main p strong, main p b{font-size:16px!important;font-weight:700!important;line-height:28.8px!important}
 main .text-white\/75{color:rgba(255,255,255,.75)!important}
-@media(min-width:601px){a.underline[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:25px!important;font-weight:700!important;line-height:37.5px!important}}
+@media(min-width:601px){main section:not(.page_cookies__c55Os) a.underline[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:25px!important;font-weight:700!important;line-height:37.5px!important}}
+section.page_cookies__c55Os a[href="/privacy-policy"]{font-size:inherit!important;font-weight:400!important;line-height:inherit!important}
 
 @media(min-width:601px){.page_heading__Tlv_3 h3, .page_heading__Tlv_3 h2{font-weight:100!important}}
 main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px!important;line-height:84px!important}
 
 @media(max-width:600px){
  .lang, .tcmg-lang{font-size:14px!important;line-height:21px!important}
- a[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:14px!important;font-weight:700!important;line-height:19.6px!important}
+ main section:not(.page_cookies__c55Os) a[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:14px!important;font-weight:700!important;line-height:19.6px!important}
+ section.page_cookies__c55Os a[href="/privacy-policy"]{font-size:inherit!important;font-weight:400!important;line-height:inherit!important}
 }
+[class*="lines.svg"]{background-image:url('/assets/images/article/lines.svg')!important;background-position:center!important;background-size:cover!important}
+[class*="Subscribe.jpg"]{background-image:url('/assets/images/article/Subscribe.jpg')!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+
 </style>
 <link rel="stylesheet" href="@vasset('css/tcmg-type.css')">
 </head>
