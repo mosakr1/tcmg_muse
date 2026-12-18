@@ -1,1 +1,9 @@
+/vendor
+/node_modules
+/public/storage
+/storage/logs/*
+.env
+.env.backup
+.phpunit.result.cache
+npm-debug.log
 *.sqlite*
