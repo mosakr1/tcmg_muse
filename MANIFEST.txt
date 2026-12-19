@@ -1,0 +1,10 @@
+TCMG delta - /payment step 4: the فئة العميل field opens exactly one list
+Base: github.com/mosakr1/tcmg_muse @ 416bc71 (main). Applies over the current project.
+1 file. No vendor/, no .env, no database, no storage. ASCII paths only.
+
+resources/views/public/payment.blade.php
+  REASON: the فئة العميل field on step 4 was a native <select>, so the browser drew its own popup list on top of the field. The select is replaced by a single custom control: the field keeps its current look (same rounded box, same chevron, same label), and clicking it opens one list only - the original's options panel (dark #1a2137, radius 10, 20px 0 padding, 41px rows, 14px white text, grey active band hsla(0,0%,50%,.548)). Picking writes the value into the field and into a hidden input named client_type, which is what the wizard's step-4 continue already reads. Styles and the small script live inside this file; nothing else on the page was touched.
+  ALREADY SENT: no
+
+Options used, verbatim from the original: أفراد | مؤسسات وشركات
+Nothing else on /payment was changed: the other fields, the steps, the summary card and the payment pane are untouched.

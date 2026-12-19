@@ -1,367 +1,803 @@
 @extends('layouts.public-home-reference')
 @section('title', 'قم بحجز موعد معنا، استفد من استشارتنا القانونية بسهولة')
 @section('content')
-<style>
-.pay-wrap{background:#0e152c;color:#fff;min-height:100vh;padding:48px 0 80px;font-family:"janna reg",sans-serif}
-.pay-inner{max-width:none;margin:0 auto;padding:52px 80px 80px}
-.pay-title{font-size:50px;font-weight:400;text-align:right;margin:0 0 80px;line-height:70px}
-.pay-steps{display:flex;direction:ltr;align-items:flex-start;justify-content:center;gap:80px;margin:0 auto 56px;padding-top:50px;height:130px;max-width:1112px;position:relative}
-.pay-step{display:flex;direction:rtl;flex-direction:column;align-items:center;gap:20px;position:relative;width:60px;height:60px;border-radius:50%;flex:0 0 auto;border:1px solid #808080;box-sizing:border-box}
-.pay-step.active,.pay-step.done{border-color:transparent}
-.pay-step.active .dot{color:#000}
-.pay-step .dot{width:40px;height:40px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:700;color:#808080;background:transparent;z-index:2;line-height:1}
-.pay-step.done{background:rgba(132,95,56,.5)}
-.pay-step.active{background:#fff}
-.pay-step .lbl{position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#fff;white-space:nowrap;line-height:16px}
+<link rel="stylesheet" href="@vasset('css/tcmg-booking.css')">
+@php
+  $info = $flow['information'] ?? [];
+  $lawyerStep = $clientType === 'company' ? 2 : 3;
+  $infoStep = $clientType === 'company' ? 3 : 4;
+  $paymentStep = $clientType === 'company' ? 4 : 5;
+@endphp
+<main class="booking-wrap {{ $clientType === 'individual' && $step === 2 ? 'is-specialty-step' : '' }} {{ $step === $lawyerStep ? 'is-lawyer-step' : '' }}" dir="rtl" lang="ar">
+  <div class="booking-inner">
+    <h1 class="booking-title" id="bookingTitle">{{ $titles[$step] }}</h1>
 
-.pay-step:not(:last-child)::after{content:"";position:absolute;top:30px;left:60px;width:80px;border-top:1px dashed rgba(255,255,255,.55);z-index:0}
-.pay-body{display:flex;gap:20px;align-items:flex-start}
-.pay-main{flex:1 1 auto;min-width:0}
-.pay-side{flex:0 0 335px;max-width:335px}
-.pay-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.114);border-radius:0;padding:30px 71px;width:70%;max-width:896px;margin:0 auto;box-sizing:border-box}
-.pay-h{font-size:22px;font-weight:700;margin-bottom:24px;text-align:center}
-.pay-way{display:flex;direction:ltr;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;padding:15px;line-height:27px;text-align:center;border-radius:12px;background:#fff;color:#000;font-size:18px;font-weight:400;text-decoration:none;margin-bottom:20px;box-sizing:border-box}
-.pay-way[hidden]{display:none!important}
-.pay-way span br{display:none}
-@media(max-width:1399px){.pay-way span br{display:inline}}
-.pay-way img{width:32px;height:32px;flex:0 0 auto}
-.pay-mailfield{position:relative;margin-top:8px}
-.pay-mailfield .pay-input{height:49px;padding-left:52px}
-.pay-mailico{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
-.pay-guest{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 8px;color:#cfd3e0;cursor:pointer}
-.pay-guest-line{flex:1 1 auto;height:1px;background:rgba(255,255,255,.35)}
-.pay-guest-txt{white-space:nowrap}
-.pay-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px;border-radius:12px;background:#fff;color:#000;font-size:18px;font-weight:400;border:0;cursor:pointer;margin-top:16px;min-height:47px}
-.pay-input{width:100%;padding:16px 20px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:16px}
-.pay-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.pay-spec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:12px}
-.pay-spec .t{font-size:20px;font-weight:700}
-.pay-spec .d{font-size:14px;color:#cfd3e0;display:flex;align-items:center;gap:8px}
-.pay-spec .book{margin-top:6px;font-size:15px;color:#fff}
-.pay-lawyer{display:flex;flex-direction:row-reverse;gap:40px;border:1px solid rgba(255,255,255,.1);border-radius:17px;padding:0;align-items:center;height:250px;overflow:hidden}
-.pay-lawyer img{width:231px;height:248px;object-fit:cover;border-radius:19px;border:2px solid #fff;flex:0 0 auto}
-.pay-lawyer .nm{font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px;justify-content:center;text-align:center;margin-bottom:10px}
-.pay-lawyer .bio{font-size:14px;line-height:2;color:rgba(255,255,255,.937);text-align:center}
-.pay-field{margin-bottom:20px}
-.pay-ifield{position:relative}
-.pay-ifield .pay-ico{position:absolute;top:50%;transform:translateY(-50%);left:16px;color:#cfd3e0;pointer-events:none;font-size:18px;display:flex;align-items:center}
-.pay-ifield .pay-input{padding-left:48px;padding-right:16px}
-select.pay-input{appearance:none;-webkit-appearance:none;background-image:none}
-.pay-selwrap{position:relative}
-.pay-selwrap::after{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;border-left:1.6px solid #cfd3e0;border-bottom:1.6px solid #cfd3e0;transform:translateY(-70%) rotate(-45deg);pointer-events:none}
-.pay-field label{display:block;margin-bottom:8px;font-size:14px;color:rgba(255,255,255,.937)}
-.pay-summary{background:#fff;color:#0e152c;border-radius:10px;padding:24px}
-.pay-summary h3{font-size:18px;font-weight:700;margin-bottom:16px;text-align:center}
-.pay-summary .row{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:10px}
-.pay-summary .row.sub{border-top:1px solid #e5e5e5;padding-top:12px;margin-top:4px}
-.pay-summary .total{font-size:20px;font-weight:700;border-top:1px solid #e5e5e5;padding-top:14px;margin-top:14px;color:#0e152c}
-.pay-payblock{margin-bottom:26px}
-.pay-payblock .sub{font-size:15px;margin-bottom:10px;color:#e7e9f2}
-.pay-paybtn{display:flex;align-items:center;justify-content:center;gap:18px;background:#fff;border-radius:10px;padding:22px;border:0;width:100%;cursor:pointer}
-.pay-paybtn img{height:34px}
-.pay-terms{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0;font-size:15px}
-.pay-terms a{color:#fff;text-decoration:underline}
-.pay-note{font-size:16px;line-height:1.9;margin-bottom:22px;text-align:right}
-.pay-hide{display:none}
-@media(max-width:900px){
- .pay-inner{padding:0 18px}
- .pay-title{font-size:26px}
- .pay-step .dot{width:40px;height:40px;font-size:15px}
- .pay-step .lbl{font-size:12px}
- .pay-step:not(:last-child)::after{top:20px}
- .pay-body{flex-direction:column-reverse}
- .pay-side{flex:1 1 auto;width:100%}
- .pay-grid{grid-template-columns:repeat(2,1fr);gap:12px}
- .pay-spec{height:130px}
- .pay-lawyer{flex-direction:column;align-items:center}
- .pay-lawyer img{width:100%;max-width:240px;height:auto}
-}
-@media(max-width:600px){
- .pay-steps{gap:20px;padding-top:20px;height:100px;max-width:380px}
- .pay-step{width:50px;height:50px}
- .pay-step .dot{font-size:20px}
- .pay-step .lbl{top:54px;font-size:10px;line-height:14px}
- .pay-step:not(:last-child)::after{left:50px;width:20px;top:25px}
- .pay-title{font-size:30px}
-}
-</style>
-<div class="pay-wrap">
-  <div class="pay-inner">
-    <h1 class="pay-title" id="payTitle">تسجيل الدخول</h1>
-    <div class="pay-steps" id="paySteps">
-      @foreach(['التسجيل','التخصص','المحامي','معلومات','الدفع'] as $i => $label)
-        <div class="pay-step {{ $step > $i+1 ? 'done' : ($step === $i+1 ? 'active' : '') }}" data-step="{{ $i+1 }}">
-          <div class="dot">{!! $step > $i+1 ? '&#10003;' : $i+1 !!}</div>
-          <div class="lbl">{{ $label }}</div>
-        </div>
+    <ol class="booking-steps" id="bookingSteps" aria-label="خطوات الحجز">
+      @foreach($steps as $index => $label)
+        @php $number = $index + 1; @endphp
+        <li class="booking-step {{ $step > $number ? 'is-done' : ($step === $number ? 'is-active' : '') }}" data-step="{{ $number }}">
+          <button type="button" data-step-button="{{ $number }}" aria-label="{{ $label }}" @if($step === $number) aria-current="step" @endif>
+            @if($step > $number) <svg class="booking-step-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> @else {{ $number }} @endif
+          </button>
+          <span class="booking-step-label">{{ $label }}</span>
+        </li>
       @endforeach
-    </div>
+    </ol>
 
-    <div class="pay-body">
-      <div class="pay-main">
-        {{-- 1) تسجيل الدخول --}}
-        <section class="pay-pane" data-pane="1">
-          <div class="pay-card">
-            <div class="pay-h">التسجيل باستخدام حسابك</div>
-            <a class="pay-way" href="#" data-way="google"><img src="{{ asset('assets/icons/payment/google.svg') }}" alt="Google"><span>تسجيل الدخول بـــ <br>Google</span></a>
-            <a class="pay-way" href="#" data-way="apple" data-apple hidden><img src="{{ asset('assets/icons/payment/apple.svg') }}" alt="Apple"><span>تسجيل الدخول بـــ <br>Apple</span></a>
-            <a class="pay-way" href="#" data-way="facebook"><img src="{{ asset('assets/icons/payment/facebook.svg') }}" alt="Facebook"><span>تسجيل الدخول بـــ <br>Facebook</span></a>
-            <a class="pay-way" href="#" data-way="email"><img src="{{ asset('assets/icons/payment/email.svg') }}" alt="Email"><span>تسجيل الدخول بـــ <br>Email</span></a>
-            <div class="pay-mailfield">
-              <input class="pay-input" type="email" id="payEmail" placeholder="البريد الالكتروني">
-              <svg class="pay-mailico" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="19" height="14" rx="2.5" stroke="#cfd3e0" stroke-width="1.6"/><path d="m3 7 8.1 5.6a1.6 1.6 0 0 0 1.8 0L21 7" stroke="#cfd3e0" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </div>
-            <div class="pay-guest" id="payGuest"><span class="pay-guest-line"></span><span class="pay-guest-txt">تابع كضيف</span><span class="pay-guest-line"></span></div>
-            <button type="button" class="pay-next" id="payNext1">المتابعة <span>&#8592;</span></button>
+    {{-- 1) التسجيل --}}
+    <section class="booking-pane" data-pane="1" @if($step !== 1) hidden @endif>
+      <div class="booking-auth-card">
+        <div class="page_registerCard__ZSNDb" id="bookingAuthChoices"><div>
+          <span class="page_header___1il5">التسجيل باستخدام حسابك</span>
+          <form onsubmit="return false" autocomplete="off">
+          <div class="booking-form-error" id="bookingSocialError" role="alert"></div>
+          <div class="booking-social">
+            <button class="page_registerWay__nc3ti" type="button" data-social="google"><span>التسجيل باستخدام جوجل</span><img src="{{ asset('assets/icons/payment/google.svg') }}" alt="" width="24" height="24">
+            </button>
+            <button class="page_registerWay__nc3ti" type="button" data-social="facebook"><span>التسجيل باستخدام فيسبوك</span><img src="{{ asset('assets/icons/payment/facebook.svg') }}" alt="" width="24" height="24">
+            </button>
+            <button class="page_registerWay__nc3ti" type="button" id="bookingEmailChoice"><span>التسجيل باستخدام البريد الإلكتروني</span><img src="{{ asset('assets/icons/payment/email.svg') }}" alt="" width="24" height="24">
+            </button>
           </div>
-        </section>
 
-        {{-- 2) اختيار التخصص --}}
-        <section class="pay-pane pay-hide" data-pane="2">
-          <div class="pay-grid">
-            @foreach($specialties as $s)
-              <div class="pay-spec" data-spec="{{ $s['title'] }}">
-                <div class="t">{{ $s['title'] }}</div>
-                <div class="d"><span class="radio">&#9711;</span> {{ $s['desc'] }}</div>
-                <div class="book">احجز الان &#8592;</div>
+          </form>
+          <p class="booking-divider"><span>تابع كضيف</span></p>
+          <form class="booking-guest" id="bookingGuestForm" novalidate autocomplete="off">
+            <div class="page_inpContainer__RQmDn">
+              <div class="page_inp__2OWrr">
+                <input class="booking-input" type="email" name="email" placeholder="البريد الالكتروني" autocomplete="off" value="">
+                <div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div>
               </div>
-            @endforeach
-          </div>
-        </section>
+              <div class="booking-error" data-error-for="email"></div>
+            </div>
+            <button class="page_registerWay__nc3ti" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+          </form>
+        </div></div>
 
-        {{-- 3) المحامي --}}
-        <section class="pay-pane pay-hide" data-pane="3">
-          <div style="max-width:720px;margin:0 auto">
-          <div class="pay-lawyer">
-            <img src="{{ asset($lawyer['image']) }}" alt="{{ $lawyer['name'] }}">
-            <div>
-              <div class="nm"><span style="font-size:14px">&#9673;</span> {{ $lawyer['name'] }}</div>
-              <div class="bio">{{ $lawyer['bio'] }}</div>
+        <div class="page_registerCard__ag1Aa" id="bookingEmailLogin" hidden><div>
+          <span class="page_header__KJH0e">مرحبًا بك في المجموعة التجارية والبحرية للمحاماة</span>
+          <div class="booking-form-error" id="bookingLoginError" role="alert"></div>
+          <form id="bookingLoginForm" novalidate autocomplete="off">
+            <div class="page_inpContainer__RQmDn">
+              <div class="page_inp__2OWrr">
+                <input class="booking-input" type="email" name="email" placeholder="البريد الالكتروني" autocomplete="off">
+                <div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div>
+              </div>
+              <div class="booking-error" data-error-for="email"></div>
             </div>
-          </div>
-          <button type="button" class="pay-next" id="payNext3">المتابعة <span>&#8592;</span></button>
-          </div>
-        </section>
-
-        {{-- 4) معلومات إضافية --}}
-        <section class="pay-pane pay-hide" data-pane="4">
-          <div class="pay-note">يرجى إدخال بيانات بشكل صحيح وسيتم التواصل خلال ساعة من الحجز في خلال مواعيد العمل الرسمية من 9 صباحًا لـ 11 مساءًا</div>
-          <div class="pay-field">
-            <label>الاسم بالكامل</label>
-            <div class="pay-ifield">
-              <input class="pay-input" type="text" name="name" placeholder="الاسم بالكامل">
-              <span class="pay-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
+            <div class="page_inpContainer__RQmDn">
+              <div class="page_inp__2OWrr">
+                <input class="booking-input" type="password" name="password" placeholder="كلمة السر" autocomplete="off">
+                <div><button class="booking-eye" type="button" data-toggle-password aria-label="إظهار كلمة السر"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div>
+              </div>
+              <div class="booking-error" data-error-for="password"></div>
+              <a class="self-start" href="{{ route('password.reset') }}">نسيت كلمة المرور؟</a>
             </div>
-          </div>
-          <div class="pay-field">
-            <label>رقم الهاتف</label>
-            <div class="pay-ifield">
-              <input class="pay-input" type="text" name="phone" placeholder="رقم الهاتف">
-              <span class="pay-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
-            </div>
-          </div>
-          <div class="pay-field">
-            <label>فئة العميل (اختر النوع)</label>
-            <div class="pay-selwrap"><select class="pay-input" name="client_type">
-              <option value="">فئة العميل</option>
-              <option value="أفراد">أفراد</option>
-              <option value="مؤسسات وشركات">مؤسسات وشركات</option>
-            </select></div>
-          </div>
-          <div class="pay-field">
-            <label>التخصص</label>
-            <div class="pay-ifield">
-              <input class="pay-input" type="text" id="paySpec" value="جنائي" readonly>
-              <span class="pay-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 7h14M7 7l-4 8h8L7 7zm10 0l-4 8h8l-4-8z"/></svg></span>
-            </div>
-          </div>
-          <div class="pay-field">
-            <label>موضوع الاستشارة</label>
-            <div class="pay-ifield">
-              <textarea class="pay-input" name="topic" rows="6" placeholder="اكتب استشارتك هنا"></textarea>
-              <span class="pay-ico" style="top:18px">؟</span>
-            </div>
-          </div>
-          <label class="pay-terms" style="justify-content:flex-start">
-            <input type="checkbox" id="payNews" checked> اود الأشتراك في القائمة البريدية
-          </label>
-          <button type="button" class="pay-next" id="payNext4">المتابعة <span>&#8592;</span></button>
-        </section>
-
-        {{-- 5) الدفع --}}
-        <section class="pay-pane pay-hide" data-pane="5">
-          <div class="pay-note">الدفع عن طريق (اختر الطريقة المفضلة لك)</div>
-          <div class="pay-payblock">
-            <div class="sub">الدفع بالبطاقة الائتمانية أو المحفظة الإلكترونية</div>
-            <button type="button" class="pay-paybtn" data-method="card" style="direction:ltr">
-              <img src="{{ asset('assets/icons/footer/apple-pay.svg') }}" alt="Apple Pay">
-              <img src="{{ asset('assets/icons/footer/master.svg') }}" alt="Mastercard">
-              <img src="{{ asset('assets/icons/footer/visa.svg') }}" alt="VISA">
-            </button>
-          </div>
-          <div class="pay-payblock">
-            <div class="sub">الدفع عن طريق انستا باي</div>
-            <button type="button" class="pay-paybtn" data-method="instapay">
-              <img src="{{ asset('assets/icons/footer/INsta.svg') }}" alt="InstaPay" style="width:340px;height:auto;max-height:96px">
-            </button>
-          </div>
-          <label class="pay-terms">
-            <input type="checkbox" id="payTerms" checked>
-            أوافق على <a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a> و <a href="{{ url('/terms') }}">شروط الخدمة</a>
-          </label>
-          <div id="payResult" class="pay-note" style="text-align:center"></div>
-        </section>
+            <button class="page_registerWay__4e6DI" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+            <p class="page_footer__GBX_b"><span>أول مرة لك هنا ؟</span><a class="mx-3" href="{{ route('signup') }}">تسجيل حساب جديد</a></p>
+          </form>
+        </div></div>
       </div>
+    </section>
 
-      <aside class="pay-side" id="paySide">
-        <div class="pay-summary">
-          <h3>ملخص الاستشارة</h3>
-          <div class="row"><span>{{ $serviceLabel }}</span><span>EGP {{ $price }}</span></div>
-          <div class="row"><span>الجلسات : 1</span><span></span></div>
-          <div class="row sub"><span>الاجمالي الجزئي</span><span>EGP {{ $subtotal }}</span></div>
-          <div class="row"><span>ضريبة قيمة مضافة (10%)</span><span>EGP {{ $vat }}</span></div>
-          <div class="row total"><span>الاجمالي</span><span>EGP {{ $total }}</span></div>
+    @if($clientType === 'individual')
+      {{-- 2) التخصص --}}
+      <section class="booking-pane" data-pane="2" @if($step !== 2) hidden @endif>
+        <div class="booking-specialties">
+          @foreach($specialties as $specialty)
+            <button type="button" class="booking-specialty {{ ($flow['specialty'] ?? null) === $specialty['title'] ? 'is-selected' : '' }}" data-specialty="{{ $specialty['title'] }}">
+              <h2>{{ $specialty['title'] }}</h2>
+              <span class="booking-specialty-desc"><span class="booking-radio" aria-hidden="true"></span><span>{{ $specialty['desc'] }}</span></span>
+              <span class="booking-book-now"><span>احجز الان</span><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></span>
+            </button>
+          @endforeach
         </div>
-      </aside>
-    </div>
+        <div class="booking-form-error" id="bookingSpecialtyError" role="alert" ></div>
+      </section>
+    @endif
+
+    {{-- المحامي --}}
+    <section class="booking-pane" data-pane="{{ $lawyerStep }}" @if($step !== $lawyerStep) hidden @endif>
+      <div class="booking-lawyer-wrap">
+        <div class="booking-lawyer">
+          <img src="{{ asset($lawyer['image']) }}" alt="{{ $lawyer['name'] }}">
+          <div class="booking-lawyer-copy">
+            <h2 class="booking-lawyer-name"><span class="booking-radio" aria-hidden="true"></span>{{ $lawyer['name'] }}</h2>
+            <p class="booking-lawyer-bio">{{ $lawyer['bio'] }}</p>
+          </div>
+        </div>
+        <div class="booking-form-error" id="bookingLawyerError" role="alert" ></div>
+        <div class="booking-actions">
+          <button class="page_registerWay__EGjtz booking-lawyer-next" type="button" id="bookingLawyerNext">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+        </div>
+      </div>
+    </section>
+
+    {{-- معلومات --}}
+    <section class="booking-pane" data-pane="{{ $infoStep }}" @if($step !== $infoStep) hidden @endif>
+      <div class="page_additionalInfo__gHRSx">
+        <div class="page_formPage__i0waQ"><form id="bookingInfoForm" novalidate autocomplete="off">
+          <p>يرجى إدخال بياناتك بشكل صحيح وسيتم التواصل خلال ساعة من الحجز في خلال مواعيد العمل الرسمية من 9 صباحًا لـ 11 مساءًا</p>
+          <div class="page_inpContainer__RQmDn">
+            <label for="bookingName">الاسم بالكامل</label>
+            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingName" name="name" type="text" autocomplete="off" placeholder="الاسم بالكامل" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div>
+            <div class="booking-error" data-error-for="name"></div>
+          </div>
+          <div class="page_inpContainer__RQmDn">
+            <div class="booking-phone-label-row">
+              <label for="bookingPhone">رقم الهاتف</label>
+              @if($service === 'phone')
+              <span class="booking-phone-help" data-phone-help>
+                <button type="button" class="booking-phone-note" aria-label="تنبيه بخصوص التواصل عبر الهاتف" aria-describedby="bookingPhoneNote" aria-expanded="false">!</button>
+                <span class="booking-phone-tooltip" id="bookingPhoneNote" role="tooltip">
+                  <span>إذا كنت تواجه صعوبة في التواصل عبر الهاتف، يمكنك حجز اجتماع عبر الإنترنت بدلاً من ذلك.</span>
+                  <a href="/payment?service=online&client_type=individual&step=1">حجز اجتماع اونلاين</a>
+                </span>
+              </span>
+              @endif
+            </div>
+            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingPhone" name="phone" type="tel" autocomplete="off" placeholder="رقم الهاتف" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div>
+            <div class="booking-error" data-error-for="phone"></div>
+          </div>
+          @php $selectedClientCategory = ''; @endphp
+          <div class="page_container__4_LSj booking-client-category-dropdown" data-client-category-dropdown>
+            <span class="page_label__vuoWt" id="bookingClientCategoryLabel">فئة العميل (اختر النوع)</span>
+            <div class="booking-sector-control booking-client-category-control">
+              <button class="page_heading__OXF6h booking-sector-button booking-client-category-button" id="bookingClientCategoryButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="bookingClientCategoryOptions" aria-labelledby="bookingClientCategoryLabel bookingClientCategoryValue"><h3 class="{{ $selectedClientCategory ? '' : 'is-placeholder' }}" id="bookingClientCategoryValue">{{ $selectedClientCategory ?: 'فئة العميل' }}</h3><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_arrow-down-drop.svg') }}"></button>
+              <ul class="page_options__UpTYM booking-sector-options booking-client-category-options" id="bookingClientCategoryOptions" role="listbox" aria-labelledby="bookingClientCategoryLabel" hidden>@foreach(['أفراد', 'مؤسسات وشركات'] as $category)<li id="booking_client_category_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="{{ $selectedClientCategory === $category ? 'true' : 'false' }}" data-value="{{ $category }}">{{ $category }}</li>@endforeach</ul>
+            </div>
+            <input id="bookingClientCategory" name="client_category" type="hidden" value="{{ $selectedClientCategory }}">
+            <div class="booking-error" data-error-for="client_category"></div>
+          </div>
+          @if($clientType === 'individual')
+          <div class="page_inpContainer__RQmDn">
+            <label for="bookingSpecialty">التخصص</label>
+            <div class="page_inp__2OWrr"><input id="bookingSpecialty" type="text" readonly value="{{ $flow['specialty'] ?? '' }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/category.png') }}"></div></div>
+          </div>
+          @endif
+          @if($service === 'office')
+          <div class="page_inpContainer__RQmDn"><label for="bookingConsultationAt">وقت الإستشارة</label><div class="page_inp__2OWrr"><input id="bookingConsultationAt" name="consultation_at" type="date" value="" autocomplete="off"></div><div class="booking-error" data-error-for="consultation_at"></div></div>
+          <p>موقع المكتب: القاهرة الجديدة، التجمع الخامس، شارع التسعين، مبنى 17B، الدور الأول، القاهرة، مصر</p>
+          @endif
+          <div class="page_inpContainer__RQmDn">
+            <label for="bookingTopic">موضوع الإستشارة</label>
+            <div class="page_inp__zeXmY"><textarea class="booking-input" id="bookingTopic" name="topic" placeholder="اكتب استشاراتك هنا"></textarea><span>؟</span></div>
+            <div class="booking-error" data-error-for="topic"></div>
+          </div>
+          <div class="page_checkWrapper__6Crll"><label class="page_checkBox__70lHC"><input type="checkbox" name="newsletter" value="1" checked><span>اود الأشتراك في القائمة البريدية</span></label></div>
+          <div class="booking-actions">
+            <button class="page_registerWay__EGjtz" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+          </div>
+        </form></div>
+        @include('public.partials.booking-summary')
+      </div>
+    </section>
+
+    {{-- الدفع --}}
+    <section class="booking-pane" data-pane="{{ $paymentStep }}" @if($step !== $paymentStep) hidden @endif>
+      <div class="page_followPayment__IZ5u1 booking-payment-layout">
+        <div class="page_formPage__MrfMm booking-payment-panel">
+          <p class="booking-payment-note"><span class="booking-payment-note-strong">الدفع عن طريق</span> <span>(اختر الطريقة المفضلة لك)</span></p>
+          <div class="page_paymentParent__dS_v2 booking-payment-methods">
+          <div class="page_paymentLogo__yw7rW booking-payment-method"><div>
+            <span class="booking-payment-method-label">الدفع بالبطاقة الائتمانية أو المحفظة الالكترونية</span><p>
+            <button class="booking-pay-btn booking-pay-btn-card" type="button" data-payment-method="card" dir="ltr" aria-label="الدفع بالبطاقة أو المحفظة">
+              <span class="booking-payment-logo booking-payment-logo-apple" aria-hidden="true"><img src="{{ asset('assets/icons/footer/apple-pay.svg') }}" alt=""></span>
+              <span class="booking-payment-logo booking-payment-logo-master" aria-hidden="true"><span class="booking-payment-master-mark"><img src="{{ asset('assets/icons/footer/master.svg') }}" alt=""></span><span class="booking-payment-master-text">mastercard</span></span>
+              <span class="booking-payment-logo booking-payment-logo-visa" aria-hidden="true"><img src="{{ asset('assets/icons/footer/visa.svg') }}" alt=""></span>
+            </button></p></div>
+          </div>
+          <div class="page_paymentLogo__yw7rW booking-payment-method"><div>
+            <span class="booking-payment-method-label">الدفع عن طريق انستا باي</span><p>
+            <button class="booking-pay-btn booking-pay-btn-instapay" type="button" data-payment-method="instapay" aria-label="الدفع عن طريق انستا باي">
+              <img class="instapay-logo" src="{{ asset('assets/icons/payment/instapay-logo.png') }}" alt="">
+            </button></p></div>
+          </div></div>
+          <div class="page_checkWrapper__6Crll booking-payment-terms"><label class="page_checkBox__70lHC">
+            <input type="checkbox" id="bookingTerms" checked>
+            <span>أوافق على <a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a> و <a href="{{ url('/cookies') }}">شروط الخدمة</a></span>
+          </label></div>
+          <div class="booking-error" id="bookingTermsError"></div>
+          <div class="booking-success" id="bookingPaymentSuccess" role="status"></div>
+          <div class="booking-form-error" id="bookingPaymentError" role="alert"></div>
+        </div>
+        @include('public.partials.booking-summary')
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="booking-notice" id="bookingNotice" role="dialog" aria-modal="true" aria-labelledby="bookingNoticeTitle" @if(!$showNotice) hidden @endif>
+  <div class="booking-notice-card">
+    <h2 id="bookingNoticeTitle">تنبيه</h2>
+    <p>نود لفت انتباهكم إلى أن الاستشارة القانونية التي ستتلقونها ستكون مبنية على القوانين المصرية السارية.</p>
+    <button type="button" id="bookingNoticeContinue">متابعة</button>
   </div>
 </div>
 
-<div id="payReceiptModal" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,15,35,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center">
-  <div style="background:#fff;color:#0e152c;border-radius:20px;padding:40px 32px 28px;width:min(420px,92vw);position:relative;text-align:center">
-    <button type="button" id="payModalClose" style="position:absolute;top:14px;left:14px;border:0;background:transparent;font-size:26px;cursor:pointer;color:#0e152c;line-height:1">&#10005;</button>
-    <div style="font-size:16px;margin-bottom:22px">يرجى إرفاق إيصال التحويل لتأكيد موعدك مع المحامي.</div>
-    <label for="payReceipt" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f1f2f6;border-radius:10px;height:270px;cursor:pointer">
-      <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#9aa0b4" stroke-width="1.4"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15l-5-5L5 20"/></svg>
-      <div style="font-size:13px;color:#9aa0b4" id="payReceiptLabel">رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي</div>
-      <input type="file" id="payReceipt" accept="image/*" style="display:none">
+<div class="booking-modal" id="bookingReceiptModal" role="dialog" aria-modal="true" aria-labelledby="bookingReceiptTitle">
+  <div class="page_uploadImgModal__ZylE9">
+    <button class="booking-modal-close" type="button" id="bookingReceiptClose" aria-label="إغلاق">×</button>
+    <h2 id="bookingReceiptTitle">إرفاق إيصال التحويل</h2>
+    <p>يرجى إرفاق إيصال التحويل لتأكيد موعدك مع المحامي.</p>
+    <label class="booking-receipt" for="bookingReceipt">
+      <span style="font-size:64px" aria-hidden="true">▧</span>
+      <span id="bookingReceiptLabel">رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي</span>
+      <input type="file" id="bookingReceipt" accept="image/*">
     </label>
-    <button type="button" id="payModalNext" style="margin-top:24px;background:#0e152c;color:#fff;border:0;border-radius:8px;padding:12px 28px;font-size:17px;font-weight:700;cursor:pointer">المتابعة &#8592;</button>
-    <div id="payModalResult" style="margin-top:12px;font-size:14px"></div>
+    <div class="booking-error" id="bookingReceiptError"></div>
+    <button type="button" id="bookingReceiptNext">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></button>
+    <div class="booking-success" id="bookingReceiptSuccess" role="status"></div>
   </div>
 </div>
 
 <script>
 (function () {
-    var step = {{ $step }};
-    var titles = {1:'تسجيل الدخول',2:'إختيار التخصص',3:'المحامي المتاح للتخصص المطلوب',4:'معلومات إضافية',5:'متابعة الدفع'};
-    var state = {email:'', specialty:'جنائي', service:'{{ $service }}', client_type:'', name:'', phone:'', topic:''};
-
-    function render(n) {
-        step = n;
-        document.getElementById('payTitle').textContent = titles[n];
-        document.querySelectorAll('.pay-pane').forEach(function (p) {
-            p.classList.toggle('pay-hide', +p.dataset.pane !== n);
-        });
-        var side = document.getElementById('paySide');
-        if (side) side.style.display = (n >= 4) ? '' : 'none';
-        document.querySelectorAll('.pay-step').forEach(function (s) {
-            var i = +s.dataset.step;
-            s.classList.toggle('done', n > i);
-            s.classList.toggle('active', n === i);
-            s.querySelector('.dot').innerHTML = (n > i)
-                ? '<img src="{{ asset('assets/icons/payment/correct.svg') }}" alt="Step ' + i + '" style="width:22px;height:22px">'
-                : i;
-        });
-        try { history.replaceState(null, '', location.pathname + '?step=' + n); } catch (e) {}
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  var config = {
+    step: {{ $step }},
+    maxStep: {{ $maxStep }},
+    service: @json($service),
+    clientType: @json($clientType),
+    titles: @json($titles),
+    urls: {
+      notice: @json(route('public.payment.notice')),
+      guest: @json(route('public.payment.guest')),
+      login: @json(route('public.payment.login')),
+      social: @json(url('/payment/social')),
+      specialty: @json(route('public.payment.step.specialty')),
+      lawyer: @json(route('public.payment.step.lawyer')),
+      information: @json(route('public.payment.step.information')),
+      confirm: @json(route('public.payment.confirm')),
+      checkout: @json(route('public.payment.checkout'))
     }
+  };
+  var currentStep = config.step;
+  var maxStep = config.maxStep;
+  var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-    document.getElementById('payNext1').addEventListener('click', function () {
-        var e = document.getElementById('payEmail');
-        state.email = e ? e.value.trim() : '';
-        render(2);
-    });
-    document.getElementById('payGuest').addEventListener('click', function () { render(2); });
-    document.querySelectorAll('.pay-spec').forEach(function (card) {
-        card.addEventListener('click', function () {
-            state.specialty = card.dataset.spec;
-            var f = document.getElementById('paySpec');
-            if (f) f.value = state.specialty || 'جنائي';
-            render(3);
-        });
-    });
-    document.getElementById('payNext3').addEventListener('click', function () { render(4); });
-    document.getElementById('payNext4').addEventListener('click', function () {
-        var nm = document.querySelector('[name=name]'), ph = document.querySelector('[name=phone]'),
-            ct = document.querySelector('[name=client_type]'), tp = document.querySelector('[name=topic]');
-        state.name = nm ? nm.value.trim() : '';
-        state.phone = ph ? ph.value.trim() : '';
-        state.client_type = ct ? ct.value : '';
-        state.topic = tp ? tp.value.trim() : '';
-        if (!state.name) { alert('يرجى إدخال الاسم بالكامل.'); return; }
-        if (!state.phone) { alert('يرجى إدخال رقم الهاتف.'); return; }
-        render(5);
-    });
-
-    function submit(method, file, cb) {
-        var body = new FormData();
-        body.append('email', state.email);
-        body.append('name', state.name);
-        body.append('phone', state.phone);
-        body.append('client_type', state.client_type);
-        body.append('specialty', state.specialty);
-        body.append('topic', state.topic);
-        body.append('service', state.service);
-        body.append('payment_method', method);
-        if (document.getElementById('payNews').checked) body.append('newsletter', '1');
-        if (file) body.append('receipt', file);
-        var token = document.querySelector('meta[name="csrf-token"]');
-        fetch('{{ route('public.payment.confirm') }}', {
-            method: 'POST', body: body,
-            headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
-        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-          .then(function (res) {
-              var ok = res.ok && res.j.ok;
-              var msg = ok ? res.j.message : ((res.j && res.j.message) || 'تعذر إتمام الحجز، حاول مرة أخرى.');
-              if (cb) { cb(ok, msg); return; }
-              var box = document.getElementById('payResult');
-              box.textContent = msg;
-              box.style.color = ok ? '#7ee2a8' : '#ff9a9a';
-          })
-          .catch(function () {
-              if (cb) { cb(false, 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.'); return; }
-              var box = document.getElementById('payResult');
-              box.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
-              box.style.color = '#ff9a9a';
-          });
-    }
-
-    var modal = document.getElementById('payReceiptModal');
-    document.getElementById('payModalClose').addEventListener('click', function () { modal.style.display = 'none'; });
-    document.getElementById('payReceipt').addEventListener('change', function () {
-        var f = this.files && this.files[0];
-        document.getElementById('payReceiptLabel').textContent = f ? f.name : 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
-    });
-    document.getElementById('payModalNext').addEventListener('click', function () {
-        var f = document.getElementById('payReceipt');
-        if (!f.files || !f.files[0]) {
-            document.getElementById('payModalResult').textContent = 'يرجى إرفاق صورة التحويل أولاً.';
-            document.getElementById('payModalResult').style.color = '#c0392b';
-            return;
-        }
-        submit('instapay', f.files[0], function (ok, msg) {
-            var box = document.getElementById('payModalResult');
-            box.textContent = msg;
-            box.style.color = ok ? '#17633a' : '#c0392b';
-        });
-    });
-    document.querySelectorAll('.pay-paybtn').forEach(function (b) {
-        b.addEventListener('click', function () {
-            if (!document.getElementById('payTerms').checked) { alert('يرجى الموافقة على سياسة الخصوصية وشروط الخدمة.'); return; }
-            if (b.dataset.method === 'instapay') { modal.style.display = 'flex'; return; }
-            window.location.href = '{{ route('public.payment.checkout') }}?service=' + encodeURIComponent(state.service);
-        });
-    });
-
-    render(step);
-})();
-</script>
-<script>
-(function(){
-  if (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
-    document.querySelectorAll('[data-apple]').forEach(function(el){ el.hidden = false; });
+  function saveLocal() {
+    try {
+      localStorage.setItem('tcmg_booking_flow', JSON.stringify({
+        service: config.service,
+        client_type: config.clientType,
+        step: currentStep,
+        specialty: document.querySelector('[data-summary-specialty]')?.textContent || null
+      }));
+    } catch (e) {}
   }
+
+  function clearBookingFields(scope) {
+    var root = scope || document;
+    root.querySelectorAll('input, textarea, select').forEach(function (field) {
+      if (field.name === '_token' || field.id === 'bookingSpecialty') return;
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = field.defaultChecked;
+      } else if (field.tagName === 'SELECT') {
+        field.selectedIndex = 0;
+      } else {
+        field.value = '';
+      }
+      field.classList.remove('is-invalid');
+    });
+    var categoryValue = root.querySelector('#bookingClientCategoryValue');
+    var categoryButton = root.querySelector('#bookingClientCategoryButton');
+    var categoryOptions = root.querySelector('#bookingClientCategoryOptions');
+    if (categoryValue) {
+      categoryValue.textContent = 'فئة العميل';
+      categoryValue.classList.add('is-placeholder');
+    }
+    if (categoryButton) {
+      categoryButton.setAttribute('aria-expanded', 'false');
+      categoryButton.classList.remove('is-invalid');
+    }
+    if (categoryOptions) {
+      categoryOptions.hidden = true;
+      categoryOptions.querySelectorAll('[role="option"]').forEach(function (option) {
+        option.setAttribute('aria-selected', 'false');
+      });
+    }
+    root.querySelectorAll('.booking-error, .booking-form-error').forEach(function (error) {
+      error.textContent = '';
+      error.classList.remove('is-visible');
+    });
+    var receiptLabel = document.getElementById('bookingReceiptLabel');
+    if (receiptLabel && (!scope || scope === document)) {
+      receiptLabel.textContent = 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+    }
+    var specialtyInput = document.getElementById('bookingSpecialty');
+    var selectedSpecialty = document.querySelector('[data-specialty].is-selected');
+    if (specialtyInput && !specialtyInput.value && selectedSpecialty) {
+      specialtyInput.value = selectedSpecialty.dataset.specialty;
+    }
+  }
+
+  function clearBookingFieldsFromStep(step) {
+    document.querySelectorAll('.booking-pane').forEach(function (pane) {
+      if (Number(pane.dataset.pane) >= step) clearBookingFields(pane);
+    });
+    var receipt = document.getElementById('bookingReceipt');
+    if (receipt) receipt.value = '';
+    var receiptLabel = document.getElementById('bookingReceiptLabel');
+    if (receiptLabel) receiptLabel.textContent = 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+    var terms = document.getElementById('bookingTerms');
+    if (terms) terms.checked = terms.defaultChecked;
+  }
+
+  function render(step) {
+    if (step < currentStep) clearBookingFieldsFromStep(step);
+    var specialtyInput = document.getElementById('bookingSpecialty');
+    var selectedSpecialty = document.querySelector('[data-specialty].is-selected');
+    if (specialtyInput && !specialtyInput.value && selectedSpecialty) {
+      specialtyInput.value = selectedSpecialty.dataset.specialty;
+    }
+    currentStep = step;
+    maxStep = Math.max(maxStep, step);
+    document.getElementById('bookingTitle').textContent = config.titles[step] || '';
+    document.querySelector('.booking-wrap').classList.toggle('is-specialty-step', config.clientType === 'individual' && step === 2);
+    document.querySelector('.booking-wrap').classList.toggle('is-lawyer-step', step === (config.clientType === 'company' ? 2 : 3));
+    document.querySelectorAll('.booking-pane').forEach(function (pane) {
+      pane.hidden = Number(pane.dataset.pane) !== step;
+    });
+    document.querySelectorAll('.booking-step').forEach(function (item) {
+      var number = Number(item.dataset.step);
+      item.classList.toggle('is-done', step > number);
+      item.classList.toggle('is-active', step === number);
+      var button = item.querySelector('button');
+      if (step > number) { button.innerHTML = '<svg class="booking-step-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; } else { button.textContent = String(number); }
+      if (step === number) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    var url = new URL(window.location.href);
+    url.searchParams.set('service', config.service);
+    url.searchParams.set('client_type', config.clientType);
+    url.searchParams.set('step', String(step));
+    history.replaceState(null, '', url.toString());
+    saveLocal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearErrors(scope) {
+    (scope || document).querySelectorAll('.booking-error').forEach(function (el) {
+      el.textContent = '';
+      el.classList.remove('is-visible');
+    });
+    (scope || document).querySelectorAll('.booking-input, .booking-client-category-button').forEach(function (el) {
+      el.classList.remove('is-invalid');
+    });
+  }
+
+  function showErrors(scope, errors) {
+    clearErrors(scope);
+    Object.keys(errors || {}).forEach(function (field) {
+      var message = Array.isArray(errors[field]) ? errors[field][0] : errors[field];
+      var error = scope.querySelector('[data-error-for="' + field + '"]');
+      var input = field === 'client_category'
+        ? scope.querySelector('#bookingClientCategoryButton')
+        : scope.querySelector('[name="' + field + '"]');
+      if (error) {
+        error.textContent = message;
+        error.classList.add('is-visible');
+      }
+      if (input) input.classList.add('is-invalid');
+    });
+  }
+
+  function setBusy(button, busy) {
+    if (!button) return;
+    button.disabled = busy;
+    button.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+
+  async function post(url, body, isFormData) {
+    var response = await fetch(url, {
+      method: 'POST',
+      body: body,
+      headers: isFormData
+        ? { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' }
+        : { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json' }
+    });
+    var data = {};
+    try { data = await response.json(); } catch (e) {}
+    return { ok: response.ok && data.ok !== false, status: response.status, data: data };
+  }
+
+  function jsonBody(data) { return JSON.stringify(data); }
+
+  document.querySelectorAll('[data-step-button]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = Number(button.dataset.stepButton);
+      if (target < currentStep) render(target);
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (currentStep > 1) render(currentStep - 1);
+    });
+  });
+
+  var notice = document.getElementById('bookingNotice');
+  document.getElementById('bookingNoticeContinue')?.addEventListener('click', async function () {
+    notice.hidden = true;
+    try { await post(config.urls.notice, jsonBody({})); } catch (e) {}
+  });
+
+  document.getElementById('bookingEmailChoice')?.addEventListener('click', function () {
+    document.getElementById('bookingAuthChoices').hidden = true;
+    document.getElementById('bookingEmailLogin').hidden = false;
+    document.querySelector('#bookingLoginForm [name="email"]')?.focus();
+  });
+
+  document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var input = button.closest('.page_inp__2OWrr,.booking-input-wrap').querySelector('input');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+    });
+  });
+
+  document.querySelectorAll('[data-social]').forEach(function (button) {
+    button.addEventListener('click', async function () {
+      var error = document.getElementById('bookingSocialError');
+      error.textContent = '';
+      error.classList.remove('is-visible');
+      setBusy(button, true);
+      try {
+        var result = await post(config.urls.social + '/' + button.dataset.social, jsonBody({}));
+        if (!result.ok) {
+          error.textContent = result.data.message || 'تعذر تسجيل الدخول حاليًا.';
+          error.classList.add('is-visible');
+        }
+      } catch (e) {
+        error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+        error.classList.add('is-visible');
+      } finally {
+        setBusy(button, false);
+      }
+    });
+  });
+
+  document.getElementById('bookingGuestForm')?.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    var form = event.currentTarget;
+    var button = form.querySelector('[type="submit"]');
+    var email = form.elements.email.value.trim();
+    clearErrors(form);
+    if (!email) {
+      showErrors(form, { email: ['مطلوب'] });
+      form.elements.email.focus();
+      return;
+    }
+    setBusy(button, true);
+    try {
+      var result = await post(config.urls.guest, jsonBody({ email: email }));
+      if (!result.ok) {
+        showErrors(form, result.data.errors || { email: [result.data.message || 'تعذر المتابعة.'] });
+        return;
+      }
+      var infoEmail = document.getElementById('bookingEmail');
+      if (infoEmail && !infoEmail.value) infoEmail.value = email;
+      render(result.data.next_step || 2);
+    } catch (e) {
+      showErrors(form, { email: ['تعذر الاتصال بالسيرفر، حاول مرة أخرى.'] });
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  document.getElementById('bookingLoginForm')?.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var button = form.querySelector('[type="submit"]');
+    var error = document.getElementById('bookingLoginError');
+    var email = form.elements.email.value.trim();
+    var password = form.elements.password.value;
+    clearErrors(form);
+    error.textContent = '';
+    error.classList.remove('is-visible');
+    if (!email || !password) {
+      error.textContent = 'الرجاء ملء جميع الحقول';
+      error.classList.add('is-visible');
+      return;
+    }
+    setBusy(button, true);
+    try {
+      var result = await post(config.urls.login, jsonBody({ email: email, password: password }));
+      if (!result.ok) {
+        error.textContent = result.data.message || 'تعذر تسجيل الدخول.';
+        error.classList.add('is-visible');
+        return;
+      }
+      render(result.data.next_step || 2);
+    } catch (e) {
+      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.classList.add('is-visible');
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  document.querySelectorAll('[data-specialty]').forEach(function (card) {
+    card.addEventListener('click', async function () {
+      var error = document.getElementById('bookingSpecialtyError');
+      error.textContent = '';
+      error.classList.remove('is-visible');
+      document.querySelectorAll('[data-specialty]').forEach(function (item) {
+        item.classList.toggle('is-selected', item === card);
+      });
+      setBusy(card, true);
+      try {
+        var result = await post(config.urls.specialty, jsonBody({ specialty: card.dataset.specialty }));
+        if (!result.ok) {
+          error.textContent = result.data.message || 'تعذر اختيار التخصص.';
+          error.classList.add('is-visible');
+          if (result.data.next_step) render(result.data.next_step);
+          return;
+        }
+        var specialtyInput=document.getElementById('bookingSpecialty'); if(specialtyInput) specialtyInput.value=card.dataset.specialty;
+        document.querySelectorAll('[data-summary-specialty]').forEach(function (el) {
+          el.textContent = card.dataset.specialty;
+        });
+        render(result.data.next_step || 3);
+      } catch (e) {
+        error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+        error.classList.add('is-visible');
+      } finally {
+        setBusy(card, false);
+      }
+    });
+  });
+
+  document.getElementById('bookingLawyerNext')?.addEventListener('click', async function (event) {
+    var button = event.currentTarget;
+    var error = document.getElementById('bookingLawyerError');
+    error.textContent = '';
+    error.classList.remove('is-visible');
+    setBusy(button, true);
+    try {
+      var result = await post(config.urls.lawyer, jsonBody({ lawyer: @json($lawyer['name']) }));
+      if (!result.ok) {
+        error.textContent = result.data.message || 'تعذر المتابعة.';
+        error.classList.add('is-visible');
+        if (result.data.next_step) render(result.data.next_step);
+        return;
+      }
+      render(result.data.next_step);
+    } catch (e) {
+      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.classList.add('is-visible');
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  /* حذف أي قائمة فئة عميل قديمة مكررة والإبقاء على القائمة الحالية فقط */
+  document.querySelectorAll('#bookingClientCategoryOptions').forEach(function (list, index, all) {
+    if (index < all.length - 1) list.remove();
+  });
+  document.querySelectorAll('select[name="client_category"]').forEach(function (el) { el.remove(); });
+  document.querySelectorAll('[data-client-category-dropdown] ul').forEach(function (list) {
+    if (list.id !== 'bookingClientCategoryOptions') list.remove();
+  });
+  document.querySelectorAll('[data-client-category-dropdown] select').forEach(function (el) { el.remove(); });
+  document.querySelectorAll('.booking-wrap select').forEach(function (el) { el.remove(); });
+  var clientCategoryDropdown = document.querySelector('[data-client-category-dropdown]');
+  var clientCategoryButton = document.getElementById('bookingClientCategoryButton');
+  var clientCategoryValue = document.getElementById('bookingClientCategoryValue');
+  var clientCategoryOptions = document.getElementById('bookingClientCategoryOptions');
+  var clientCategoryInput = document.getElementById('bookingClientCategory');
+  var clientCategoryItems = clientCategoryOptions
+    ? Array.prototype.slice.call(clientCategoryOptions.querySelectorAll('[role="option"]'))
+    : [];
+  function setClientCategoryOpen(open, focusIndex) {
+    if (!clientCategoryOptions || !clientCategoryButton) return;
+    clientCategoryOptions.hidden = !open;
+    clientCategoryButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && typeof focusIndex === 'number' && clientCategoryItems[focusIndex]) {
+      clientCategoryItems[focusIndex].focus();
+    }
+  }
+  function selectedClientCategoryIndex() {
+    var index = clientCategoryItems.findIndex(function (item) {
+      return item.dataset.value === clientCategoryInput.value;
+    });
+    return index >= 0 ? index : 0;
+  }
+  function chooseClientCategory(item) {
+    clientCategoryInput.value = item.dataset.value;
+    clientCategoryValue.textContent = item.dataset.value;
+    clientCategoryValue.classList.remove('is-placeholder');
+    clientCategoryItems.forEach(function (option) {
+      option.setAttribute('aria-selected', option === item ? 'true' : 'false');
+    });
+    var error = clientCategoryDropdown.querySelector('[data-error-for="client_category"]');
+    if (error) { error.textContent = ''; error.classList.remove('is-visible'); }
+    clientCategoryButton.classList.remove('is-invalid');
+    clientCategoryInput.dispatchEvent(new Event('input', { bubbles: true }));
+    clientCategoryInput.dispatchEvent(new Event('change', { bubbles: true }));
+    setClientCategoryOpen(false);
+    clientCategoryButton.focus();
+  }
+  if (clientCategoryButton && clientCategoryOptions && clientCategoryInput) {
+    clientCategoryButton.addEventListener('click', function () {
+      setClientCategoryOpen(clientCategoryOptions.hidden);
+    });
+    clientCategoryButton.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setClientCategoryOpen(true, event.key === 'ArrowUp' && !clientCategoryInput.value
+          ? clientCategoryItems.length - 1
+          : selectedClientCategoryIndex());
+      } else if (event.key === 'Escape' && !clientCategoryOptions.hidden) {
+        event.preventDefault();
+        setClientCategoryOpen(false);
+      }
+    });
+    clientCategoryItems.forEach(function (item, index) {
+      item.addEventListener('click', function () { chooseClientCategory(item); });
+      item.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          var next = event.key === 'ArrowDown'
+            ? Math.min(index + 1, clientCategoryItems.length - 1)
+            : Math.max(index - 1, 0);
+          clientCategoryItems[next].focus();
+        } else if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          clientCategoryItems[event.key === 'Home' ? 0 : clientCategoryItems.length - 1].focus();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          chooseClientCategory(item);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setClientCategoryOpen(false);
+          clientCategoryButton.focus();
+        } else if (event.key === 'Tab') {
+          setClientCategoryOpen(false);
+        }
+      });
+    });
+    document.addEventListener('click', function (event) {
+      if (!clientCategoryOptions.hidden && !clientCategoryDropdown.contains(event.target)) {
+        setClientCategoryOpen(false);
+      }
+    });
+  }
+
+  var phoneHelp = document.querySelector('[data-phone-help]');
+  if (phoneHelp) {
+    var phoneHelpButton = phoneHelp.querySelector('.booking-phone-note');
+    var setPhoneHelpOpen = function (open) {
+      phoneHelp.classList.toggle('is-open', open);
+      phoneHelpButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    phoneHelp.addEventListener('mouseenter', function () { setPhoneHelpOpen(true); });
+    phoneHelp.addEventListener('mouseleave', function () {
+      if (!phoneHelp.contains(document.activeElement)) setPhoneHelpOpen(false);
+    });
+    phoneHelp.addEventListener('focusin', function () { setPhoneHelpOpen(true); });
+    phoneHelp.addEventListener('focusout', function (event) {
+      if (!phoneHelp.contains(event.relatedTarget) && !phoneHelp.matches(':hover')) {
+        setPhoneHelpOpen(false);
+      }
+    });
+    phoneHelp.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setPhoneHelpOpen(false);
+        if (phoneHelp.contains(document.activeElement)) document.activeElement.blur();
+      }
+    });
+  }
+
+  document.getElementById('bookingInfoForm')?.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var button = form.querySelector('[type="submit"]');
+    var data = Object.fromEntries(new FormData(form).entries());
+    var errors = {};
+    if (!String(data.name || '').trim()) errors.name = ['اسم المستخدم مطلوب'];
+    if (!String(data.phone || '').trim()) errors.phone = ['رقم الهاتف مطلوب'];
+    if (!String(data.client_category || '').trim()) errors.client_category = ['نوع الاستشارة مطلوب'];
+    if (!String(data.topic || '').trim()) errors.topic = ['موضوع الاستشارة مطلوب'];
+    if (Object.keys(errors).length) {
+      showErrors(form, errors);
+      form.querySelector('.is-invalid:not([type="hidden"])')?.focus();
+      return;
+    }
+
+    clearErrors(form);
+    setBusy(button, true);
+    try {
+      var result = await post(config.urls.information, jsonBody(data));
+      if (!result.ok) {
+        showErrors(form, result.data.errors || {});
+        if (result.data.next_step && result.data.next_step < currentStep) render(result.data.next_step);
+        return;
+      }
+      render(result.data.next_step);
+    } catch (e) {
+      showErrors(form, { topic: ['تعذر الاتصال بالسيرفر، حاول مرة أخرى.'] });
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  function termsAccepted() {
+    var terms = document.getElementById('bookingTerms');
+    var error = document.getElementById('bookingTermsError');
+    var accepted = !!(terms && terms.checked);
+    error.textContent = accepted ? '' : 'يرجى الموافقة على سياسة الخصوصية وشروط الخدمة.';
+    error.classList.toggle('is-visible', !accepted);
+    return accepted;
+  }
+
+  document.querySelectorAll('[data-payment-method]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (!termsAccepted()) return;
+      if (button.dataset.paymentMethod === 'instapay') {
+        document.getElementById('bookingReceiptModal').classList.add('is-open');
+        return;
+      }
+      window.location.href = config.urls.checkout;
+    });
+  });
+
+  var receiptModal = document.getElementById('bookingReceiptModal');
+  document.getElementById('bookingReceiptClose')?.addEventListener('click', function () {
+    receiptModal.classList.remove('is-open');
+  });
+  document.getElementById('bookingReceipt')?.addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    document.getElementById('bookingReceiptLabel').textContent = file
+      ? file.name
+      : 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+  });
+  document.getElementById('bookingReceiptNext')?.addEventListener('click', async function (event) {
+    var button = event.currentTarget;
+    var input = document.getElementById('bookingReceipt');
+    var error = document.getElementById('bookingReceiptError');
+    var success = document.getElementById('bookingReceiptSuccess');
+    error.textContent = '';
+    error.classList.remove('is-visible');
+    success.textContent = '';
+    success.classList.remove('is-visible');
+    if (!input.files || !input.files[0]) {
+      error.textContent = 'يرجى إرفاق صورة التحويل أولاً.';
+      error.classList.add('is-visible');
+      return;
+    }
+    var body = new FormData();
+    body.append('payment_method', 'instapay');
+    body.append('terms', '1');
+    body.append('receipt', input.files[0]);
+    setBusy(button, true);
+    try {
+      var result = await post(config.urls.confirm, body, true);
+      if (!result.ok) {
+        error.textContent = result.data.message || 'تعذر إتمام الحجز، حاول مرة أخرى.';
+        error.classList.add('is-visible');
+        return;
+      }
+      success.textContent = result.data.message;
+      success.classList.add('is-visible');
+      var paymentSuccess = document.getElementById('bookingPaymentSuccess');
+      paymentSuccess.textContent = result.data.message;
+      paymentSuccess.classList.add('is-visible');
+    } catch (e) {
+      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.classList.add('is-visible');
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  clearBookingFields(document);
+  window.addEventListener('pageshow', function () { clearBookingFields(document); });
+  window.addEventListener('popstate', function () { clearBookingFields(document); });
+  render(currentStep);
 })();
 </script>
 @endsection

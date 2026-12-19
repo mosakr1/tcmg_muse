@@ -4,11 +4,40 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class PublicConsultationController extends Controller
 {
+    /** Subscription form sectors, in the reference order. */
+    public const SUBSCRIPTION_SECTORS = [
+        'أسواق المال', 'الإندماج والاستحواذ', 'التحكيم التجاري', 'التطوير العقاري والإنشاءات',
+        'الخدمات البنكية والمالية', 'الرعاية الصحية', 'التجزئة والمستهلك', 'التقاضي',
+    ];
+
+    /** Subscription form practices, in the reference order. */
+    public const SUBSCRIPTION_PRACTICES = [
+        'تأسيس الشركات', 'التقاضي', 'الملكية الفكرية', 'التحكيم التجاري الدولي', 'الضرائب',
+        'التأمين', 'العقارات', 'الأموال العامة', 'التوظيف',
+    ];
+
+    /** Careers form offices, in the reference order. */
+    public const CAREER_OFFICES = [
+        'القاهرة', 'دبى', 'الرياض', 'تشغندو', 'عمّان', 'جنين',
+    ];
+
+    /** Careers form job titles, in the reference order. */
+    public const CAREER_JOBS = [
+        'محامي', 'موظف إداري', 'محاسب قانوني', 'سكرتاريه',
+        'بحوث', 'تسويق', 'مترجم قانوني', 'تدريب',
+    ];
+
+    /** Internship form job titles, in the reference order. */
+    public const INTERNSHIP_JOBS = [
+        'تدريب صيفي', 'تدريب محامين حديث التخرج',
+    ];
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -96,11 +125,22 @@ class PublicConsultationController extends Controller
             'question' => ['nullable', 'string', 'max:5000'],
             'howDidYouHearAboutUs' => ['nullable', 'string', 'max:300'],
             'address' => ['nullable', 'string', 'max:300'],
-            'cv' => ['nullable', 'file', 'max:10240'],
+            'sectors' => ['nullable', 'array'],
+            'sectors.*' => ['string', Rule::in(self::SUBSCRIPTION_SECTORS)],
+            'practices' => ['nullable', 'array'],
+            'practices.*' => ['string', Rule::in(self::SUBSCRIPTION_PRACTICES)],
+            'office' => ['nullable', 'string', Rule::in(self::CAREER_OFFICES)],
+            'job' => ['nullable', 'string', Rule::in(array_merge(self::CAREER_JOBS, self::INTERNSHIP_JOBS))],
+            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:15360'],
         ], [
             'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+            'sectors.*.in' => 'أحد القطاعات المختارة غير معروف.',
+            'practices.*.in' => 'إحدى الممارسات المختارة غير معروفة.',
+            'office.in' => 'المكتب المختار غير معروف.',
+            'job.in' => 'الوظيفة المختارة غير معروفة.',
             'cv.file' => 'تعذر رفع الملف، حاول مرة أخرى.',
-            'cv.max' => 'حجم الملف أكبر من المسموح (10 ميجا).',
+            'cv.mimes' => 'السيرة الذاتية يجب أن تكون بصيغة PDF أو WORD.',
+            'cv.max' => 'حجم الملف أكبر من المسموح (15 ميجا).',
         ]);
 
         $first = $data['first_name'] ?? ($data['f_name'] ?? '');
@@ -112,10 +152,17 @@ class PublicConsultationController extends Controller
         $parts = [];
         foreach (['questionTitle' => 'عنوان الاستفسار', 'question' => 'الاستفسار', 'legalCase' => 'القضية',
                   'message' => 'الرسالة', 'lawerSpecialization' => 'التخصص', 'howDidYouHearAboutUs' => 'كيف سمع عنا',
-                  'address' => 'منطقة السكن', 'city' => 'المدينة', 'country' => 'الدولة'] as $key => $label) {
+                  'address' => 'منطقة السكن', 'city' => 'المدينة', 'country' => 'الدولة',
+                  'office' => 'المكتب', 'job' => 'الوظيفة'] as $key => $label) {
             if (!empty($data[$key])) {
                 $parts[] = $label . ': ' . $data[$key];
             }
+        }
+        if (!empty($data['sectors'])) {
+            $parts[] = 'القطاعات: ' . implode('، ', array_values(array_unique($data['sectors'])));
+        }
+        if (!empty($data['practices'])) {
+            $parts[] = 'الممارسات: ' . implode('، ', array_values(array_unique($data['practices'])));
         }
         if ($request->hasFile('cv')) {
             $file = $request->file('cv');

@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'TCMG | المجموعة التجارية والبحرية للمحاماة')</title>
 @php
-    $siteLogo = is_file(public_path('images/tcmg-logo.png')) ? asset('images/tcmg-logo.png') : asset('images/site/logo.png');
-    $siteHeroImage = is_file(public_path('images/site/cairo-city.webp')) ? asset('images/site/cairo-city.webp') : asset('images/tcmg-logo.png');
-    $siteIcon = is_file(public_path('images/site/site-icon.png')) ? asset('images/site/site-icon.png') : asset('favicon.ico');
+    $siteLogo = is_file(public_path('images/tcmg-logo.png')) ? asset('images/tcmg-logo.png') : asset('images/tcmg-logo.png');
+    $siteHeroImage = asset('images/tcmg-logo.png');
+    $siteIcon = asset('favicon.ico');
 @endphp
 <link rel="icon" href="{{ $siteIcon }}">
 <meta name="description" content="المجموعة التجارية والبحرية للمحاماة TCMG - خدمات قانونية للشركات والمستثمرين والأفراد منذ 1986.">

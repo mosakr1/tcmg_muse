@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Payment</title>
 <style>
 *{box-sizing:border-box}
@@ -41,7 +42,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
 <div class="wrap">
   <div class="left">
     <div class="brand"><div class="logo">TCMG</div><b>TCMG Law Firm</b></div>
-    <div class="due">Total due</div>
+    <div class="due">{{ $serviceLabel ?? 'Consultation' }} — Total due</div>
     <div class="amount">{{ number_format($total, 2) }} EGP</div>
   </div>
   <div class="right">
@@ -96,6 +97,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     body.append('payment_method', method);
     body.append('service', '{{ $service }}');
     body.append('amount', '{{ $total }}');
+    body.append('terms', '1');
     var token = document.querySelector('meta[name="csrf-token"]');
     fetch('{{ route('public.payment.confirm') }}', {
       method: 'POST', body: body,
@@ -103,7 +105,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     }).then(function (r) { return r.json(); }).then(function (j) {
       var box = document.getElementById('payDone');
       box.classList.remove('hide');
-      box.textContent = j.ok ? j.message : (j.message || 'Could not complete the booking.');
+      box.textContent = j.ok ? j.message : ((j.errors && Object.values(j.errors).flat()[0]) || j.message || 'Could not complete the booking.');
       box.style.color = j.ok ? '#17633a' : '#c0392b';
     }).catch(function () {
       var box = document.getElementById('payDone');
@@ -113,7 +115,12 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     });
   }
 
-  document.getElementById('payCard').addEventListener('click', function () { done('card'); });
+  document.getElementById('payCard').addEventListener('click', function () {
+    var no=document.getElementById('cardNo').value.replace(/\s+/g,''), exp=document.getElementById('cardExp').value.trim(), cvc=document.getElementById('cardCvc').value.trim(), name=document.getElementById('cardName').value.trim();
+    var box=document.getElementById('payDone');
+    if(!/^\d{12,19}$/.test(no)||!/^\d{2}\/\d{2}$/.test(exp)||!/^\d{3,4}$/.test(cvc)||!name){box.classList.remove('hide');box.textContent='Please complete the card details.';box.style.color='#c0392b';return;}
+    done('card');
+  });
   document.getElementById('payWallet').addEventListener('click', function () {
     var v = (document.getElementById('walletNo').value || '').replace(/\s+/g, '');
     var ok = /^01[0125][0-9]{8}$/.test(v);

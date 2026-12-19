@@ -2,126 +2,407 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingCatalog;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    /** خدمات الاستشارة وأسعارها (نفس أسعار صفحة الاستشارات) */
-    public const SERVICES = [
-        'phone' => ['label' => 'استشارة هاتفية', 'price' => 499],
-        'online' => ['label' => 'حجز اجتماع اونلاين', 'price' => 999],
-        'office' => ['label' => 'استشارة مكتبية', 'price' => 1999],
-        'corporate' => ['label' => 'تأسيس شركات', 'price' => 1999],
-    ];
+    /** Kept for backwards compatibility with any existing references. */
+    public const SERVICES = BookingCatalog::SERVICES;
+    public const SPECIALTIES = BookingCatalog::SPECIALTIES;
 
-    public const SPECIALTIES = [
-        ['key' => 'civil', 'title' => 'مدني', 'desc' => 'القضايا المدنية'],
-        ['key' => 'criminal', 'title' => 'جنائي', 'desc' => 'قضايا الجنايات'],
-        ['key' => 'state', 'title' => 'مجلس الدولة', 'desc' => 'قضايا مجلس الدولة'],
-        ['key' => 'foreign-marriage', 'title' => 'زواج الأجانب', 'desc' => 'إجراءات زواج الأجانب'],
-        ['key' => 'family', 'title' => 'أسرة', 'desc' => 'قضايا أحوال شخصية'],
-        ['key' => 'cyber', 'title' => 'جرائم إلكترونية', 'desc' => 'قضايا جرائم الإنترنت'],
-        ['key' => 'labour', 'title' => 'عمال', 'desc' => 'قضايا عمال'],
-        ['key' => 'other', 'title' => 'تخصصات أخري', 'desc' => 'تخصص أخر'],
-    ];
-
-    public const LAWYER = [
-        'name' => 'هشام محمود',
-        'bio' => 'محامي بالاستئناف العالي ومجلس الدولة، مرخص من وزارة العدل لديه خبرة في القانون المدني والجنائي والأموال العامة وقانون الأحوال الشخصية وقضايا العمال في مصر والترافع أمام المحاكم المصرية بخبرة تتجاوز الـ ١٢ سنة',
-        'image' => 'assets/images/payment/hesham.png',
-    ];
-
-    public function index(Request $request)
+    public function index(Request $request): View|RedirectResponse
     {
-        $step = (int) $request->query('step', 1);
-        $step = max(1, min(5, $step));
-        $service = $request->query('service', 'online');
-        $service = isset(self::SERVICES[$service]) ? $service : 'online';
+        $flow = $this->flow($request, true);
+        $service = BookingCatalog::service($flow['service']);
+        $maxStep = $this->maxStep($request, $flow);
+        $requestedStep = (int) $request->query('step', $maxStep);
+        $step = max(1, min($requestedStep, $maxStep));
 
-        $price = self::SERVICES[$service]['price'];
-        $vat = (int) round($price * 0.10);
+        if ($request->has('service') && $requestedStep <= 1) {
+            $step = $this->registrationComplete($request, $flow) ? 2 : 1;
+        }
+
+        $flow['current_step'] = $step;
+        $this->saveFlow($request, $flow);
 
         return view('public.payment', [
             'step' => $step,
-            'service' => $service,
-            'serviceLabel' => self::SERVICES[$service]['label'],
-            'price' => $price,
-            'subtotal' => $price,
-            'vat' => $vat,
-            'total' => $price + $vat,
-            'specialties' => self::SPECIALTIES,
-            'lawyer' => self::LAWYER,
+            'maxStep' => $maxStep,
+            'service' => $flow['service'],
+            'serviceData' => $service,
+            'serviceLabel' => $service['label'],
+            'clientType' => $service['client_type'],
+            'steps' => $service['steps'],
+            'titles' => BookingCatalog::titles($flow['service']),
+            'specialties' => BookingCatalog::SPECIALTIES,
+            'companyCategories' => BookingCatalog::COMPANY_CATEGORIES,
+            'lawyer' => BookingCatalog::lawyer($flow['service']),
+            'flow' => $flow,
+            'user' => $request->user(),
+            'showNotice' => ! $request->session()->get('booking_notice_seen', false),
+            ...BookingCatalog::totals($flow['service']),
         ]);
     }
 
-    public function checkout(Request $request)
+    public function noticeSeen(Request $request): JsonResponse
     {
-        $service = $request->query('service', 'online');
-        $service = isset(self::SERVICES[$service]) ? $service : 'online';
-        $price = self::SERVICES[$service]['price'];
-        $vat = (int) round($price * 0.10);
+        $request->session()->put('booking_notice_seen', true);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function guest(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+        ], [
+            'email.required' => 'مطلوب',
+            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+        ]);
+
+        $flow = $this->flow($request);
+        $flow['guest_email'] = mb_strtolower(trim($data['email']));
+        $flow['registration_complete'] = true;
+        $flow['current_step'] = 2;
+        $this->saveFlow($request, $flow);
+
+        return response()->json(['ok' => true, 'next_step' => 2, 'email' => $flow['guest_email']]);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'الرجاء ملء جميع الحقول',
+            'password.required' => 'الرجاء ملء جميع الحقول',
+            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+        ]);
+
+        $flow = $this->flow($request);
+
+        if (! Auth::attempt([
+            'email' => mb_strtolower(trim($data['email'] ?? $flow['guest_email'] ?? $request->user()?->email ?? '')),
+            'password' => $data['password'],
+            'is_active' => true,
+        ], $request->boolean('remember'))) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.',
+                'errors' => ['email' => ['البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.']],
+            ], 422);
+        }
+
+        $request->session()->regenerate();
+        $flow['guest_email'] = null;
+        $flow['registration_complete'] = true;
+        $flow['current_step'] = 2;
+        $this->saveFlow($request, $flow);
+
+        return response()->json([
+            'ok' => true,
+            'next_step' => 2,
+            'user' => [
+                'name' => $request->user()->name,
+                'email' => $request->user()->email,
+                'phone' => $request->user()->phone,
+            ],
+        ]);
+    }
+
+    public function specialty(Request $request): JsonResponse
+    {
+        $flow = $this->flow($request);
+        if (! $this->registrationComplete($request, $flow)) {
+            return $this->stepError(1);
+        }
+        if (BookingCatalog::service($flow['service'])['client_type'] !== 'individual') {
+            return response()->json(['ok' => false, 'message' => 'هذه الخطوة غير متاحة لهذه الخدمة.'], 422);
+        }
+
+        $data = $request->validate([
+            'specialty' => ['required', Rule::in(array_column(BookingCatalog::SPECIALTIES, 'title'))],
+        ], [
+            'specialty.required' => 'يرجى اختيار التخصص.',
+            'specialty.in' => 'يرجى اختيار تخصص صحيح.',
+        ]);
+
+        $flow['specialty'] = $data['specialty'];
+        $flow['current_step'] = 3;
+        $this->saveFlow($request, $flow);
+
+        return response()->json(['ok' => true, 'next_step' => 3, 'specialty' => $data['specialty']]);
+    }
+
+    public function lawyer(Request $request): JsonResponse
+    {
+        $flow = $this->flow($request);
+        if (! $this->registrationComplete($request, $flow)) {
+            return $this->stepError(1);
+        }
+
+        $isCompany = BookingCatalog::service($flow['service'])['client_type'] === 'company';
+        if (! $isCompany && empty($flow['specialty'])) {
+            return $this->stepError(2);
+        }
+
+        $data = $request->validate([
+            'lawyer' => ['nullable', Rule::in([BookingCatalog::lawyer($flow['service'])['name']])],
+        ]);
+
+        $flow['lawyer'] = $data['lawyer'] ?? BookingCatalog::lawyer($flow['service'])['name'];
+        $next = $isCompany ? 3 : 4;
+        $flow['current_step'] = $next;
+        $this->saveFlow($request, $flow);
+
+        return response()->json(['ok' => true, 'next_step' => $next, 'lawyer' => $flow['lawyer']]);
+    }
+
+    public function information(Request $request): JsonResponse
+    {
+        $flow = $this->flow($request);
+        if (! $this->registrationComplete($request, $flow)) {
+            return $this->stepError(1);
+        }
+
+        $isCompany = BookingCatalog::service($flow['service'])['client_type'] === 'company';
+        if (empty($flow['lawyer'])) {
+            return $this->stepError($isCompany ? 2 : 3);
+        }
+
+        $rules = [
+            'name' => ['required', 'string', 'max:160'],
+            'phone' => ['required', 'string', 'max:40'],
+            'topic' => ['required', 'string', 'max:5000'],
+        ];
+        $messages = [
+            'name.required' => 'اسم المستخدم مطلوب',
+            'phone.required' => 'رقم الهاتف مطلوب',
+            'email.required' => 'يرجى إدخال البريد الإلكتروني',
+            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+            'topic.required' => 'موضوع الاستشارة مطلوب',
+        ];
+
+            $rules['client_category'] = ['required', Rule::in(['أفراد', 'مؤسسات وشركات'])];
+            $rules['newsletter'] = ['nullable', 'boolean'];
+            $messages['client_category.required'] = 'نوع الاستشارة مطلوب';
+            $messages['client_category.in'] = 'نوع الاستشارة مطلوب';
+
+        if ($flow['service'] === 'office') {
+            $rules['consultation_at'] = ['required', 'date'];
+            $messages['consultation_at.required'] = 'وقت الإستشارة مطلوب';
+        }
+        $data = $request->validate($rules, $messages);
+        $flow['information'] = [
+            'name' => trim($data['name']),
+            'phone' => trim($data['phone']),
+            'email' => mb_strtolower(trim($data['email'] ?? $flow['guest_email'] ?? $request->user()?->email ?? '')),
+            'topic' => trim($data['topic']),
+            'company_name' => null,
+            'company_category' => null,
+            'client_category' => $data['client_category'],
+            'newsletter' => $request->boolean('newsletter'),
+            'consultation_at' => $data['consultation_at'] ?? null,
+            'whatsapp_notifications' => false,
+        ];
+        $next = $isCompany ? 4 : 5;
+        $flow['current_step'] = $next;
+        $this->saveFlow($request, $flow);
+
+        return response()->json(['ok' => true, 'next_step' => $next]);
+    }
+
+    public function checkout(Request $request): View|RedirectResponse
+    {
+        $flow = $this->flow($request);
+        $maxStep = $this->maxStep($request, $flow);
+        $finalStep = count(BookingCatalog::service($flow['service'])['steps']);
+
+        if ($maxStep < $finalStep || empty($flow['information'])) {
+            return redirect()->route('public.payment', [
+                'service' => $flow['service'],
+                'client_type' => BookingCatalog::service($flow['service'])['client_type'],
+                'step' => $maxStep,
+            ]);
+        }
 
         return view('public.checkout', [
-            'service' => $service,
-            'total' => round($price * 1.10, 2),
+            'service' => $flow['service'],
+            'serviceLabel' => BookingCatalog::service($flow['service'])['label'],
+            'total' => BookingCatalog::totals($flow['service'])['total'],
             'applePayTimeout' => (int) env('APPLE_PAY_CODE_TIMEOUT', 300),
         ]);
     }
 
-    public function confirm(Request $request)
+    public function confirm(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'email' => ['nullable', 'email', 'max:190'],
-            'name' => ['nullable', 'string', 'max:160'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'client_type' => ['nullable', 'string', 'max:40'],
-            'specialty' => ['nullable', 'string', 'max:120'],
-            'topic' => ['nullable', 'string', 'max:5000'],
-            'service' => ['nullable', 'string', 'max:40'],
-            'payment_method' => ['nullable', 'string', 'max:40'],
-            'newsletter' => ['nullable'],
-            'receipt' => ['nullable', 'file', 'max:10240'],
-        ], [
-            'name.required' => 'يرجى إدخال الاسم بالكامل.',
-            'phone.required' => 'يرجى إدخال رقم الهاتف.',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
-        ]);
+        $flow = $this->flow($request);
+        $service = BookingCatalog::service($flow['service']);
+        $finalStep = count($service['steps']);
 
-        $service = $data['service'] ?? 'online';
-        $price = self::SERVICES[$service]['price'] ?? 999;
-        $vat = (int) round($price * 0.10);
-
-        $receipt = null;
-        if ($request->hasFile('receipt')) {
-            $receipt = $request->file('receipt')->store('receipts', 'public');
+        if (! $this->registrationComplete($request, $flow) || empty($flow['information']) || $this->maxStep($request, $flow) < $finalStep) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'يرجى إتمام خطوات الحجز أولًا.',
+                'next_step' => $this->maxStep($request, $flow),
+            ], 422);
         }
 
-        $id = DB::table('bookings')->insertGetId([
-            'email' => $data['email'] ?? null,
-            'name' => $data['name'] ?? '',
-            'phone' => $data['phone'] ?? '',
-            'client_type' => $data['client_type'] ?? null,
-            'specialty' => $data['specialty'] ?? null,
-            'lawyer' => self::LAWYER['name'],
-            'topic' => $data['topic'] ?? null,
-            'service' => self::SERVICES[$service]['label'] ?? null,
-            'price' => $price,
-            'subtotal' => $price,
-            'vat' => $vat,
-            'total' => $price + $vat,
-            'newsletter' => $request->boolean('newsletter'),
-            'payment_method' => $data['payment_method'] ?? null,
+        $data = $request->validate([
+            'payment_method' => ['required', Rule::in(['card', 'wallet', 'apple_pay', 'instapay'])],
+            'terms' => ['accepted'],
+            'receipt' => [
+                Rule::requiredIf(fn () => $request->input('payment_method') === 'instapay'),
+                'nullable', 'image', 'max:10240',
+            ],
+        ], [
+            'payment_method.required' => 'يرجى اختيار طريقة الدفع.',
+            'payment_method.in' => 'يرجى اختيار طريقة دفع صحيحة.',
+            'terms.accepted' => 'يرجى الموافقة على سياسة الخصوصية وشروط الخدمة.',
+            'receipt.required' => 'يرجى إرفاق صورة التحويل أولاً.',
+            'receipt.image' => 'يرجى إرفاق صورة صحيحة لإيصال التحويل.',
+        ]);
+
+        $info = $flow['information'];
+        $totals = BookingCatalog::totals($flow['service']);
+        $receipt = $request->hasFile('receipt')
+            ? $request->file('receipt')->store('receipts', 'public')
+            : null;
+
+        $booking = [
+            'email' => $info['email'],
+            'name' => $info['name'],
+            'phone' => $info['phone'],
+            'client_type' => $info['client_category'] ?? $service['client_label'],
+            'specialty' => $flow['specialty'] ?? null,
+            'lawyer' => $flow['lawyer'] ?? BookingCatalog::lawyer($flow['service'])['name'],
+            'topic' => $info['topic'],
+            'service' => $service['label'],
+            'price' => $totals['price'],
+            'subtotal' => $totals['subtotal'],
+            'vat' => $totals['vat'],
+            'total' => $totals['total'],
+            'newsletter' => $info['newsletter'] ?? false,
+            'payment_method' => $data['payment_method'],
             'receipt' => $receipt,
-            'status' => ($data['payment_method'] ?? null) ? 'pending_payment' : 'pending',
+            'status' => 'pending_payment',
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ];
+
+        $columns = DB::getSchemaBuilder()->getColumnListing('bookings');
+        foreach ([
+            'user_id' => $request->user()?->id,
+            'service_key' => $flow['service'],
+            'duration' => $service['duration'],
+            'company_name' => $info['company_name'] ?? null,
+            'company_category' => $info['company_category'] ?? null,
+            'whatsapp_notifications' => $info['whatsapp_notifications'] ?? false,
+        ] as $column => $value) {
+            if (in_array($column, $columns, true)) {
+                $booking[$column] = $value;
+            }
+        }
+
+        $id = DB::table('bookings')->insertGetId($booking);
+        $flow['booking_id'] = $id;
+        $flow['current_step'] = $finalStep;
+        $this->saveFlow($request, $flow);
 
         return response()->json([
             'ok' => true,
             'id' => $id,
             'message' => 'تم حفظ حجزك بنجاح. سيتم التواصل معك خلال ساعة من الحجز في مواعيد العمل الرسمية.',
         ]);
+    }
+
+    private function flow(Request $request, bool $allowQuerySelection = false): array
+    {
+        $flow = $request->session()->get('booking_flow', []);
+        $requestedService = $allowQuerySelection && $request->has('service')
+            ? BookingCatalog::normalizeService((string) $request->query('service'))
+            : null;
+
+        if ($requestedService !== null && ($flow['service'] ?? null) !== $requestedService) {
+            $flow = [
+                'service' => $requestedService,
+                'guest_email' => $flow['guest_email'] ?? null,
+                'registration_complete' => (bool) ($flow['registration_complete'] ?? false),
+            ];
+        }
+
+        $flow['service'] = BookingCatalog::normalizeService($flow['service'] ?? 'online');
+        $flow += [
+            'guest_email' => null,
+            'registration_complete' => false,
+            'specialty' => null,
+            'lawyer' => null,
+            'information' => null,
+            'current_step' => 1,
+            'booking_id' => null,
+        ];
+
+        if ($request->user()) {
+            $flow['registration_complete'] = true;
+            $flow['guest_email'] = null;
+        }
+
+        $this->saveFlow($request, $flow);
+
+        return $flow;
+    }
+
+    private function saveFlow(Request $request, array $flow): void
+    {
+        $request->session()->put('booking_flow', $flow);
+    }
+
+    private function registrationComplete(Request $request, array $flow): bool
+    {
+        return (bool) $request->user()
+            || ! empty($flow['registration_complete'])
+            || ! empty($flow['guest_email']);
+    }
+
+    private function maxStep(Request $request, array $flow): int
+    {
+        if (! $this->registrationComplete($request, $flow)) {
+            return 1;
+        }
+
+        $isCompany = BookingCatalog::service($flow['service'])['client_type'] === 'company';
+        if ($isCompany) {
+            if (empty($flow['lawyer'])) {
+                return 2;
+            }
+
+            return empty($flow['information']) ? 3 : 4;
+        }
+
+        if (empty($flow['specialty'])) {
+            return 2;
+        }
+        if (empty($flow['lawyer'])) {
+            return 3;
+        }
+
+        return empty($flow['information']) ? 4 : 5;
+    }
+
+    private function stepError(int $step): JsonResponse
+    {
+        return response()->json([
+            'ok' => false,
+            'message' => 'يرجى إتمام الخطوة الحالية أولًا.',
+            'next_step' => $step,
+        ], 422);
     }
 }

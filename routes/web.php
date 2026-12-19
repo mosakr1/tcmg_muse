@@ -15,6 +15,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\PublicConsultationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\BookingAuthController;
 use App\Http\Controllers\BusinessRegistrationController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\TaskController;
@@ -29,8 +30,20 @@ Route::post('/establishing-companies/lead', [PublicConsultationController::class
 Route::get('/business-registration', [BusinessRegistrationController::class, 'index'])->name('public.business-registration');
 Route::post('/business-registration', [BusinessRegistrationController::class, 'store'])->middleware('throttle:20,1')->name('public.business-registration.store');
 Route::get('/payment', [PaymentController::class, 'index'])->name('public.payment');
+Route::post('/payment/notice-seen', [PaymentController::class, 'noticeSeen'])->name('public.payment.notice');
+Route::post('/payment/guest', [PaymentController::class, 'guest'])->middleware('throttle:20,1')->name('public.payment.guest');
+Route::post('/payment/login', [PaymentController::class, 'login'])->middleware('throttle:10,1')->name('public.payment.login');
+Route::post('/payment/social/{provider}', [BookingAuthController::class, 'social'])->middleware('throttle:10,1')->name('public.payment.social');
+Route::post('/payment/step/specialty', [PaymentController::class, 'specialty'])->name('public.payment.step.specialty');
+Route::post('/payment/step/lawyer', [PaymentController::class, 'lawyer'])->name('public.payment.step.lawyer');
+Route::post('/payment/step/information', [PaymentController::class, 'information'])->middleware('throttle:20,1')->name('public.payment.step.information');
 Route::get('/payment/checkout', [PaymentController::class, 'checkout'])->name('public.payment.checkout');
 Route::post('/payment/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1')->name('public.payment.confirm');
+Route::get('/signup', [BookingAuthController::class, 'showSignup'])->name('signup');
+Route::post('/signup', [BookingAuthController::class, 'signup'])->middleware('throttle:10,1')->name('signup.store');
+Route::get('/password-reset', [BookingAuthController::class, 'showPasswordReset'])->name('password.reset');
+Route::post('/password-reset/code', [BookingAuthController::class, 'sendResetCode'])->middleware('throttle:5,1')->name('password.reset.code');
+Route::post('/password-reset/reset', [BookingAuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset.update');
 Route::get('/news-insights', [PublicSiteController::class, 'articles'])->name('public.articles');
 Route::get('/post/{slug}', [PublicSiteController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('public.article');
 Route::get('/sitemap.xml', function () {

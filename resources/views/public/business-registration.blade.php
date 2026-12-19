@@ -1,114 +1,219 @@
 @extends('layouts.public-home-reference')
 @section('title', 'إستشارة أعمال الشركات')
 @section('content')
-<link rel="stylesheet" href="@vasset('site-reference/b33b1580a97d616f.css')">
-<link rel="stylesheet" href="@vasset('site-reference/8b4c85e3cfe72360.css')">
-<link rel="stylesheet" href="@vasset('css/tcmg-legal.css')">
-<style>
-.biz-wrap{background:#0e152c;color:#fff;min-height:100vh;padding:56px 0 90px;font-family:"janna reg",sans-serif}
-.biz-inner{max-width:760px;margin:0 auto;padding:0 24px}
-.biz-title{font-size:40px;font-weight:700;text-align:center;margin:0 0 36px}
-.biz-form{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:36px}
-.biz-field{margin-bottom:20px;position:relative}
-.biz-field label{display:block;font-size:15px;margin-bottom:8px;color:#e7e9f2}
-.biz-input{width:100%;padding:16px 48px 16px 18px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:16px;outline:none}
-.biz-input::placeholder{color:#9aa0b4}
-.biz-ico{position:absolute;left:16px;bottom:16px;color:#cfd3e0;pointer-events:none;display:flex}
-.biz-input:focus{border-color:#fff}
-textarea.biz-input{min-height:120px;resize:vertical}
-.biz-terms{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0 20px}
-.biz-terms a{color:#fff;text-decoration:underline}
-.biz-submit{width:100%;padding:16px;border-radius:8px;border:0;background:#fff;color:#0e152c;font-size:18px;font-weight:700;cursor:pointer}
-.biz-msg{margin-top:16px;text-align:center;font-size:15px}
-@media(max-width:600px){.biz-title{font-size:26px}.biz-form{padding:20px}}
-</style>
-<nav class="Nav_nav__o8sSc Nav_transparent__9icSl" dir="rtl"><a aria-label="TCMG الصفحة الرئيسية" class="Nav_logo__98dCe" href="/"><img alt="شعار TCMG مكتب محاماة في مصر" decoding="async" fetchpriority="high" height="70" src="{{ asset('images/tcmg-logo.png') }}" style="color:transparent" width="200"/></a><div class="Nav_menu__wS9Y3"><a href="/about-us">من نحن</a><a href="/legal-services">الخدمات القانونية</a><a href="/practices">الممارسات</a><a href="/sectors">القطاعات</a><a href="/our-professionals">خبراؤنا</a><a href="/#desks">المستثمر الأجنبي</a><a href="/news-insights">المقالات</a><span aria-hidden="true" class="Nav_indicator__lIdmm" style="transform: translateX(0px); width: 56px; opacity: 0;"></span></div><div class="Nav_side__EwZt9"><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_hideM__GYUxT" type="button"><svg fill="none" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M21.11 21.11 16.5 16.5m0 0a8.495 8.495 0 0 0-2.756-13.853 8.494 8.494 0 1 0 2.755 13.852" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg></button><a class="Nav_hideM__GYUxT" href="/offices">فروعنا</a><span class="Nav_sep__d7qGq Nav_hideM__GYUxT">|</span><a aria-disabled="true">EN</a><a class="Nav_ctaMini__sNsKM" href="/#contact">احجز استشارة</a><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_showM___1Ty8" type="button"><img alt="" decoding="async" height="22" loading="lazy" src="{{ asset('images/menu/searchwhite.svg') }}" style="color:transparent" width="22"/></button><button aria-expanded="false" aria-label="القائمة" class="Nav_iconBtn__C1GLi" type="button"><img alt="" decoding="async" height="26" loading="lazy" src="{{ asset('images/menu/hamburger.svg') }}" style="color:transparent" width="26"/></button></div></nav>
-<div class="biz-wrap" style="padding-top:150px">
-  <div class="biz-inner">
-    <h1 class="biz-title">إستشارة أعمال الشركات</h1>
-    <form class="biz-form" id="bizForm" novalidate>
-      <div class="biz-field">
-        <label>اسم الشركة</label>
-        <input class="biz-input" type="text" name="company_name" placeholder="اسم الشركة">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>بريد إلكتروني الشركة</label>
-        <input class="biz-input" type="email" name="email" placeholder="بريد إلكتروني الشركة">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>رقم هاتف الشركة</label>
-        <input class="biz-input" type="text" name="phone" placeholder="رقم هاتف الشركة">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>الصناعة</label>
-        <input class="biz-input" type="text" name="industry" placeholder="الصناعة">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21V9l6 4V9l6 4V5l6 4v12z"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>الدولة</label>
-        <input class="biz-input" type="text" name="country" placeholder="الدولة">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>القطاع</label>
-        <input class="biz-input" type="text" name="sector" placeholder="اختر القطاع من القائمة" list="bizSectors" autocomplete="off">
-        <datalist id="bizSectors"></datalist>
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>عدد الحاضرين</label>
-        <input class="biz-input" type="text" name="num_of_attendance" placeholder="عدد الحاضرين">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 15.2c2.8.3 5.5 1.7 5.5 4.8"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>التخصص</label>
-        <input class="biz-input" type="text" name="major" placeholder="التخصص">
-        <span class="biz-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 7h14M7 7l-4 8h8L7 7zm10 0l-4 8h8l-4-8z"/></svg></span>
-      </div>
-      <div class="biz-field">
-        <label>كيف سمعت عنا ؟</label>
-        <textarea class="biz-input" name="message" placeholder="كيف سمعت عنا ؟"></textarea>
-        <span class="biz-ico" style="bottom:auto;top:50px">؟</span>
-      </div>
-      <div class="biz-field">
-        <label>موضوع الإستشارة</label>
-        <textarea class="biz-input" name="how_did_you_hear_about_us" placeholder="اكتب استشارتك هنا"></textarea>
-        <span class="biz-ico" style="bottom:auto;top:50px">؟</span>
-      </div>
-      <label class="biz-terms">
-        <input type="checkbox" name="agree_to_privacy" id="bizAgree" checked>
-        أوافق على <a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a>
-      </label>
-      <button type="submit" class="biz-submit">المتابعة &#8592;</button>
-      <div class="biz-msg" id="bizMsg"></div>
-    </form>
-  </div>
+<link rel="stylesheet" href="@vasset('css/tcmg-booking.css')">
+<nav class="Nav_nav__o8sSc Nav_transparent__9icSl" dir="rtl"><a aria-label="TCMG الصفحة الرئيسية" class="Nav_logo__98dCe" href="/"><img alt="شعار TCMG مكتب محاماة في مصر" decoding="async" fetchpriority="high" height="70" src="{{ asset('images/tcmg-logo.png') }}" style="color:transparent" width="200"/></a><div class="Nav_menu__wS9Y3"><a href="/about-us">من نحن</a><a href="/legal-services">الخدمات القانونية</a><a href="/practices">الممارسات</a><a href="/sectors">القطاعات</a><a href="/our-professionals">خبراؤنا</a><a href="/#desks">المستثمر الأجنبي</a><a href="/news-insights">المقالات</a><span aria-hidden="true" class="Nav_indicator__lIdmm" style="transform: translateX(0px); width: 56px; opacity: 0;"></span></div><div class="Nav_side__EwZt9"><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_hideM__GYUxT" type="button"><svg fill="none" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M21.11 21.11 16.5 16.5m0 0a8.495 8.495 0 0 0-2.756-13.853 8.494 8.494 0 1 0 2.755 13.852" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg></button><a class="Nav_hideM__GYUxT" href="/offices">فروعنا</a><span class="Nav_sep__d7qGq Nav_hideM__GYUxT">|</span><span class="tcmg-lang" aria-disabled="true">EN</span><a class="Nav_ctaMini__sNsKM" href="/legal-advice#reserve">احجز استشارة</a><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_showM___1Ty8" type="button"><img alt="" decoding="async" height="22" loading="lazy" src="{{ asset('images/menu/searchwhite.svg') }}" style="color:transparent" width="22"/></button><button aria-expanded="false" aria-label="القائمة" class="Nav_iconBtn__C1GLi" type="button"><img alt="" decoding="async" height="26" loading="lazy" src="{{ asset('images/menu/hamburger.svg') }}" style="color:transparent" width="26"/></button></div></nav>
+<main class="page_businessPage__5R0Qv" dir="rtl" lang="ar"><section>
+<h1>إستشارة أعمال الشركات</h1>
+<div class="page_formPage__hIecy">
+<form id="businessForm" novalidate autocomplete="off">
+<div class="page_additionalInfo__MZQ3l">
+<div class="page_inpContainer__RQmDn"><label for="business_company_name">اسم الشركة</label><div class="page_inp__2OWrr"><input id="business_company_name" name="company_name" type="text" autocomplete="off" placeholder="اسم الشركة"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div><div class="booking-error" data-error-for="company_name"></div></div>
+<div class="page_inpContainer__RQmDn"><label for="business_email">بريد إلكتروني الشركة</label><div class="page_inp__2OWrr"><input id="business_email" name="email" type="email" autocomplete="off" placeholder="بريد إلكتروني الشركة"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div></div><div class="booking-error" data-error-for="email"></div></div>
+<div class="page_inpContainer__RQmDn"><label for="business_phone">رقم هاتف الشركة</label><div class="page_inp__2OWrr"><input id="business_phone" name="phone" type="tel" autocomplete="off" placeholder="رقم هاتف الشركة"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div><div class="booking-error" data-error-for="phone"></div></div>
+<div class="page_inpContainer__RQmDn"><label style="display:none" for="business_industry">الصناعة</label><div class="page_inp__2OWrr"><input id="business_industry" name="industry" type="text" placeholder="الصناعة"></div><div class="booking-error" data-error-for="industry"></div></div>
+<div class="page_inpContainer__RQmDn"><label for="business_country">الدولة</label><div class="page_inp__2OWrr"><input id="business_country" name="country" type="text" autocomplete="off" placeholder="الدولة"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_location.svg') }}"></div></div><div class="booking-error" data-error-for="country"></div></div>
+<div class="page_container__4_LSj booking-sector-dropdown" data-sector-dropdown><span class="page_label__vuoWt" id="business_sector_label">القطاع</span><div class="booking-sector-control"><button class="page_heading__OXF6h booking-sector-button" id="business_sector_button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="business_sector_options" aria-labelledby="business_sector_label business_sector_value"><h3 class="is-placeholder" id="business_sector_value">اختر القطاع من القائمة</h3><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_arrow-down-drop.svg') }}"></button><ul class="page_options__UpTYM booking-sector-options" id="business_sector_options" role="listbox" aria-labelledby="business_sector_label" hidden>@foreach($sectors as $sector)<li id="business_sector_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="false" data-value="{{ $sector }}">{{ $sector }}</li>@endforeach</ul></div><input id="business_sector" name="sector" type="hidden" value=""><div class="booking-error" data-error-for="sector"></div></div>
+<div class="page_inpContainer__RQmDn"><label for="business_attendees">عدد الحاضرين</label><div class="page_inp__2OWrr"><input id="business_attendees" name="attendees" type="text" inputmode="numeric" placeholder="عدد الحاضرين"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div><div class="booking-error" data-error-for="attendees"></div></div>
+<div class="page_inpContainer__RQmDn"><label for="business_specialty">التخصص</label><div class="page_inp__2OWrr"><input id="business_specialty" name="specialty" type="text" placeholder="التخصص"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/category.png') }}"></div></div><div class="booking-error" data-error-for="specialty"></div></div>
+<div class="page_message__9Awrb"><label for="business_how">كيف سمعت عنا</label><div class="page_inp__zeXmY"><textarea id="business_how" name="how_did_you_hear" placeholder="كيف سمعت عنا ؟"></textarea><span>؟</span></div><div class="booking-error" data-error-for="how_did_you_hear"></div></div>
+<div class="page_topic__GnpOh"><label for="business_topic">موضوع الإستشارة</label><div class="page_inp__zeXmY"><textarea id="business_topic" name="topic" placeholder="اكتب استشارتك هنا"></textarea><span>؟</span></div><div class="booking-error" data-error-for="topic"></div></div>
 </div>
-<footer class="Footer_footer__pQtti"><div class="Footer_topSection__H15y8"><a href="/join-us"><h2>إنضم إلينا</h2><img alt="Arrow Left" class="" decoding="async" height="50" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="50"/></a><a href="/legal-advice"><h2>الإستشارات القانونية</h2><img alt="Arrow Left" class="" decoding="async" height="50" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="50"/></a></div><div class="Footer_midSection__uZNAB"><div class="Footer_left__F3Git"><ul><li class="Footer_boldLink__O_6qK">خدماتنا</li><li><a href="/legal-services">الخدمات القانونية</a></li><li><a href="/legal-advice">الاستشارات القانونية</a></li><li><a href="/establishing-companies">تأسيس الشركات</a></li><li><a href="/corporate">أعمال الشركات</a></li><li><a href="/practices">الممارسات</a></li><li><a href="/sectors">القطاعات</a></li><li><a href="/power-of-attorney">توكيل محامي</a></li><li><a href="/ask-a-lawyer">إسأل محامي</a></li></ul></div><div class="Footer_centerContainer__Lh2uX"><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">من نحن</span><a href="/about-us">تعرف علينا</a><a href="/our-professionals">خبراؤنا</a></div><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">إنضم إلينا</span><a href="/join-us">إبدأ رحلتك معنا</a><a href="/internship">المتدربين</a><a href="/careers">المحامين</a><a href="/protocol">العلاقات العامة</a></div><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">أخبار ورؤي</span><a href="/news-insights">المقالات</a></div></div><div class="Footer_right__s6ko6"><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">تواصل معنا</span><a href="/offices">الفروع</a></div><div class="Footer_social__cGivK"><span class="Footer_boldLink__O_6qK">تابعنا علي</span><div class="Footer_socialIcons__PPLhr"><a href="https://www.linkedin.com/company/tcmglawco" target="_blank"><img alt="LinkedIn Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/linkedin.svg') }}" style="color:transparent" width="25"/></a><a href="https://x.com/tcmglaw" target="_blank"><img alt="Twitter Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/x.svg') }}" style="color:transparent" width="25"/></a><a href="https://youtube.com/@tcmglaw" target="_blank"><img alt="YouTube Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/youtube.svg') }}" style="color:transparent" width="25"/></a><a href="https://www.instagram.com/tcmglaw" target="_blank"><img alt="Instagram Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/instgram.svg') }}" style="color:transparent" width="25"/></a><a href="https://m.facebook.com/@tcmglaw/" target="_blank"><img alt="Facebook Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/facebook.svg') }}" style="color:transparent" width="25"/></a></div></div></div></div><div class="Footer_centerLinks__IlzuP"><a href="/subscriptions"><span class="Footer_boldLink__O_6qK">إشترك</span></a><a href="/privacy-policy"><span class="Footer_boldLink__O_6qK">سياسة الخصوصية</span></a><a href="/sitemap.xml" target="blank"><span class="Footer_boldLink__O_6qK">خريطة الموقع</span></a></div><div class="Footer_info__uHPve"><p>تعد المجموعة التجارية والبحرية للمحاماة أكبر مكتب محاماة متكامل في تقديم الخدمات القانونية للأفراد والشركات.</p><p>جميع حقوق النسخ والنشر محفوظة المجموعة التجارية والبحرية للمحاماة ©2019 ©2027</p></div><div class="flex items-center justify-center flex-col gap-3 mt-6 mb-0 flex-wrap"><div class="font-bold ">نحن نقبل الدفع :</div><div class="flex items-center justify-center gap-3"><div><img alt="apple-pay" width="100" height="101" style="color:transparent" src="/assets/icons/footer/apple-pay.svg"></div><div><img alt="INsta" width="100" height="101" style="color:transparent" src="/assets/icons/footer/INsta.svg"></div><div><img alt="meza" width="100" height="101" style="color:transparent" src="/assets/icons/footer/meza.svg"></div><div><img alt="master" width="100" height="101" style="color:transparent" src="/assets/icons/footer/master.svg"></div><div><img alt="visa" width="100" height="101" style="color:transparent" src="/assets/icons/footer/visa.svg"></div><div><img alt="Vodafone" width="100" height="101" style="color:transparent" src="/assets/icons/footer/Vodafone.svg"></div></div></div></footer>
+<div class="page_terms__ldQIT"><input type="checkbox" name="newsletter" value="1" checked><span>أود الإشتراك في القائمة البريدية للحصول على آخر المستجدات</span></div>
+<button class="page_registerWay__EGjtz" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+<div class="booking-success" id="businessSuccess" role="status"></div>
+<div class="booking-form-error" id="businessError" role="alert"></div>
+</form>
+</div>
+</section></main>
+<div class="booking-success-overlay" id="businessSuccessModal" role="dialog" aria-modal="true" aria-labelledby="businessSuccessTitle" hidden><div class="page_successfulPaymentModal__qjWhl booking-success-card" tabindex="-1"><span class="booking-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12.5 9.2 16.7 19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="businessSuccessTitle">تم الإرسال بنجاح</span></div></div>
+<footer class="Footer_footer__pQtti"><div class="Footer_topSection__H15y8"><a href="/join-us"><h2>إنضم إلينا</h2><img alt="Arrow Left" class="" decoding="async" height="50" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="50"/></a><a href="/legal-advice#reserve"><h2>الإستشارات القانونية</h2><img alt="Arrow Left" class="" decoding="async" height="50" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="50"/></a></div><div class="Footer_midSection__uZNAB"><div class="Footer_left__F3Git"><ul><li class="Footer_boldLink__O_6qK">خدماتنا</li><li><a href="/legal-services">الخدمات القانونية</a></li><li><a href="/legal-advice#reserve">الاستشارات القانونية</a></li><li><a href="/establishing-companies">تأسيس الشركات</a></li><li><a href="/corporate">أعمال الشركات</a></li><li><a href="/practices">الممارسات</a></li><li><a href="/sectors">القطاعات</a></li><li><a href="/power-of-attorney">توكيل محامي</a></li><li><a href="/ask-a-lawyer">إسأل محامي</a></li></ul></div><div class="Footer_centerContainer__Lh2uX"><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">من نحن</span><a href="/about-us">تعرف علينا</a><a href="/our-professionals">خبراؤنا</a></div><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">إنضم إلينا</span><a href="/join-us">إبدأ رحلتك معنا</a><a href="/internship">المتدربين</a><a href="/careers">المحامين</a><a href="/protocol">العلاقات العامة</a></div><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">أخبار ورؤي</span><a href="/news-insights">المقالات</a></div></div><div class="Footer_right__s6ko6"><div class="Footer_linkItem__iZlZR"><span class="Footer_boldLink__O_6qK">تواصل معنا</span><a href="/offices">الفروع</a></div><div class="Footer_social__cGivK"><span class="Footer_boldLink__O_6qK">تابعنا علي</span><div class="Footer_socialIcons__PPLhr"><a href="https://www.linkedin.com/company/tcmglawco" target="_blank"><img alt="LinkedIn Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/linkedin.svg') }}" style="color:transparent" width="25"/></a><a href="https://x.com/tcmglaw" target="_blank"><img alt="Twitter Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/x.svg') }}" style="color:transparent" width="25"/></a><a href="https://youtube.com/@tcmglaw" target="_blank"><img alt="YouTube Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/youtube.svg') }}" style="color:transparent" width="25"/></a><a href="https://www.instagram.com/tcmglaw" target="_blank"><img alt="Instagram Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/instgram.svg') }}" style="color:transparent" width="25"/></a><a href="https://m.facebook.com/@tcmglaw/" target="_blank"><img alt="Facebook Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/facebook.svg') }}" style="color:transparent" width="25"/></a></div></div></div></div><div class="Footer_centerLinks__IlzuP"><a href="/subscriptions"><span class="Footer_boldLink__O_6qK">إشترك</span></a><a href="/privacy-policy"><span class="Footer_boldLink__O_6qK">سياسة الخصوصية</span></a><a href="/sitemap.xml" target="blank"><span class="Footer_boldLink__O_6qK">خريطة الموقع</span></a></div><div class="Footer_info__uHPve"><p>تعد المجموعة التجارية والبحرية للمحاماة أكبر مكتب محاماة متكامل في تقديم الخدمات القانونية للأفراد والشركات.</p><p>جميع حقوق النسخ والنشر محفوظة المجموعة التجارية والبحرية للمحاماة ©2019 ©2027</p></div></footer><footer class="FooterMobile_footer__nR5df"><div class="FooterMobile_topIcons__xvFck"><a class="FooterMobile_mainLink__xvfVz" href="/join-us"><h2>إنضم إلينا</h2><img alt="Arrow Left" class="" decoding="async" height="16.36" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="16.36"/></a><a class="FooterMobile_mainLink__xvfVz" href="/legal-advice#reserve"><h2>الإستشارات القانونية</h2><img alt="Arrow Left" class="" decoding="async" height="16.36" loading="lazy" src="{{ asset('site-reference/arrow-left.svg') }}" style="color:transparent" width="16.36"/></a></div><div><div class="FooterMobile_bottomLinks__UcP3C"><ul><li class="FooterMobile_space__dIRLh"><span class="FooterMobile_boldLink__xb3cQ FooterMobile_space__dIRLh">من نحن</span><ul><li><a href="/about-us">تعرف علينا</a></li><li><a href="/our-professionals">خبراؤنا</a></li></ul></li><li class="FooterMobile_space__dIRLh"><span class="FooterMobile_boldLink__xb3cQ FooterMobile_space__dIRLh">خدماتنا</span><div class="FooterMobile_links__mS4Vx"><div><ul><li><a href="/legal-services">الخدمات القانونية</a></li><li><a href="/establishing-companies">تأسيس الشركات</a></li><li><a href="/practices">الممارسات</a></li><li><a href="/power-of-attorney">توكيل محامي</a></li></ul></div><div class="FooterMobile_leftLinks__qlha0"><ul><li><a href="/legal-advice#reserve">الاستشارات القانونية</a></li><li><a href="/corporate">أعمال الشركات</a></li><li><a href="/sectors">القطاعات</a></li><li><a href="/ask-a-lawyer">إسأل محامي</a></li></ul></div></div></li><li class="FooterMobile_space__dIRLh"><span class="FooterMobile_boldLink__xb3cQ FooterMobile_space__dIRLh">إنضم إلينا</span><div class="FooterMobile_links__mS4Vx"><div><ul><li><a href="/join-us">إبدأ رحلتك معنا</a></li><li><a href="/careers">المحامين</a></li></ul></div><div class="FooterMobile_leftLinks__qlha0"><ul><li><a href="/internship">المتدربين</a></li><li><a href="/protocol">العلاقات العامة</a></li></ul></div></div></li><li class="FooterMobile_space__dIRLh"><span class="FooterMobile_boldLink__xb3cQ FooterMobile_space__dIRLh">أخبار ورؤي</span><ul><li><a href="/news-insights">المقالات</a></li></ul></li><li class="FooterMobile_space__dIRLh"><span class="FooterMobile_boldLink__xb3cQ FooterMobile_space__dIRLh">تواصل معنا</span><ul><li><a href="/offices">الفروع</a></li></ul></li></ul></div><div class="FooterMobile_social__alXaq"><span class="FooterMobile_boldLink__xb3cQ">تابعنا علي</span><div class="FooterMobile_socialIcons__9O30F"><a href="https://www.linkedin.com/company/tcmglawco" target="_blank"><img alt="LinkedIn Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/linkedin.svg') }}" style="color:transparent" width="25"/></a><a href="https://x.com/tcmglaw" target="_blank"><img alt="Twitter Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/x.svg') }}" style="color:transparent" width="25"/></a><a href="https://youtube.com/@tcmglaw" target="_blank"><img alt="YouTube Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/youtube.svg') }}" style="color:transparent" width="25"/></a><a href="https://www.instagram.com/tcmglaw" target="_blank"><img alt="Instagram Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/instgram.svg') }}" style="color:transparent" width="25"/></a><a href="https://m.facebook.com/@tcmglaw/" target="_blank"><img alt="Facebook Icon" decoding="async" height="25" loading="lazy" src="{{ asset('site-reference/facebook.svg') }}" style="color:transparent" width="25"/></a></div></div></div><div class="FooterMobile_centerLinks__OVWoC"><a href="/subscriptions"><h2 class="FooterMobile_linkText__l6v0I">إشترك</h2></a><a href="/privacy-policy"><h2 class="FooterMobile_linkText__l6v0I">سياسة الخصوصية</h2></a><a href="/sitemap.xml" target="blank"><h2 class="FooterMobile_linkText__l6v0I">خريطة الموقع</h2></a></div><div class="FooterMobile_info__tyig8"><p>تعد المجموعة التجارية والبحرية للمحاماة أكبر مكتب محاماة متكامل في تقديم الخدمات القانونية للأفراد والشركات.</p><p>جميع حقوق النسخ والنشر محفوظة المجموعة التجارية والبحرية للمحاماة ©2019 ©2027</p></div></footer>
 <script>
 (function () {
-  var form = document.getElementById('bizForm');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var msg = document.getElementById('bizMsg');
-    var fd = new FormData(form);
-    if (!fd.get('company_name')) { msg.textContent = 'يرجى إدخال اسم الشركة.'; msg.style.color = '#ff9a9a'; return; }
-    if (!fd.get('phone')) { msg.textContent = 'يرجى إدخال رقم هاتف الشركة.'; msg.style.color = '#ff9a9a'; return; }
-    var token = document.querySelector('meta[name="csrf-token"]');
-    fetch('{{ route('public.business-registration.store') }}', {
-      method: 'POST', body: fd,
-      headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        var ok = res.ok && res.j.ok;
-        msg.textContent = ok ? res.j.message : ((res.j && (res.j.message || 'يرجى مراجعة البيانات.')) || 'يرجى مراجعة البيانات.');
-        msg.style.color = ok ? '#7ee2a8' : '#ff9a9a';
-        if (ok) form.reset();
-      })
-      .catch(function () { msg.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.'; msg.style.color = '#ff9a9a'; });
+  function clearTransientFields() {
+    document.querySelectorAll('form[autocomplete="off"] input, form[autocomplete="off"] textarea, form[autocomplete="off"] select').forEach(function (field) {
+      if (field.name === '_token') return;
+      if (field.type === 'checkbox' || field.type === 'radio') field.checked = field.defaultChecked;
+      else if (field.tagName === 'SELECT') field.selectedIndex = 0;
+      else field.value = '';
+    });
+    var sectorValue = document.getElementById('business_sector_value');
+    var sectorButton = document.getElementById('business_sector_button');
+    var sectorOptions = document.getElementById('business_sector_options');
+    if (sectorValue) { sectorValue.textContent = 'اختر القطاع من القائمة'; sectorValue.classList.add('is-placeholder'); }
+    if (sectorButton) sectorButton.setAttribute('aria-expanded', 'false');
+    if (sectorOptions) {
+      sectorOptions.hidden = true;
+      sectorOptions.querySelectorAll('[role="option"]').forEach(function (option) { option.setAttribute('aria-selected', 'false'); });
+    }
+    var codeForm = document.getElementById('passwordCodeForm');
+    var resetForm = document.getElementById('passwordResetForm');
+    if (codeForm && resetForm) { codeForm.hidden = false; resetForm.hidden = true; }
+  }
+  clearTransientFields();
+  window.addEventListener('pageshow', clearTransientFields);
+  window.addEventListener('popstate', clearTransientFields);
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById('businessForm');
+  var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  var sectorDropdown = form.querySelector('[data-sector-dropdown]');
+  var sectorButton = document.getElementById('business_sector_button');
+  var sectorValue = document.getElementById('business_sector_value');
+  var sectorOptions = document.getElementById('business_sector_options');
+  var sectorInput = document.getElementById('business_sector');
+  var sectorItems = Array.prototype.slice.call(sectorOptions.querySelectorAll('[role="option"]'));
+  var successModal = document.getElementById('businessSuccessModal');
+  var successCard = successModal.querySelector('.booking-success-card');
+  var submitting = false;
+  function openSuccessModal() {
+    successModal.hidden = false;
+    successModal.classList.add('is-open');
+    successCard.focus();
+  }
+  function closeSuccessModal() {
+    if (successModal.hidden) return;
+    successModal.hidden = true;
+    successModal.classList.remove('is-open');
+    form.querySelector('[type="submit"]').focus();
+  }
+  successModal.addEventListener('click', function (event) {
+    if (event.target === successModal) closeSuccessModal();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !successModal.hidden) closeSuccessModal();
+  });
+  function clearErrors() {
+    form.querySelectorAll('.booking-error').forEach(function (el) { el.textContent=''; el.classList.remove('is-visible'); });
+    form.querySelectorAll('.booking-input, .booking-sector-button').forEach(function (el) { el.classList.remove('is-invalid'); });
+  }
+  function showErrors(errors) {
+    clearErrors();
+    Object.keys(errors || {}).forEach(function (field) {
+      var message = Array.isArray(errors[field]) ? errors[field][0] : errors[field];
+      var error = form.querySelector('[data-error-for="' + field + '"]');
+      var input = field === 'sector' ? sectorButton : form.querySelector('[name="' + field + '"]');
+      if (error) { error.textContent = message; error.classList.add('is-visible'); }
+      if (input) input.classList.add('is-invalid');
+    });
+  }
+  function setSectorOpen(open, focusIndex) {
+    sectorOptions.hidden = !open;
+    sectorButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && typeof focusIndex === 'number' && sectorItems[focusIndex]) {
+      sectorItems[focusIndex].focus();
+    }
+  }
+  function selectedSectorIndex() {
+    var index = sectorItems.findIndex(function (item) { return item.dataset.value === sectorInput.value; });
+    return index >= 0 ? index : 0;
+  }
+  function chooseSector(item) {
+    sectorInput.value = item.dataset.value;
+    sectorValue.textContent = item.dataset.value;
+    sectorValue.classList.remove('is-placeholder');
+    sectorItems.forEach(function (option) {
+      option.setAttribute('aria-selected', option === item ? 'true' : 'false');
+    });
+    var error = form.querySelector('[data-error-for="sector"]');
+    if (error) { error.textContent = ''; error.classList.remove('is-visible'); }
+    sectorButton.classList.remove('is-invalid');
+    sectorInput.dispatchEvent(new Event('input', { bubbles: true }));
+    sectorInput.dispatchEvent(new Event('change', { bubbles: true }));
+    setSectorOpen(false);
+    sectorButton.focus();
+  }
+  sectorButton.addEventListener('click', function () {
+    setSectorOpen(sectorOptions.hidden);
+  });
+  sectorButton.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSectorOpen(true, event.key === 'ArrowUp' && !sectorInput.value ? sectorItems.length - 1 : selectedSectorIndex());
+    } else if (event.key === 'Escape' && !sectorOptions.hidden) {
+      event.preventDefault();
+      setSectorOpen(false);
+    }
+  });
+  sectorItems.forEach(function (item, index) {
+    item.addEventListener('click', function () { chooseSector(item); });
+    item.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        var next = event.key === 'ArrowDown'
+          ? Math.min(index + 1, sectorItems.length - 1)
+          : Math.max(index - 1, 0);
+        sectorItems[next].focus();
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        sectorItems[event.key === 'Home' ? 0 : sectorItems.length - 1].focus();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        chooseSector(item);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        setSectorOpen(false);
+        sectorButton.focus();
+      } else if (event.key === 'Tab') {
+        setSectorOpen(false);
+      }
+    });
+  });
+  document.addEventListener('click', function (event) {
+    if (!sectorOptions.hidden && !sectorDropdown.contains(event.target)) setSectorOpen(false);
+  });
+  form.addEventListener('reset', function () {
+    window.setTimeout(function () {
+      sectorValue.textContent = 'اختر القطاع من القائمة';
+      sectorValue.classList.add('is-placeholder');
+      sectorItems.forEach(function (option) { option.setAttribute('aria-selected', 'false'); });
+      setSectorOpen(false);
+    }, 0);
+  });
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var data = Object.fromEntries(new FormData(form).entries());
+    var errors = {};
+    [['company_name'],['email'],['phone'],['industry'],['country'],['sector'],['attendees'],['specialty'],['how_did_you_hear'],['topic']].forEach(function(pair){ if(!String(data[pair[0]]||'').trim()) errors[pair[0]]=['مطلوب']; });
+    if (Object.keys(errors).length) {
+      showErrors(errors);
+      form.querySelector('.is-invalid:not([type="hidden"])')?.focus();
+      return;
+    }
+    if (submitting) return;
+    submitting = true;
+    clearErrors();
+    var button = form.querySelector('[type="submit"]');
+    var success = document.getElementById('businessSuccess');
+    var formError = document.getElementById('businessError');
+    success.classList.remove('is-visible'); formError.classList.remove('is-visible');
+    button.disabled = true;
+    try {
+      var response = await fetch(@json(route('public.business-registration.store')), {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      var result = await response.json();
+      if (!response.ok || !result.ok) {
+        showErrors(result.errors || {});
+        formError.textContent = result.message || 'يرجى مراجعة البيانات.';
+        formError.classList.add('is-visible');
+        return;
+      }
+      success.textContent = '';
+      success.classList.remove('is-visible');
+      form.reset();
+      openSuccessModal();
+    } catch (e) {
+      formError.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      formError.classList.add('is-visible');
+    } finally {
+      submitting = false;
+      button.disabled = false;
+    }
   });
 })();
 </script>

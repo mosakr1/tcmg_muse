@@ -141,20 +141,15 @@ body.tcmg-bar-searchopen .tcmg-searchwrap--bar{display:flex}
 
 main li strong, main li b, main p strong, main p b{font-size:16px!important;font-weight:700!important;line-height:28.8px!important}
 main .text-white\/75{color:rgba(255,255,255,.75)!important}
-@media(min-width:601px){main section:not(.page_cookies__c55Os) a.underline[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:25px!important;font-weight:700!important;line-height:37.5px!important}}
-section.page_cookies__c55Os a[href="/privacy-policy"]{font-size:inherit!important;font-weight:400!important;line-height:inherit!important}
+@media(min-width:601px){a.underline[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:25px!important;font-weight:700!important;line-height:37.5px!important}}
 
 @media(min-width:601px){.page_heading__Tlv_3 h3, .page_heading__Tlv_3 h2{font-weight:100!important}}
 main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px!important;line-height:84px!important}
 
 @media(max-width:600px){
  .lang, .tcmg-lang{font-size:14px!important;line-height:21px!important}
- main section:not(.page_cookies__c55Os) a[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:14px!important;font-weight:700!important;line-height:19.6px!important}
- section.page_cookies__c55Os a[href="/privacy-policy"]{font-size:inherit!important;font-weight:400!important;line-height:inherit!important}
+ a[href="/privacy-policy"]:not(.flex):not(.cursor-pointer){font-size:14px!important;font-weight:700!important;line-height:19.6px!important}
 }
-[class*="lines.svg"]{background-image:url('/assets/images/article/lines.svg')!important;background-position:center!important;background-size:cover!important}
-[class*="Subscribe.jpg"]{background-image:url('/assets/images/article/Subscribe.jpg')!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
-
 </style>
 <link rel="stylesheet" href="@vasset('css/tcmg-type.css')">
 </head>
@@ -352,12 +347,14 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 (function () {
     document.addEventListener('click', function (e) {
         var t = e.target;
-        var h = t && t.closest ? t.closest('[class*="accordionItemHeader"]') : null;
+        var up = t && t.closest ? t.closest('[class*="bottomIcon"]') : null;
+        if (up) { var c0 = up.closest('[class*="accordionContent"]'); if (c0) { c0.classList.remove('page_open__FGu6K','page_open__P6iTO','page_open__p0vXB'); } return; }
+        var h = t && t.closest ? t.closest('[class*="accordionItemHeader"],[class*="accordionQuesHeader"]') : null;
         if (!h) return;
         var item = h.parentElement;
-        var c = item ? item.querySelector('[class*="accordionContent"]') : null;
+        var c = item ? item.querySelector('[class*="accordionContent"],[class*="accordionQuesContent"]') : null;
         if (!c) return;
-        c.classList.toggle('page_open__FGu6K');
+        c.classList.toggle('page_open__FGu6K'); c.classList.toggle('page_open__P6iTO'); c.classList.toggle('page_open__p0vXB');
     });
 })();
 </script>
@@ -394,6 +391,8 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         /* فورمات الموقع بس: أي فورم ليه action (زي تسجيل الدخول) بيسيب المتصفح يبعته عادي */
         if (form.getAttribute('action')) return;
         if (form.closest('[class*=dashboard],[class*=admin]')) return;
+        if (location.pathname.replace(/\/$/, '') === '/payment') return;
+        if (form.id && form.id.indexOf('booking') === 0) return;
         var named = form.querySelectorAll('input[name],select[name],textarea[name]');
         if (!named.length) return;
         e.preventDefault();
