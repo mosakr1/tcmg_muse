@@ -246,14 +246,14 @@
         history.replaceState({ tcmgNav: 1, url: location.href, scroll: prevScroll }, '', location.href);
         history.pushState({ tcmgNav: 1, url: url, scroll: 0 }, '', url);
       }
-      window.scrollTo(0, opts.scroll || 0);
+      jumpTo(opts.scroll || 0);
       try { initChrome(); } catch (e) {}
       /* a link like /legal-services#companies must land on the section, not the top */
       var hash = '';
       try { hash = new URL(url).hash; } catch (e) {}
       if (hash && hash.length > 1) {
         var target = document.getElementById(decodeURIComponent(hash.slice(1)));
-        if (target) { try { target.scrollIntoView({ block: 'start' }); } catch (e) { target.scrollIntoView(); } }
+        if (target) { try { target.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { target.scrollIntoView(); } }
       }
       try { document.dispatchEvent(new CustomEvent('tcmg:page', { detail: { url: url } })); } catch (e) {}
       if (opts.focus !== false && mode === 'main') {
@@ -310,9 +310,24 @@
     document.title = c.title;
     dropOthers(k);
     try { initChrome(); } catch (e) {}
-    window.scrollTo(0, typeof scroll === 'number' ? scroll : c.scroll);
+    jumpTo(typeof scroll === 'number' ? scroll : c.scroll);
     try { document.dispatchEvent(new CustomEvent('tcmg:page', { detail: { url: location.href } })); } catch (e) {}
     return true;
+  }
+
+
+  /* الانتقال بين الصفحات زي تحميل صفحة جديدة: ينزل على أول الصفحة فورًا
+     من غير حركة السكرول الناعمة (html{scroll-behavior:smooth} كانت بتخلي
+     الشاشة تتسحب من تحت لفوق) */
+  function jumpTo(y) {
+    var d = document.documentElement;
+    var prevHtml = d.style.scrollBehavior;
+    var prevBody = document.body ? document.body.style.scrollBehavior : '';
+    d.style.scrollBehavior = 'auto';
+    if (document.body) document.body.style.scrollBehavior = 'auto';
+    try { window.scrollTo(0, typeof y === 'number' ? y : 0); } catch (e) {}
+    d.style.scrollBehavior = prevHtml;
+    if (document.body) document.body.style.scrollBehavior = prevBody;
   }
 
   /* pages this site owns; anything else (the dashboard, the app) keeps a normal navigation */

@@ -310,4 +310,13 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('DOMContentLoaded',function(){ setTimeout(upd,600); });
 })();
 </script>
+<style>
+/* شريط السكرول: لون الموقع بتاعنا في كل صفحات الموقع، مش لون الأصل */
+html,body,*{scrollbar-color:#2b3b57 #0d152c;scrollbar-width:thin}
+html::-webkit-scrollbar,*::-webkit-scrollbar{background:#0d152c}
+html::-webkit-scrollbar-track,*::-webkit-scrollbar-track{background:#0d152c!important}
+html::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:#2b3b57!important;border-radius:10px;border:2px solid #0d152c}
+html::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:hover{background:#3a4e70!important}
+html::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#0d152c}
+</style>
 </body></html>

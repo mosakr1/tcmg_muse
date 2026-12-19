@@ -16,7 +16,7 @@
 <div class="SideNav_reg__i_0Ho">
 <span>احجز استشارتك الآن</span>
 <p></p>
-<a href="{{ route('public.home') }}#contact">احجز استشارتك الآن<img src="{{ asset('images/menu/arrow-left-black.png') }}" width="24" height="24" alt=""></a>
+<a href="/legal-advice#reserve">احجز استشارتك الآن<img src="{{ asset('images/menu/arrow-left-black.png') }}" width="24" height="24" alt=""></a>
 </div>
 </div>
 </div>
@@ -72,7 +72,7 @@
 <div class="SideNavMob_reg__zuLvX">
 <span>احجز استشارتك الآن</span>
 <p>قم بحجز موعد معنا، استفد من استشارتنا القانونية بسهولة وفي الوقت الذي يناسبك.</p>
-<a href="{{ route('public.home') }}#contact" class="SideNavMob_registerLink__r7kcN">احجز استشارتك الآن<img src="{{ asset('images/menu/arrow-left-black.png') }}" width="24" height="24" alt=""></a>
+<a href="/legal-advice#reserve" class="SideNavMob_registerLink__r7kcN">احجز استشارتك الآن<img src="{{ asset('images/menu/arrow-left-black.png') }}" width="24" height="24" alt=""></a>
 </div>
 </div>
 </div>

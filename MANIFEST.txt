@@ -1,10 +1,6 @@
-TCMG delta - /payment step 4: the فئة العميل field opens exactly one list
-Base: github.com/mosakr1/tcmg_muse @ 416bc71 (main). Applies over the current project.
-1 file. No vendor/, no .env, no database, no storage. ASCII paths only.
+TCMG - navigation fixes: hamburger menu CTA, home page CTAs, article share links (delta over 82f3195e69c36e961d719280e372ee5ff23ad515)
+Base: github.com/mosakr1/tcmg_muse main @ 82f3195e. Unzip at repo root, overwrite.
 
-resources/views/public/payment.blade.php
-  REASON: the فئة العميل field on step 4 was a native <select>, so the browser drew its own popup list on top of the field. The select is replaced by a single custom control: the field keeps its current look (same rounded box, same chevron, same label), and clicking it opens one list only - the original's options panel (dark #1a2137, radius 10, 20px 0 padding, 41px rows, 14px white text, grey active band hsla(0,0%,50%,.548)). Picking writes the value into the field and into a hidden input named client_type, which is what the wizard's step-4 continue already reads. Styles and the small script live inside this file; nothing else on the page was touched.
-  ALREADY SENT: no
-
-Options used, verbatim from the original: أفراد | مؤسسات وشركات
-Nothing else on /payment was changed: the other fields, the steps, the summary card and the payment pane are untouched.
+resources/views/partials/tcmg-menu.blade.php       UPDATED - the "احجز استشارتك الآن" button in the hamburger menu (desktop panel + mobile panel) pointed at /#contact; now /legal-advice#reserve, same as the original. Nothing else in the menu changed.
+resources/views/public/home.blade.php              UPDATED - two links fixed: the hero button "احجز استشارة قانونية" and the inline "الاستشارات القانونية" link, both were /#contact, now /legal-advice#reserve and /legal-advice as on the original.
+resources/views/public/post-*.blade.php (16 files) UPDATED - the Facebook / X / LinkedIn share links on every article pointed at a truncated URL (…/post/b-ready-202, …/post/bank-lawye, one character short on all 16). Now the full article URL. These files also carry the article titles from the previous package (already delivered), so this is a superset of it.
