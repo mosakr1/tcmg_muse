@@ -334,6 +334,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 </script>
 <script src="@vasset('js/tcmg-nav.js')" defer></script>
 @include('partials.cookies')
+@include('partials.contact-widget')
 
 <script>
 (function(){

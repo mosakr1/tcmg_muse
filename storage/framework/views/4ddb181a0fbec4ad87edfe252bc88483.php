@@ -334,6 +334,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 </script>
 <script src="<?php echo e(asset('js/tcmg-nav.js') . '?v=' . (@filemtime(public_path('js/tcmg-nav.js')) ?: 1)); ?>" defer></script>
 <?php echo $__env->make('partials.cookies', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<?php echo $__env->make('partials.contact-widget', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 <script>
 (function(){

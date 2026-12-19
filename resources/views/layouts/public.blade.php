@@ -302,6 +302,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="@vasset('js/tcmg-nav.js')" defer></script>
 @stack('scripts')
 @include('partials.cookies')
+@include('partials.contact-widget')
 
 <script>
 (function(){
