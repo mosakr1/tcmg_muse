@@ -1,40 +1,42 @@
 @extends('layouts.public-home-reference')
-@section('title', 'إنشاء حساب - TCMG')
+@section('title', __('booking.signup_title'))
 @section('content')
 <link rel="stylesheet" href="@vasset('css/tcmg-booking.css')">
+@if(app()->getLocale() === 'en')<style>main img[src*="arrow-left"]{transform:scaleX(-1)}</style>@endif
+@php $isEn = app()->getLocale() === 'en'; $enPrefix = $isEn ? 'en.' : ''; @endphp
 <nav class="Nav_nav__o8sSc Nav_transparent__9icSl" dir="rtl"><a aria-label="TCMG الصفحة الرئيسية" class="Nav_logo__98dCe" href="/"><img alt="شعار TCMG مكتب محاماة في مصر" decoding="async" fetchpriority="high" height="70" src="{{ asset('images/tcmg-logo.png') }}" style="color:transparent" width="200"/></a><div class="Nav_menu__wS9Y3"><a href="/about-us">من نحن</a><a href="/legal-services">الخدمات القانونية</a><a href="/practices">الممارسات</a><a href="/sectors">القطاعات</a><a href="/our-professionals">خبراؤنا</a><a href="/#desks">المستثمر الأجنبي</a><a href="/news-insights">المقالات</a><span aria-hidden="true" class="Nav_indicator__lIdmm" style="transform: translateX(0px); width: 56px; opacity: 0;"></span></div><div class="Nav_side__EwZt9"><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_hideM__GYUxT" type="button"><svg fill="none" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M21.11 21.11 16.5 16.5m0 0a8.495 8.495 0 0 0-2.756-13.853 8.494 8.494 0 1 0 2.755 13.852" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg></button><a class="Nav_hideM__GYUxT" href="/offices">فروعنا</a><span class="Nav_sep__d7qGq Nav_hideM__GYUxT">|</span><span class="tcmg-lang" aria-disabled="true">EN</span><a class="Nav_ctaMini__sNsKM" href="/legal-advice#reserve">احجز استشارة</a><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_showM___1Ty8" type="button"><img alt="" decoding="async" height="22" loading="lazy" src="{{ asset('images/menu/searchwhite.svg') }}" style="color:transparent" width="22"/></button><button aria-expanded="false" aria-label="القائمة" class="Nav_iconBtn__C1GLi" type="button"><img alt="" decoding="async" height="26" loading="lazy" src="{{ asset('images/menu/hamburger.svg') }}" style="color:transparent" width="26"/></button></div></nav>
-<main dir="rtl" lang="ar">
+<main dir="{{ $isEn ? 'ltr' : 'rtl' }}" lang="{{ app()->getLocale() }}">
 <div class="page_registerCard__ZSNDb"><div>
-<span class="page_header___1il5">إنشاء حساب</span>
-<form method="POST" action="{{ route('signup.store') }}" novalidate autocomplete="off">
+<span class="page_header___1il5">{{ __('booking.create_account') }}</span>
+<form method="POST" action="{{ route($enPrefix.'signup.store') }}" novalidate autocomplete="off">
 @csrf
 <div class="page_inpContainer__RQmDn">
-<label style="display:none" for="signupName" class="page_hiddenLabel__evB8B">الاسم بالكامل</label>
-<div class="page_inp__2OWrr"><input id="signupName" name="name" type="text" autocomplete="off" placeholder="الاسم بالكامل"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div>
+<label style="display:none" for="signupName" class="page_hiddenLabel__evB8B">{{ __('booking.full_name') }}</label>
+<div class="page_inp__2OWrr"><input id="signupName" name="name" type="text" autocomplete="off" placeholder="{{ __('booking.full_name') }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div>
 @error('name')<div class="page_error__EKMKE">{{ $message }}</div>@enderror
 </div>
 <div class="page_inpContainer__RQmDn">
-<label style="display:none" for="signupEmail" class="page_hiddenLabel__evB8B">البريد الالكتروني</label>
-<div class="page_inp__2OWrr"><input id="signupEmail" name="email" type="email" autocomplete="off" placeholder="البريد الالكتروني"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div></div>
+<label style="display:none" for="signupEmail" class="page_hiddenLabel__evB8B">{{ __('booking.email') }}</label>
+<div class="page_inp__2OWrr"><input id="signupEmail" name="email" type="email" autocomplete="off" placeholder="{{ __('booking.email') }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div></div>
 @error('email')<div class="page_error__EKMKE">{{ $message }}</div>@enderror
 </div>
 <div class="page_inpContainer__RQmDn">
-<label style="display:none" for="signupPhone" class="page_hiddenLabel__evB8B">رقم الهاتف</label>
-<div class="page_inp__2OWrr"><input id="signupPhone" name="phone" type="tel" autocomplete="off" placeholder="رقم الهاتف"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div>
+<label style="display:none" for="signupPhone" class="page_hiddenLabel__evB8B">{{ __('booking.phone') }}</label>
+<div class="page_inp__2OWrr"><input id="signupPhone" name="phone" type="tel" autocomplete="off" placeholder="{{ __('booking.phone') }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div>
 @error('phone')<div class="page_error__EKMKE">{{ $message }}</div>@enderror
 </div>
 <div class="page_inpContainer__RQmDn">
-<label style="display:none" for="signupPassword" class="page_hiddenLabel__evB8B">كلمة السر</label>
-<div class="page_inp__2OWrr"><input id="signupPassword" name="password" type="password" autocomplete="off" placeholder="كلمة السر"><div><button class="booking-eye" type="button" data-toggle-password aria-label="إظهار كلمة السر"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div></div>
+<label style="display:none" for="signupPassword" class="page_hiddenLabel__evB8B">{{ __('booking.password') }}</label>
+<div class="page_inp__2OWrr"><input id="signupPassword" name="password" type="password" autocomplete="off" placeholder="{{ __('booking.password') }}"><div><button class="booking-eye" type="button" data-toggle-password aria-label="{{ __('booking.show_password') }}"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div></div>
 @error('password')<div class="page_error__EKMKE">{{ $message }}</div>@enderror
 </div>
 <div class="page_inpContainer__RQmDn">
-<label style="display:none" for="signupPasswordConfirmation" class="page_hiddenLabel__evB8B">إعادة تأكيد كلمة السر</label>
-<div class="page_inp__2OWrr"><input id="signupPasswordConfirmation" name="password_confirmation" type="password" autocomplete="off" placeholder="إعادة تأكيد كلمة السر"><div><button class="booking-eye" type="button" data-toggle-password aria-label="إظهار كلمة السر"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div></div>
+<label style="display:none" for="signupPasswordConfirmation" class="page_hiddenLabel__evB8B">{{ __('booking.confirm_password') }}</label>
+<div class="page_inp__2OWrr"><input id="signupPasswordConfirmation" name="password_confirmation" type="password" autocomplete="off" placeholder="{{ __('booking.confirm_password') }}"><div><button class="booking-eye" type="button" data-toggle-password aria-label="{{ __('booking.show_password') }}"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div></div>
 @error('password_confirmation')<div class="page_error__EKMKE">{{ $message }}</div>@enderror
 </div>
-<button class="page_registerWay__nc3ti" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
-<p class="page_footer__PxXM9"><span>لديك حساب بالفعل؟</span><a class="mx-3" href="{{ route('login') }}">تسجيل الدخول</a></p>
+<button class="page_registerWay__nc3ti" type="submit">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+<p class="page_footer__PxXM9"><span>{{ __('booking.have_account') }}</span><a class="mx-3" href="{{ route($enPrefix.'login') }}">{{ __('booking.login_link') }}</a></p>
 </form>
 </div></div>
 </main>
@@ -51,7 +53,7 @@
     var sectorValue = document.getElementById('business_sector_value');
     var sectorButton = document.getElementById('business_sector_button');
     var sectorOptions = document.getElementById('business_sector_options');
-    if (sectorValue) { sectorValue.textContent = 'اختر القطاع من القائمة'; sectorValue.classList.add('is-placeholder'); }
+    if (sectorValue) { sectorValue.textContent = @json(__('booking.sector_placeholder')); sectorValue.classList.add('is-placeholder'); }
     if (sectorButton) sectorButton.setAttribute('aria-expanded', 'false');
     if (sectorOptions) {
       sectorOptions.hidden = true;
@@ -72,7 +74,7 @@ document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
     var input = button.closest('.page_inp__2OWrr,.booking-input-wrap').querySelector('input');
     var show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+    button.setAttribute('aria-label', show ? @json(__('booking.hide_password')) : @json(__('booking.show_password')));
   });
 });
 </script>

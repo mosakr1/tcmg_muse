@@ -56,7 +56,7 @@
 </div>
 <div class="tcmg-menu-mob SideNavMob_sideNav__4E3Xm">
 <div class="SideNavMob_header__dxHtH" dir="rtl">
-<div class="SideNavMob_right__sLpq6"><img class="tcmg-mob-close" alt="Close" width="40" height="40" src="{{ asset('assets/icons/hamburger-close.svg') }}" style="cursor:pointer"><div class="tcmg-mob-search" style="cursor:pointer"><img alt="Search" width="25" height="25" src="{{ asset('images/menu/searchwhite.svg') }}"></div><a href="/en"><img alt="Language" width="25" height="25" src="{{ asset('images/menu/language-icon.svg') }}"></a></div>
+<div class="SideNavMob_right__sLpq6"><img class="tcmg-mob-close" alt="Close" width="40" height="40" src="{{ asset('assets/icons/hamburger-close.svg') }}" style="cursor:pointer"><div class="tcmg-mob-search" style="cursor:pointer"><img alt="Search" width="25" height="25" src="{{ asset('images/menu/searchwhite.svg') }}"></div><a class="tcmg-menu-lang" href="/en"><img alt="Language" width="25" height="25" src="{{ asset('images/menu/language-icon.svg') }}"></a></div>
 <a href="{{ route('public.home') }}"><img src="{{ asset('images/tcmg-logo.png') }}" alt="TCMG" width="230" height="70"></a>
 </div>
 <div class="SideNavMob_sideLinks__XFHdq">

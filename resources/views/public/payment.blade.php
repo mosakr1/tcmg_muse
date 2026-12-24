@@ -1,18 +1,22 @@
 @extends('layouts.public-home-reference')
-@section('title', 'قم بحجز موعد معنا، استفد من استشارتنا القانونية بسهولة')
+@section('title', __('booking.page_title'))
 @section('content')
 <link rel="stylesheet" href="@vasset('css/tcmg-booking.css')">
+@if(app()->getLocale() === 'en')<style>.booking-title,.booking-payment-note,.booking-payment-method .booking-payment-method-label,.booking-payment-terms,.booking-sector-button,.booking-client-category-button,.booking-sector-options li,.booking-client-category-options li{text-align:left}.booking-lawyer{flex-direction:row}.booking-phone-tooltip{text-align:left;right:auto;left:-6px}.booking-wrap img[src*="arrow-left"],.booking-modal img[src*="arrow-left"]{transform:scaleX(-1)}@media(max-width:768px){.booking-lawyer{flex-direction:column}}</style>@endif
 @php
   $info = $flow['information'] ?? [];
   $lawyerStep = $clientType === 'company' ? 2 : 3;
   $infoStep = $clientType === 'company' ? 3 : 4;
   $paymentStep = $clientType === 'company' ? 4 : 5;
+  $isEn = app()->getLocale() === 'en';
+  $enPrefix = $isEn ? 'en.' : '';
+  $specialtyLabel = collect($specialties)->firstWhere('title', $flow['specialty'] ?? null)['title_label'] ?? ($flow['specialty'] ?? '');
 @endphp
-<main class="booking-wrap {{ $clientType === 'individual' && $step === 2 ? 'is-specialty-step' : '' }} {{ $step === $lawyerStep ? 'is-lawyer-step' : '' }}" dir="rtl" lang="ar">
+<main class="booking-wrap {{ $clientType === 'individual' && $step === 2 ? 'is-specialty-step' : '' }} {{ $step === $lawyerStep ? 'is-lawyer-step' : '' }}" dir="{{ $isEn ? 'ltr' : 'rtl' }}" lang="{{ app()->getLocale() }}">
   <div class="booking-inner">
-    <h1 class="booking-title" id="bookingTitle">{{ $titles[$step] }}</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h1 class="booking-title" id="bookingTitle">{{ $titles[$step] }}</h1><a class="tcmg-lang" href="{{ ($isEn ? '' : '/en') . '/payment?service=' . $service . '&client_type=' . $clientType . '&step=' . $step }}">{{ $isEn ? 'عربي' : 'EN' }}</a></div>
 
-    <ol class="booking-steps" id="bookingSteps" aria-label="خطوات الحجز">
+    <ol class="booking-steps" id="bookingSteps" aria-label="{{ __('booking.steps_aria') }}">
       @foreach($steps as $index => $label)
         @php $number = $index + 1; @endphp
         <li class="booking-step {{ $step > $number ? 'is-done' : ($step === $number ? 'is-active' : '') }}" data-step="{{ $number }}">
@@ -28,53 +32,53 @@
     <section class="booking-pane" data-pane="1" @if($step !== 1) hidden @endif>
       <div class="booking-auth-card">
         <div class="page_registerCard__ZSNDb" id="bookingAuthChoices"><div>
-          <span class="page_header___1il5">التسجيل باستخدام حسابك</span>
+          {{ __('booking.register_with_account') }}
           <form onsubmit="return false" autocomplete="off">
-          <div class="booking-form-error" id="bookingSocialError" role="alert"></div>
+          <div class="booking-form-error {{ session('social_error') ? 'is-visible' : '' }}" id="bookingSocialError" role="alert">{{ session('social_error') }}</div>
           <div class="booking-social">
-            <button class="page_registerWay__nc3ti" type="button" data-social="google"><span>التسجيل باستخدام جوجل</span><img src="{{ asset('assets/icons/payment/google.svg') }}" alt="" width="24" height="24">
+            <button class="page_registerWay__nc3ti" type="button" data-social="google">{{ __('booking.register_google') }}<img src="{{ asset('assets/icons/payment/google.svg') }}" alt="" width="24" height="24">
             </button>
-            <button class="page_registerWay__nc3ti" type="button" data-social="facebook"><span>التسجيل باستخدام فيسبوك</span><img src="{{ asset('assets/icons/payment/facebook.svg') }}" alt="" width="24" height="24">
+            <button class="page_registerWay__nc3ti" type="button" data-social="facebook">{{ __('booking.register_facebook') }}<img src="{{ asset('assets/icons/payment/facebook.svg') }}" alt="" width="24" height="24">
             </button>
-            <button class="page_registerWay__nc3ti" type="button" id="bookingEmailChoice"><span>التسجيل باستخدام البريد الإلكتروني</span><img src="{{ asset('assets/icons/payment/email.svg') }}" alt="" width="24" height="24">
+            <button class="page_registerWay__nc3ti" type="button" id="bookingEmailChoice">{{ __('booking.register_email') }}<img src="{{ asset('assets/icons/payment/email.svg') }}" alt="" width="24" height="24">
             </button>
           </div>
 
           </form>
-          <p class="booking-divider"><span>تابع كضيف</span></p>
+          {{ __('booking.continue_guest') }}
           <form class="booking-guest" id="bookingGuestForm" novalidate autocomplete="off">
             <div class="page_inpContainer__RQmDn">
               <div class="page_inp__2OWrr">
-                <input class="booking-input" type="email" name="email" placeholder="البريد الالكتروني" autocomplete="off" value="">
+                <input class="booking-input" type="email" name="email" placeholder="{{ __('booking.email') }}" autocomplete="off" value="">
                 <div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div>
               </div>
               <div class="booking-error" data-error-for="email"></div>
             </div>
-            <button class="page_registerWay__nc3ti" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+            <button class="page_registerWay__nc3ti" type="submit">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
           </form>
         </div></div>
 
         <div class="page_registerCard__ag1Aa" id="bookingEmailLogin" hidden><div>
-          <span class="page_header__KJH0e">مرحبًا بك في المجموعة التجارية والبحرية للمحاماة</span>
+          {{ __('booking.welcome') }}
           <div class="booking-form-error" id="bookingLoginError" role="alert"></div>
           <form id="bookingLoginForm" novalidate autocomplete="off">
             <div class="page_inpContainer__RQmDn">
               <div class="page_inp__2OWrr">
-                <input class="booking-input" type="email" name="email" placeholder="البريد الالكتروني" autocomplete="off">
+                <input class="booking-input" type="email" name="email" placeholder="{{ __('booking.email') }}" autocomplete="off">
                 <div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div>
               </div>
               <div class="booking-error" data-error-for="email"></div>
             </div>
             <div class="page_inpContainer__RQmDn">
               <div class="page_inp__2OWrr">
-                <input class="booking-input" type="password" name="password" placeholder="كلمة السر" autocomplete="off">
-                <div><button class="booking-eye" type="button" data-toggle-password aria-label="إظهار كلمة السر"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div>
+                <input class="booking-input" type="password" name="password" placeholder="{{ __('booking.password') }}" autocomplete="off">
+                <div><button class="booking-eye" type="button" data-toggle-password aria-label="{{ __('booking.show_password') }}"><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div>
               </div>
               <div class="booking-error" data-error-for="password"></div>
-              <a class="self-start" href="{{ route('password.reset') }}">نسيت كلمة المرور؟</a>
+              <a class="self-start" href="{{ route($enPrefix.'password.reset') }}">{{ __('booking.forgot_password') }}</a>
             </div>
-            <button class="page_registerWay__4e6DI" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
-            <p class="page_footer__GBX_b"><span>أول مرة لك هنا ؟</span><a class="mx-3" href="{{ route('signup') }}">تسجيل حساب جديد</a></p>
+            <button class="page_registerWay__4e6DI" type="submit">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+            <p class="page_footer__GBX_b"><span>{{ __('booking.first_time') }}</span><a class="mx-3" href="{{ route($enPrefix.'signup') }}">{{ __('booking.create_account_link') }}</a></p>
           </form>
         </div></div>
       </div>
@@ -85,10 +89,10 @@
       <section class="booking-pane" data-pane="2" @if($step !== 2) hidden @endif>
         <div class="booking-specialties">
           @foreach($specialties as $specialty)
-            <button type="button" class="booking-specialty {{ ($flow['specialty'] ?? null) === $specialty['title'] ? 'is-selected' : '' }}" data-specialty="{{ $specialty['title'] }}">
-              <h2>{{ $specialty['title'] }}</h2>
-              <span class="booking-specialty-desc"><span class="booking-radio" aria-hidden="true"></span><span>{{ $specialty['desc'] }}</span></span>
-              <span class="booking-book-now"><span>احجز الان</span><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></span>
+            <button type="button" class="booking-specialty {{ ($flow['specialty'] ?? null) === $specialty['title'] ? 'is-selected' : '' }}" data-specialty="{{ $specialty['title'] }}" data-specialty-label="{{ $specialty['title_label'] }}">
+              <h2>{{ $specialty['title_label'] }}</h2>
+              <span class="booking-specialty-desc"><span class="booking-radio" aria-hidden="true"></span><span>{{ $specialty['desc_label'] }}</span></span>
+              <span class="booking-book-now"><span>{{ __('booking.book_now') }}</span><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></span>
             </button>
           @endforeach
         </div>
@@ -100,15 +104,15 @@
     <section class="booking-pane" data-pane="{{ $lawyerStep }}" @if($step !== $lawyerStep) hidden @endif>
       <div class="booking-lawyer-wrap">
         <div class="booking-lawyer">
-          <img src="{{ asset($lawyer['image']) }}" alt="{{ $lawyer['name'] }}">
+          <img src="{{ asset($lawyer['image']) }}" alt="{{ $lawyer['name_label'] }}">
           <div class="booking-lawyer-copy">
-            <h2 class="booking-lawyer-name"><span class="booking-radio" aria-hidden="true"></span>{{ $lawyer['name'] }}</h2>
-            <p class="booking-lawyer-bio">{{ $lawyer['bio'] }}</p>
+            <h2 class="booking-lawyer-name"><span class="booking-radio" aria-hidden="true"></span>{{ $lawyer['name_label'] }}</h2>
+            <p class="booking-lawyer-bio">{{ $lawyer['bio_label'] }}</p>
           </div>
         </div>
         <div class="booking-form-error" id="bookingLawyerError" role="alert" ></div>
         <div class="booking-actions">
-          <button class="page_registerWay__EGjtz booking-lawyer-next" type="button" id="bookingLawyerNext">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+          <button class="page_registerWay__EGjtz booking-lawyer-next" type="button" id="bookingLawyerNext">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
         </div>
       </div>
     </section>
@@ -117,56 +121,56 @@
     <section class="booking-pane" data-pane="{{ $infoStep }}" @if($step !== $infoStep) hidden @endif>
       <div class="page_additionalInfo__gHRSx">
         <div class="page_formPage__i0waQ"><form id="bookingInfoForm" novalidate autocomplete="off">
-          <p>يرجى إدخال بياناتك بشكل صحيح وسيتم التواصل خلال ساعة من الحجز في خلال مواعيد العمل الرسمية من 9 صباحًا لـ 11 مساءًا</p>
+          {{ __('booking.info_intro') }}
           <div class="page_inpContainer__RQmDn">
-            <label for="bookingName">الاسم بالكامل</label>
-            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingName" name="name" type="text" autocomplete="off" placeholder="الاسم بالكامل" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div>
+            <label for="bookingName">{{ __('booking.full_name') }}</label>
+            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingName" name="name" type="text" autocomplete="off" placeholder="{{ __('booking.full_name') }}" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/solar_user-bold.svg') }}"></div></div>
             <div class="booking-error" data-error-for="name"></div>
           </div>
           <div class="page_inpContainer__RQmDn">
             <div class="booking-phone-label-row">
-              <label for="bookingPhone">رقم الهاتف</label>
+              <label for="bookingPhone">{{ __('booking.phone') }}</label>
               @if($service === 'phone')
               <span class="booking-phone-help" data-phone-help>
-                <button type="button" class="booking-phone-note" aria-label="تنبيه بخصوص التواصل عبر الهاتف" aria-describedby="bookingPhoneNote" aria-expanded="false">!</button>
+                <button type="button" class="booking-phone-note" aria-label="{{ __('booking.phone_note_label') }}" aria-describedby="bookingPhoneNote" aria-expanded="false">!</button>
                 <span class="booking-phone-tooltip" id="bookingPhoneNote" role="tooltip">
-                  <span>إذا كنت تواجه صعوبة في التواصل عبر الهاتف، يمكنك حجز اجتماع عبر الإنترنت بدلاً من ذلك.</span>
-                  <a href="/payment?service=online&client_type=individual&step=1">حجز اجتماع اونلاين</a>
+                  {{ __('booking.phone_note') }}
+                  <a href="{{ $isEn ? '/en' : '' }}/payment?service=online&client_type=individual&step=1">{{ __('booking.book_online') }}</a>
                 </span>
               </span>
               @endif
             </div>
-            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingPhone" name="phone" type="tel" autocomplete="off" placeholder="رقم الهاتف" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div>
+            <div class="page_inp__2OWrr"><input class="booking-input" id="bookingPhone" name="phone" type="tel" autocomplete="off" placeholder="{{ __('booking.phone') }}" value=""><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-phone.svg') }}"></div></div>
             <div class="booking-error" data-error-for="phone"></div>
           </div>
           @php $selectedClientCategory = ''; @endphp
           <div class="page_container__4_LSj booking-client-category-dropdown" data-client-category-dropdown>
-            <span class="page_label__vuoWt" id="bookingClientCategoryLabel">فئة العميل (اختر النوع)</span>
+            <span class="page_label__vuoWt" id="bookingClientCategoryLabel">{{ __('booking.client_category_label') }}</span>
             <div class="booking-sector-control booking-client-category-control">
-              <button class="page_heading__OXF6h booking-sector-button booking-client-category-button" id="bookingClientCategoryButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="bookingClientCategoryOptions" aria-labelledby="bookingClientCategoryLabel bookingClientCategoryValue"><h3 class="{{ $selectedClientCategory ? '' : 'is-placeholder' }}" id="bookingClientCategoryValue">{{ $selectedClientCategory ?: 'فئة العميل' }}</h3><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_arrow-down-drop.svg') }}"></button>
-              <ul class="page_options__UpTYM booking-sector-options booking-client-category-options" id="bookingClientCategoryOptions" role="listbox" aria-labelledby="bookingClientCategoryLabel" hidden>@foreach(['أفراد', 'مؤسسات وشركات'] as $category)<li id="booking_client_category_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="{{ $selectedClientCategory === $category ? 'true' : 'false' }}" data-value="{{ $category }}">{{ $category }}</li>@endforeach</ul>
+              <button class="page_heading__OXF6h booking-sector-button booking-client-category-button" id="bookingClientCategoryButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="bookingClientCategoryOptions" aria-labelledby="bookingClientCategoryLabel bookingClientCategoryValue"><h3 class="{{ $selectedClientCategory ? '' : 'is-placeholder' }}" id="bookingClientCategoryValue">{{ $selectedClientCategory ?: __('booking.client_category') }}</h3><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_arrow-down-drop.svg') }}"></button>
+              <ul class="page_options__UpTYM booking-sector-options booking-client-category-options" id="bookingClientCategoryOptions" role="listbox" aria-labelledby="bookingClientCategoryLabel" hidden>@foreach([['أفراد', __('booking.category_individual')], ['مؤسسات وشركات', __('booking.category_company')]] as [$category, $categoryLabel])<li id="booking_client_category_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="{{ $selectedClientCategory === $category ? 'true' : 'false' }}" data-value="{{ $category }}">{{ $categoryLabel }}</li>@endforeach</ul>
             </div>
             <input id="bookingClientCategory" name="client_category" type="hidden" value="{{ $selectedClientCategory }}">
             <div class="booking-error" data-error-for="client_category"></div>
           </div>
           @if($clientType === 'individual')
           <div class="page_inpContainer__RQmDn">
-            <label for="bookingSpecialty">التخصص</label>
-            <div class="page_inp__2OWrr"><input id="bookingSpecialty" type="text" readonly value="{{ $flow['specialty'] ?? '' }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/category.png') }}"></div></div>
+            <label for="bookingSpecialty">{{ __('booking.specialty') }}</label>
+            <div class="page_inp__2OWrr"><input id="bookingSpecialty" type="text" readonly value="{{ $specialtyLabel }}"><div><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/category.png') }}"></div></div>
           </div>
           @endif
           @if($service === 'office')
-          <div class="page_inpContainer__RQmDn"><label for="bookingConsultationAt">وقت الإستشارة</label><div class="page_inp__2OWrr"><input id="bookingConsultationAt" name="consultation_at" type="date" value="" autocomplete="off"></div><div class="booking-error" data-error-for="consultation_at"></div></div>
-          <p>موقع المكتب: القاهرة الجديدة، التجمع الخامس، شارع التسعين، مبنى 17B، الدور الأول، القاهرة، مصر</p>
+          <div class="page_inpContainer__RQmDn"><label for="bookingConsultationAt">{{ __('booking.consultation_time') }}</label><div class="page_inp__2OWrr"><input id="bookingConsultationAt" name="consultation_at" type="date" value="" autocomplete="off"></div><div class="booking-error" data-error-for="consultation_at"></div></div>
+          {{ __('booking.office_location') }}
           @endif
           <div class="page_inpContainer__RQmDn">
-            <label for="bookingTopic">موضوع الإستشارة</label>
-            <div class="page_inp__zeXmY"><textarea class="booking-input" id="bookingTopic" name="topic" placeholder="اكتب استشاراتك هنا"></textarea><span>؟</span></div>
+            <label for="bookingTopic">{{ __('booking.topic') }}</label>
+            <div class="page_inp__zeXmY"><textarea class="booking-input" id="bookingTopic" name="topic" placeholder="{{ __('booking.topic_placeholder') }}"></textarea><span>{{ $isEn ? '?' : '؟' }}</span></div>
             <div class="booking-error" data-error-for="topic"></div>
           </div>
-          <div class="page_checkWrapper__6Crll"><label class="page_checkBox__70lHC"><input type="checkbox" name="newsletter" value="1" checked><span>اود الأشتراك في القائمة البريدية</span></label></div>
+          <div class="page_checkWrapper__6Crll"><label class="page_checkBox__70lHC"><input type="checkbox" name="newsletter" value="1" checked><span>{{ __('booking.newsletter') }}</span></label></div>
           <div class="booking-actions">
-            <button class="page_registerWay__EGjtz" type="submit">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+            <button class="page_registerWay__EGjtz" type="submit">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
           </div>
         </form></div>
         @include('public.partials.booking-summary')
@@ -177,25 +181,25 @@
     <section class="booking-pane" data-pane="{{ $paymentStep }}" @if($step !== $paymentStep) hidden @endif>
       <div class="page_followPayment__IZ5u1 booking-payment-layout">
         <div class="page_formPage__MrfMm booking-payment-panel">
-          <p class="booking-payment-note"><span class="booking-payment-note-strong">الدفع عن طريق</span> <span>(اختر الطريقة المفضلة لك)</span></p>
+          <p class="booking-payment-note"><span class="booking-payment-note-strong">{{ __('booking.pay_by') }}</span> <span>{{ __('booking.pay_by_hint') }}</span></p>
           <div class="page_paymentParent__dS_v2 booking-payment-methods">
           <div class="page_paymentLogo__yw7rW booking-payment-method"><div>
-            <span class="booking-payment-method-label">الدفع بالبطاقة الائتمانية أو المحفظة الالكترونية</span><p>
-            <button class="booking-pay-btn booking-pay-btn-card" type="button" data-payment-method="card" dir="ltr" aria-label="الدفع بالبطاقة أو المحفظة">
+            <span class="booking-payment-method-label">{{ __('booking.pay_card_label') }}</span><p>
+            <button class="booking-pay-btn booking-pay-btn-card" type="button" data-payment-method="card" dir="ltr" aria-label="{{ __('booking.pay_card_aria') }}">
               <span class="booking-payment-logo booking-payment-logo-apple" aria-hidden="true"><img src="{{ asset('assets/icons/footer/apple-pay.svg') }}" alt=""></span>
               <span class="booking-payment-logo booking-payment-logo-master" aria-hidden="true"><span class="booking-payment-master-mark"><img src="{{ asset('assets/icons/footer/master.svg') }}" alt=""></span><span class="booking-payment-master-text">mastercard</span></span>
               <span class="booking-payment-logo booking-payment-logo-visa" aria-hidden="true"><img src="{{ asset('assets/icons/footer/visa.svg') }}" alt=""></span>
             </button></p></div>
           </div>
           <div class="page_paymentLogo__yw7rW booking-payment-method"><div>
-            <span class="booking-payment-method-label">الدفع عن طريق انستا باي</span><p>
-            <button class="booking-pay-btn booking-pay-btn-instapay" type="button" data-payment-method="instapay" aria-label="الدفع عن طريق انستا باي">
+            <span class="booking-payment-method-label">{{ __('booking.pay_instapay') }}</span><p>
+            <button class="booking-pay-btn booking-pay-btn-instapay" type="button" data-payment-method="instapay" aria-label="{{ __('booking.pay_instapay') }}">
               <img class="instapay-logo" src="{{ asset('assets/icons/payment/instapay-logo.png') }}" alt="">
             </button></p></div>
           </div></div>
           <div class="page_checkWrapper__6Crll booking-payment-terms"><label class="page_checkBox__70lHC">
             <input type="checkbox" id="bookingTerms" checked>
-            <span>أوافق على <a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a> و <a href="{{ url('/cookies') }}">شروط الخدمة</a></span>
+            <span>{{ __('booking.agree_prefix') }} <a href="{{ url(($isEn ? '/en' : '').'/privacy-policy') }}">{{ __('booking.privacy_policy') }}</a> {{ __('booking.and') }} <a href="{{ url(($isEn ? '/en' : '').'/cookies') }}">{{ __('booking.terms_of_service') }}</a></span>
           </label></div>
           <div class="booking-error" id="bookingTermsError"></div>
           <div class="booking-success" id="bookingPaymentSuccess" role="status"></div>
@@ -209,24 +213,24 @@
 
 <div class="booking-notice" id="bookingNotice" role="dialog" aria-modal="true" aria-labelledby="bookingNoticeTitle" @if(!$showNotice) hidden @endif>
   <div class="booking-notice-card">
-    <h2 id="bookingNoticeTitle">تنبيه</h2>
-    <p>نود لفت انتباهكم إلى أن الاستشارة القانونية التي ستتلقونها ستكون مبنية على القوانين المصرية السارية.</p>
-    <button type="button" id="bookingNoticeContinue">متابعة</button>
+    <h2 id="bookingNoticeTitle">{{ __('booking.notice_title') }}</h2>
+    {{ __('booking.notice_body') }}
+    <button type="button" id="bookingNoticeContinue">{{ __('booking.notice_continue') }}</button>
   </div>
 </div>
 
 <div class="booking-modal" id="bookingReceiptModal" role="dialog" aria-modal="true" aria-labelledby="bookingReceiptTitle">
   <div class="page_uploadImgModal__ZylE9">
-    <button class="booking-modal-close" type="button" id="bookingReceiptClose" aria-label="إغلاق">×</button>
-    <h2 id="bookingReceiptTitle">إرفاق إيصال التحويل</h2>
-    <p>يرجى إرفاق إيصال التحويل لتأكيد موعدك مع المحامي.</p>
+    <button class="booking-modal-close" type="button" id="bookingReceiptClose" aria-label="{{ __('booking.close') }}">×</button>
+    <h2 id="bookingReceiptTitle">{{ __('booking.receipt_title') }}</h2>
+    {{ __('booking.receipt_body') }}
     <label class="booking-receipt" for="bookingReceipt">
       <span style="font-size:64px" aria-hidden="true">▧</span>
-      <span id="bookingReceiptLabel">رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي</span>
+      <span id="bookingReceiptLabel">{{ __('booking.receipt_label') }}</span>
       <input type="file" id="bookingReceipt" accept="image/*">
     </label>
     <div class="booking-error" id="bookingReceiptError"></div>
-    <button type="button" id="bookingReceiptNext">المتابعة<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></button>
+    <button type="button" id="bookingReceiptNext">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></button>
     <div class="booking-success" id="bookingReceiptSuccess" role="status"></div>
   </div>
 </div>
@@ -240,15 +244,16 @@
     clientType: @json($clientType),
     titles: @json($titles),
     urls: {
-      notice: @json(route('public.payment.notice')),
-      guest: @json(route('public.payment.guest')),
-      login: @json(route('public.payment.login')),
-      social: @json(url('/payment/social')),
-      specialty: @json(route('public.payment.step.specialty')),
-      lawyer: @json(route('public.payment.step.lawyer')),
-      information: @json(route('public.payment.step.information')),
-      confirm: @json(route('public.payment.confirm')),
-      checkout: @json(route('public.payment.checkout'))
+      notice: @json(route($enPrefix.'public.payment.notice')),
+      guest: @json(route($enPrefix.'public.payment.guest')),
+      login: @json(route($enPrefix.'public.payment.login')),
+      social: @json(url('/auth')),
+      locale: @json(app()->getLocale()),
+      specialty: @json(route($enPrefix.'public.payment.step.specialty')),
+      lawyer: @json(route($enPrefix.'public.payment.step.lawyer')),
+      information: @json(route($enPrefix.'public.payment.step.information')),
+      confirm: @json(route($enPrefix.'public.payment.confirm')),
+      checkout: @json(route($enPrefix.'public.payment.checkout'))
     }
   };
   var currentStep = config.step;
@@ -283,7 +288,7 @@
     var categoryButton = root.querySelector('#bookingClientCategoryButton');
     var categoryOptions = root.querySelector('#bookingClientCategoryOptions');
     if (categoryValue) {
-      categoryValue.textContent = 'فئة العميل';
+      categoryValue.textContent = @json(__('booking.client_category'));
       categoryValue.classList.add('is-placeholder');
     }
     if (categoryButton) {
@@ -302,12 +307,12 @@
     });
     var receiptLabel = document.getElementById('bookingReceiptLabel');
     if (receiptLabel && (!scope || scope === document)) {
-      receiptLabel.textContent = 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+      receiptLabel.textContent = @json(__('booking.receipt_label'));
     }
     var specialtyInput = document.getElementById('bookingSpecialty');
     var selectedSpecialty = document.querySelector('[data-specialty].is-selected');
     if (specialtyInput && !specialtyInput.value && selectedSpecialty) {
-      specialtyInput.value = selectedSpecialty.dataset.specialty;
+      specialtyInput.value = selectedSpecialty.dataset.specialtyLabel || selectedSpecialty.dataset.specialty;
     }
   }
 
@@ -318,7 +323,7 @@
     var receipt = document.getElementById('bookingReceipt');
     if (receipt) receipt.value = '';
     var receiptLabel = document.getElementById('bookingReceiptLabel');
-    if (receiptLabel) receiptLabel.textContent = 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+    if (receiptLabel) receiptLabel.textContent = @json(__('booking.receipt_label'));
     var terms = document.getElementById('bookingTerms');
     if (terms) terms.checked = terms.defaultChecked;
   }
@@ -328,7 +333,7 @@
     var specialtyInput = document.getElementById('bookingSpecialty');
     var selectedSpecialty = document.querySelector('[data-specialty].is-selected');
     if (specialtyInput && !specialtyInput.value && selectedSpecialty) {
-      specialtyInput.value = selectedSpecialty.dataset.specialty;
+      specialtyInput.value = selectedSpecialty.dataset.specialtyLabel || selectedSpecialty.dataset.specialty;
     }
     currentStep = step;
     maxStep = Math.max(maxStep, step);
@@ -432,28 +437,17 @@
       var input = button.closest('.page_inp__2OWrr,.booking-input-wrap').querySelector('input');
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      button.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+      button.setAttribute('aria-label', show ? @json(__('booking.hide_password')) : @json(__('booking.show_password')));
     });
   });
 
   document.querySelectorAll('[data-social]').forEach(function (button) {
-    button.addEventListener('click', async function () {
-      var error = document.getElementById('bookingSocialError');
-      error.textContent = '';
-      error.classList.remove('is-visible');
+    button.addEventListener('click', function () {
       setBusy(button, true);
-      try {
-        var result = await post(config.urls.social + '/' + button.dataset.social, jsonBody({}));
-        if (!result.ok) {
-          error.textContent = result.data.message || 'تعذر تسجيل الدخول حاليًا.';
-          error.classList.add('is-visible');
-        }
-      } catch (e) {
-        error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
-        error.classList.add('is-visible');
-      } finally {
-        setBusy(button, false);
-      }
+      window.location.href = config.urls.social + '/' + button.dataset.social + '/redirect'
+        + '?service=' + encodeURIComponent(config.service)
+        + '&client_type=' + encodeURIComponent(config.clientType)
+        + '&step=1&locale=' + encodeURIComponent(config.urls.locale || 'ar');
     });
   });
 
@@ -466,7 +460,7 @@
     var email = form.elements.email.value.trim();
     clearErrors(form);
     if (!email) {
-      showErrors(form, { email: ['مطلوب'] });
+      showErrors(form, { email: [@json(__('booking.msg_required'))] });
       form.elements.email.focus();
       return;
     }
@@ -474,14 +468,14 @@
     try {
       var result = await post(config.urls.guest, jsonBody({ email: email }));
       if (!result.ok) {
-        showErrors(form, result.data.errors || { email: [result.data.message || 'تعذر المتابعة.'] });
+        showErrors(form, result.data.errors || { email: [result.data.message || @json(__('booking.msg_continue_fail'))] });
         return;
       }
       var infoEmail = document.getElementById('bookingEmail');
       if (infoEmail && !infoEmail.value) infoEmail.value = email;
       render(result.data.next_step || 2);
     } catch (e) {
-      showErrors(form, { email: ['تعذر الاتصال بالسيرفر، حاول مرة أخرى.'] });
+      showErrors(form, { email: [@json(__('booking.msg_conn_error'))] });
     } finally {
       setBusy(button, false);
     }
@@ -498,7 +492,7 @@
     error.textContent = '';
     error.classList.remove('is-visible');
     if (!email || !password) {
-      error.textContent = 'الرجاء ملء جميع الحقول';
+      error.textContent = @json(__('booking.msg_fill_all'));
       error.classList.add('is-visible');
       return;
     }
@@ -506,13 +500,13 @@
     try {
       var result = await post(config.urls.login, jsonBody({ email: email, password: password }));
       if (!result.ok) {
-        error.textContent = result.data.message || 'تعذر تسجيل الدخول.';
+        error.textContent = result.data.message || @json(__('booking.msg_login_fail'));
         error.classList.add('is-visible');
         return;
       }
       render(result.data.next_step || 2);
     } catch (e) {
-      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.textContent = @json(__('booking.msg_conn_error'));
       error.classList.add('is-visible');
     } finally {
       setBusy(button, false);
@@ -531,18 +525,18 @@
       try {
         var result = await post(config.urls.specialty, jsonBody({ specialty: card.dataset.specialty }));
         if (!result.ok) {
-          error.textContent = result.data.message || 'تعذر اختيار التخصص.';
+          error.textContent = result.data.message || @json(__('booking.msg_specialty_fail'));
           error.classList.add('is-visible');
           if (result.data.next_step) render(result.data.next_step);
           return;
         }
-        var specialtyInput=document.getElementById('bookingSpecialty'); if(specialtyInput) specialtyInput.value=card.dataset.specialty;
+        var specialtyInput=document.getElementById('bookingSpecialty'); if(specialtyInput) specialtyInput.value=card.dataset.specialtyLabel || card.dataset.specialty;
         document.querySelectorAll('[data-summary-specialty]').forEach(function (el) {
-          el.textContent = card.dataset.specialty;
+          el.textContent = card.dataset.specialtyLabel || card.dataset.specialty;
         });
         render(result.data.next_step || 3);
       } catch (e) {
-        error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+        error.textContent = @json(__('booking.msg_conn_error'));
         error.classList.add('is-visible');
       } finally {
         setBusy(card, false);
@@ -559,21 +553,21 @@
     try {
       var result = await post(config.urls.lawyer, jsonBody({ lawyer: @json($lawyer['name']) }));
       if (!result.ok) {
-        error.textContent = result.data.message || 'تعذر المتابعة.';
+        error.textContent = result.data.message || @json(__('booking.msg_continue_fail'));
         error.classList.add('is-visible');
         if (result.data.next_step) render(result.data.next_step);
         return;
       }
       render(result.data.next_step);
     } catch (e) {
-      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.textContent = @json(__('booking.msg_conn_error'));
       error.classList.add('is-visible');
     } finally {
       setBusy(button, false);
     }
   });
 
-  /* حذف أي قائمة فئة عميل قديمة مكررة والإبقاء على القائمة الحالية فقط */
+  /* Remove any duplicated legacy client-category list, keep only the current one */
   document.querySelectorAll('#bookingClientCategoryOptions').forEach(function (list, index, all) {
     if (index < all.length - 1) list.remove();
   });
@@ -607,7 +601,7 @@
   }
   function chooseClientCategory(item) {
     clientCategoryInput.value = item.dataset.value;
-    clientCategoryValue.textContent = item.dataset.value;
+    clientCategoryValue.textContent = item.textContent.trim();
     clientCategoryValue.classList.remove('is-placeholder');
     clientCategoryItems.forEach(function (option) {
       option.setAttribute('aria-selected', option === item ? 'true' : 'false');
@@ -698,10 +692,10 @@
     var button = form.querySelector('[type="submit"]');
     var data = Object.fromEntries(new FormData(form).entries());
     var errors = {};
-    if (!String(data.name || '').trim()) errors.name = ['اسم المستخدم مطلوب'];
-    if (!String(data.phone || '').trim()) errors.phone = ['رقم الهاتف مطلوب'];
-    if (!String(data.client_category || '').trim()) errors.client_category = ['نوع الاستشارة مطلوب'];
-    if (!String(data.topic || '').trim()) errors.topic = ['موضوع الاستشارة مطلوب'];
+    if (!String(data.name || '').trim()) errors.name = [@json(__('booking.msg_name_required'))];
+    if (!String(data.phone || '').trim()) errors.phone = [@json(__('booking.msg_phone_required'))];
+    if (!String(data.client_category || '').trim()) errors.client_category = [@json(__('booking.msg_category_required'))];
+    if (!String(data.topic || '').trim()) errors.topic = [@json(__('booking.msg_topic_required'))];
     if (Object.keys(errors).length) {
       showErrors(form, errors);
       form.querySelector('.is-invalid:not([type="hidden"])')?.focus();
@@ -719,7 +713,7 @@
       }
       render(result.data.next_step);
     } catch (e) {
-      showErrors(form, { topic: ['تعذر الاتصال بالسيرفر، حاول مرة أخرى.'] });
+      showErrors(form, { topic: [@json(__('booking.msg_conn_error'))] });
     } finally {
       setBusy(button, false);
     }
@@ -729,7 +723,7 @@
     var terms = document.getElementById('bookingTerms');
     var error = document.getElementById('bookingTermsError');
     var accepted = !!(terms && terms.checked);
-    error.textContent = accepted ? '' : 'يرجى الموافقة على سياسة الخصوصية وشروط الخدمة.';
+    error.textContent = accepted ? '' : @json(__('booking.msg_terms_required'));
     error.classList.toggle('is-visible', !accepted);
     return accepted;
   }
@@ -753,7 +747,7 @@
     var file = this.files && this.files[0];
     document.getElementById('bookingReceiptLabel').textContent = file
       ? file.name
-      : 'رجاء ارفاق صورة التحويل لتأكيد حجزك مع المحامي';
+      : @json(__('booking.receipt_label'));
   });
   document.getElementById('bookingReceiptNext')?.addEventListener('click', async function (event) {
     var button = event.currentTarget;
@@ -765,7 +759,7 @@
     success.textContent = '';
     success.classList.remove('is-visible');
     if (!input.files || !input.files[0]) {
-      error.textContent = 'يرجى إرفاق صورة التحويل أولاً.';
+      error.textContent = @json(__('booking.msg_receipt_required'));
       error.classList.add('is-visible');
       return;
     }
@@ -777,7 +771,7 @@
     try {
       var result = await post(config.urls.confirm, body, true);
       if (!result.ok) {
-        error.textContent = result.data.message || 'تعذر إتمام الحجز، حاول مرة أخرى.';
+        error.textContent = result.data.message || @json(__('booking.msg_booking_fail'));
         error.classList.add('is-visible');
         return;
       }
@@ -787,7 +781,7 @@
       paymentSuccess.textContent = result.data.message;
       paymentSuccess.classList.add('is-visible');
     } catch (e) {
-      error.textContent = 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+      error.textContent = @json(__('booking.msg_conn_error'));
       error.classList.add('is-visible');
     } finally {
       setBusy(button, false);

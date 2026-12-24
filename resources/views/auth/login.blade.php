@@ -1,34 +1,36 @@
 @extends('layouts.public-home-reference')
-@section('title', 'تسجيل الدخول - TCMG')
+@section('title', __('booking.login_title'))
 @section('content')
+@if(app()->getLocale() === 'en')<style>main img[src*="arrow-left"]{transform:scaleX(-1)}</style>@endif
+@php $isEn = app()->getLocale() === 'en'; $enPrefix = $isEn ? 'en.' : ''; @endphp
 
 <nav class="Nav_nav__o8sSc Nav_transparent__9icSl" dir="rtl"><a aria-label="TCMG الصفحة الرئيسية" class="Nav_logo__98dCe" href="/"><img alt="شعار TCMG مكتب محاماة في مصر" decoding="async" fetchpriority="high" height="70" src="{{ asset('images/tcmg-logo.png') }}" style="color:transparent" width="200"/></a><div class="Nav_menu__wS9Y3"><a href="/about-us">من نحن</a><a href="/legal-services">الخدمات القانونية</a><a href="/practices">الممارسات</a><a href="/sectors">القطاعات</a><a href="/our-professionals">خبراؤنا</a><a href="/#desks">المستثمر الأجنبي</a><a href="/news-insights">المقالات</a><span aria-hidden="true" class="Nav_indicator__lIdmm" style="transform: translateX(0px); width: 56px; opacity: 0;"></span></div><div class="Nav_side__EwZt9"><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_hideM__GYUxT" type="button"><svg fill="none" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M21.11 21.11 16.5 16.5m0 0a8.495 8.495 0 0 0-2.756-13.853 8.494 8.494 0 1 0 2.755 13.852" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg></button><a class="Nav_hideM__GYUxT" href="/offices">فروعنا</a><span class="Nav_sep__d7qGq Nav_hideM__GYUxT">|</span><span class="tcmg-lang" aria-disabled="true">EN</span><a class="Nav_ctaMini__sNsKM" href="/#contact">احجز استشارة</a><button aria-label="بحث" class="Nav_iconBtn__C1GLi Nav_showM___1Ty8" type="button"><img alt="" decoding="async" height="22" loading="lazy" src="{{ asset('images/menu/searchwhite.svg') }}" style="color:transparent" width="22"/></button><button aria-expanded="false" aria-label="القائمة" class="Nav_iconBtn__C1GLi" type="button"><img alt="" decoding="async" height="26" loading="lazy" src="{{ asset('images/menu/hamburger.svg') }}" style="color:transparent" width="26"/></button></div></nav>
 <main>
 <div class="page_registerCard__ag1Aa">
 <div>
-<span class="page_header__KJH0e">مرحبًا بك في المجموعة التجارية والبحرية للمحاماة</span>
-<form method="POST" action="{{ route('login.submit') }}" autocomplete="off">
+<span class="page_header__KJH0e">{{ __('booking.welcome') }}</span>
+<form method="POST" action="{{ route($enPrefix.'login.submit') }}" autocomplete="off">
 @csrf
 <div class="page_inpContainer__RQmDn group">
-<label style="display:none" for="username" class="page_hiddenLabel__evB8B">البريد الالكتروني</label>
+<label style="display:none" for="username" class="page_hiddenLabel__evB8B">{{ __('booking.email') }}</label>
 <div class="page_inp__2OWrr">
-<input type="text" id="username" name="username" placeholder="البريد الالكتروني" autocomplete="off" dir="rtl" autofocus>
+<input type="text" id="username" name="username" placeholder="{{ __('booking.email') }}" autocomplete="off" dir="{{ $isEn ? 'ltr' : 'rtl' }}" autofocus>
 <div><img alt="email icon" width="24" height="24" src="{{ asset('assets/icons/form/ic_round-email.svg') }}"></div>
 </div>
 </div>
 <div class="page_inpContainer__RQmDn group">
-<label style="display:none" for="password" class="page_hiddenLabel__evB8B">كلمة السر</label>
+<label style="display:none" for="password" class="page_hiddenLabel__evB8B">{{ __('booking.password') }}</label>
 <div class="page_inp__2OWrr">
-<input type="password" id="password" name="password" placeholder="كلمة السر" autocomplete="off" dir="rtl">
-<div><button type="button" class="tcmg-eye" id="tcmgEye" aria-label="إظهار كلمة السر"><img id="tcmgEyeIcon" alt="eye-slash icon" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div>
+<input type="password" id="password" name="password" placeholder="{{ __('booking.password') }}" autocomplete="off" dir="{{ $isEn ? 'ltr' : 'rtl' }}">
+<div><button type="button" class="tcmg-eye" id="tcmgEye" aria-label="{{ __('booking.show_password') }}"><img id="tcmgEyeIcon" alt="eye-slash icon" width="24" height="24" src="{{ asset('assets/icons/form/eye-slash.svg') }}"></button></div>
 </div>
 </div>
 @if ($errors->any())
 <div class="page_error__EKMKE" role="alert">{{ $errors->first() }}</div>
 @endif
-<a class="self-start" href="{{ route('password.reset') }}">نسيت كلمة المرور؟</a>
-<button type="submit" class="page_registerWay__4e6DI">المتابعة<img alt="arrow-left icon" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
-<p class="page_footer__GBX_b"><span>لا تملك حسابًا؟</span><a class="mx-3" href="{{ route('signup') }}">تسجيل حساب جديد</a></p>
+<a class="self-start" href="{{ route($enPrefix.'password.reset') }}">{{ __('booking.forgot_password') }}</a>
+<button type="submit" class="page_registerWay__4e6DI">{{ __('booking.continue') }}<img alt="arrow-left icon" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-black.png') }}"></button>
+<p class="page_footer__GBX_b"><span>{{ __('booking.no_account') }}</span><a class="mx-3" href="{{ route($enPrefix.'signup') }}">{{ __('booking.create_account_link') }}</a></p>
 </form>
 </div>
 </div>
@@ -49,7 +51,7 @@
     var sectorValue = document.getElementById('business_sector_value');
     var sectorButton = document.getElementById('business_sector_button');
     var sectorOptions = document.getElementById('business_sector_options');
-    if (sectorValue) { sectorValue.textContent = 'اختر القطاع من القائمة'; sectorValue.classList.add('is-placeholder'); }
+    if (sectorValue) { sectorValue.textContent = @json(__('booking.sector_placeholder')); sectorValue.classList.add('is-placeholder'); }
     if (sectorButton) sectorButton.setAttribute('aria-expanded', 'false');
     if (sectorOptions) {
       sectorOptions.hidden = true;
@@ -76,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var isPw = input.getAttribute('type') === 'password';
         input.setAttribute('type', isPw ? 'text' : 'password');
         icon.setAttribute('src', isPw ? open : closed);
-        btn.setAttribute('aria-label', isPw ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+        btn.setAttribute('aria-label', isPw ? @json(__('booking.hide_password')) : @json(__('booking.show_password')));
     });
 });
 </script>

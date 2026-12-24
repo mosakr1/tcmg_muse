@@ -3,6 +3,8 @@
 use App\Http\Middleware\EnsureRoleSelected;
 use App\Http\Middleware\ApplyUserSettings;
 use App\Http\Middleware\EnsureModulePermission;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\LocalizeChrome;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->web(append: [SetLocale::class, LocalizeChrome::class]);
         $middleware->alias([
             'role.selected' => EnsureRoleSelected::class,
             'module.permission' => EnsureModulePermission::class,

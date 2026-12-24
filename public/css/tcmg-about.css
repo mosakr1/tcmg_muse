@@ -67,3 +67,22 @@
 @media (min-width:80rem){
   .tcmg-about :where(.xl\:flex){display:flex}
 }
+
+/* QA: about stats overflow at tablet widths (also broken in original) */
+@media(max-width:1100px){
+ .page_stats__6DAjQ{flex-wrap:wrap!important;justify-content:center}
+ .page_stats__6DAjQ>div{padding:32px 24px!important;flex:1 1 40%;box-sizing:border-box}
+}
+
+/* Fix (EN only, per Mohamed — Arabic was fine): hero slider pagination dots
+   overlapped paragraph text (also broken in original EN). Slide height was
+   fixed 600px while EN content is taller, so dots sat mid-text.
+   Let EN slide grow with content and reserve space below text for dots.
+   Arabic keeps original 600px slide and pagination position untouched. */
+html[dir="ltr"] .tcmg-about .page_hero__lCBMR .page_swiperSlide__N3XaV{height:auto!important;min-height:600px;box-sizing:border-box;padding-bottom:90px!important}
+html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper-pagination{bottom:32px!important;z-index:10}
+html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper-pagination-bullet{cursor:pointer}
+@media(max-width:768px){
+ html[dir="ltr"] .tcmg-about .page_hero__lCBMR .page_swiperSlide__N3XaV{min-height:0;padding-bottom:80px!important}
+ html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper-pagination{bottom:24px!important}
+}

@@ -37,13 +37,19 @@ class PaymentController extends Controller
             'maxStep' => $maxStep,
             'service' => $flow['service'],
             'serviceData' => $service,
-            'serviceLabel' => $service['label'],
+            'serviceLabel' => __('booking.services.'.$flow['service']),
             'clientType' => $service['client_type'],
-            'steps' => $service['steps'],
-            'titles' => BookingCatalog::titles($flow['service']),
-            'specialties' => BookingCatalog::SPECIALTIES,
+            'steps' => array_values(__('booking.steps_'.($service['client_type'] === 'company' ? 'company' : 'individual'))),
+            'titles' => __('booking.titles_'.($service['client_type'] === 'company' ? 'company' : 'individual')),
+            'specialties' => array_map(fn ($s) => $s + [
+                'title_label' => __('booking.specialty_titles.'.$s['key']),
+                'desc_label' => __('booking.specialty_descs.'.$s['key']),
+            ], BookingCatalog::SPECIALTIES),
             'companyCategories' => BookingCatalog::COMPANY_CATEGORIES,
-            'lawyer' => BookingCatalog::lawyer($flow['service']),
+            'lawyer' => BookingCatalog::lawyer($flow['service']) + [
+                'name_label' => __('booking.lawyer_name'),
+                'bio_label' => __('booking.lawyer_bio'),
+            ],
             'flow' => $flow,
             'user' => $request->user(),
             'showNotice' => ! $request->session()->get('booking_notice_seen', false),
@@ -63,8 +69,8 @@ class PaymentController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email', 'max:190'],
         ], [
-            'email.required' => 'مطلوب',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+            'email.required' => __('booking.msg_required'),
+            'email.email' => __('booking.msg_email_valid'),
         ]);
 
         $flow = $this->flow($request);
@@ -82,9 +88,9 @@ class PaymentController extends Controller
             'email' => ['required', 'email', 'max:190'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'الرجاء ملء جميع الحقول',
-            'password.required' => 'الرجاء ملء جميع الحقول',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
+            'email.required' => __('booking.msg_fill_all'),
+            'password.required' => __('booking.msg_fill_all'),
+            'email.email' => __('booking.msg_email_valid'),
         ]);
 
         $flow = $this->flow($request);
@@ -96,8 +102,8 @@ class PaymentController extends Controller
         ], $request->boolean('remember'))) {
             return response()->json([
                 'ok' => false,
-                'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.',
-                'errors' => ['email' => ['البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.']],
+                'message' => __('booking.msg_credentials_invalid'),
+                'errors' => ['email' => [__('booking.msg_credentials_invalid')]],
             ], 422);
         }
 
@@ -125,14 +131,14 @@ class PaymentController extends Controller
             return $this->stepError(1);
         }
         if (BookingCatalog::service($flow['service'])['client_type'] !== 'individual') {
-            return response()->json(['ok' => false, 'message' => 'هذه الخطوة غير متاحة لهذه الخدمة.'], 422);
+            return response()->json(['ok' => false, 'message' => __('booking.msg_step_unavailable')], 422);
         }
 
         $data = $request->validate([
             'specialty' => ['required', Rule::in(array_column(BookingCatalog::SPECIALTIES, 'title'))],
         ], [
-            'specialty.required' => 'يرجى اختيار التخصص.',
-            'specialty.in' => 'يرجى اختيار تخصص صحيح.',
+            'specialty.required' => __('booking.msg_specialty_required'),
+            'specialty.in' => __('booking.msg_specialty_invalid'),
         ]);
 
         $flow['specialty'] = $data['specialty'];
@@ -184,21 +190,21 @@ class PaymentController extends Controller
             'topic' => ['required', 'string', 'max:5000'],
         ];
         $messages = [
-            'name.required' => 'اسم المستخدم مطلوب',
-            'phone.required' => 'رقم الهاتف مطلوب',
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
-            'topic.required' => 'موضوع الاستشارة مطلوب',
+            'name.required' => __('booking.msg_name_required'),
+            'phone.required' => __('booking.msg_phone_required'),
+            'email.required' => __('booking.msg_email_required'),
+            'email.email' => __('booking.msg_email_valid'),
+            'topic.required' => __('booking.msg_topic_required'),
         ];
 
             $rules['client_category'] = ['required', Rule::in(['أفراد', 'مؤسسات وشركات'])];
             $rules['newsletter'] = ['nullable', 'boolean'];
-            $messages['client_category.required'] = 'نوع الاستشارة مطلوب';
-            $messages['client_category.in'] = 'نوع الاستشارة مطلوب';
+            $messages['client_category.required'] = __('booking.msg_category_required');
+            $messages['client_category.in'] = __('booking.msg_category_required');
 
         if ($flow['service'] === 'office') {
             $rules['consultation_at'] = ['required', 'date'];
-            $messages['consultation_at.required'] = 'وقت الإستشارة مطلوب';
+            $messages['consultation_at.required'] = __('booking.msg_consultation_time_required');
         }
         $data = $request->validate($rules, $messages);
         $flow['information'] = [
@@ -227,7 +233,7 @@ class PaymentController extends Controller
         $finalStep = count(BookingCatalog::service($flow['service'])['steps']);
 
         if ($maxStep < $finalStep || empty($flow['information'])) {
-            return redirect()->route('public.payment', [
+            return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment', [
                 'service' => $flow['service'],
                 'client_type' => BookingCatalog::service($flow['service'])['client_type'],
                 'step' => $maxStep,
@@ -236,7 +242,7 @@ class PaymentController extends Controller
 
         return view('public.checkout', [
             'service' => $flow['service'],
-            'serviceLabel' => BookingCatalog::service($flow['service'])['label'],
+            'serviceLabel' => __('booking.services.'.$flow['service']),
             'total' => BookingCatalog::totals($flow['service'])['total'],
             'applePayTimeout' => (int) env('APPLE_PAY_CODE_TIMEOUT', 300),
         ]);
@@ -251,7 +257,7 @@ class PaymentController extends Controller
         if (! $this->registrationComplete($request, $flow) || empty($flow['information']) || $this->maxStep($request, $flow) < $finalStep) {
             return response()->json([
                 'ok' => false,
-                'message' => 'يرجى إتمام خطوات الحجز أولًا.',
+                'message' => __('booking.msg_complete_steps_first'),
                 'next_step' => $this->maxStep($request, $flow),
             ], 422);
         }
@@ -264,11 +270,11 @@ class PaymentController extends Controller
                 'nullable', 'image', 'max:10240',
             ],
         ], [
-            'payment_method.required' => 'يرجى اختيار طريقة الدفع.',
-            'payment_method.in' => 'يرجى اختيار طريقة دفع صحيحة.',
-            'terms.accepted' => 'يرجى الموافقة على سياسة الخصوصية وشروط الخدمة.',
-            'receipt.required' => 'يرجى إرفاق صورة التحويل أولاً.',
-            'receipt.image' => 'يرجى إرفاق صورة صحيحة لإيصال التحويل.',
+            'payment_method.required' => __('booking.msg_payment_method_required'),
+            'payment_method.in' => __('booking.msg_payment_method_invalid'),
+            'terms.accepted' => __('booking.msg_terms_required'),
+            'receipt.required' => __('booking.msg_receipt_required'),
+            'receipt.image' => __('booking.msg_receipt_image_invalid'),
         ]);
 
         $info = $flow['information'];
@@ -320,7 +326,7 @@ class PaymentController extends Controller
         return response()->json([
             'ok' => true,
             'id' => $id,
-            'message' => 'تم حفظ حجزك بنجاح. سيتم التواصل معك خلال ساعة من الحجز في مواعيد العمل الرسمية.',
+            'message' => __('booking.msg_booking_success'),
         ]);
     }
 
@@ -401,7 +407,7 @@ class PaymentController extends Controller
     {
         return response()->json([
             'ok' => false,
-            'message' => 'يرجى إتمام الخطوة الحالية أولًا.',
+            'message' => __('booking.msg_current_step_first'),
             'next_step' => $step,
         ], 422);
     }

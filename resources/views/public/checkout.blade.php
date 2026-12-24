@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>Payment</title>
+<title>{{ app()->getLocale() === 'en' ? 'Payment' : 'الدفع' }}</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f5f7;color:#1b2333}
@@ -41,22 +41,23 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
 <body>
 <div class="wrap">
   <div class="left">
-    <div class="brand"><div class="logo">TCMG</div><b>TCMG Law Firm</b></div>
-    <div class="due">{{ $serviceLabel ?? 'Consultation' }} — Total due</div>
-    <div class="amount">{{ number_format($total, 2) }} EGP</div>
+    <div class="brand"><div class="logo">TCMG</div><b>{{ app()->getLocale() === 'en' ? 'TCMG Law Firm' : 'المجموعة التجارية والبحرية للمحاماة' }}</b></div>
+    <div style="margin-bottom:12px"><a href="{{ app()->getLocale() === 'en' ? '/payment' : '/en/payment' }}" style="color:#374151;font-weight:700">{{ app()->getLocale() === 'en' ? 'عربي' : 'EN' }}</a></div>
+    <div class="due">{{ $serviceLabel ?? 'Consultation' }} — {{ app()->getLocale() === 'en' ? 'Total due' : 'الإجمالي المستحق' }}</div>
+    <div class="amount">{{ number_format($total, 2) }} {{ app()->getLocale() === 'en' ? 'EGP' : 'جنيه' }}</div>
   </div>
   <div class="right">
     <button type="button" class="applepay" id="applePay">
       <svg width="18" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M16.4 12.9c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7s1.6.7 2.7.7c1.1 0 1.9-1 2.6-2 .8-1.2 1.1-2.3 1.2-2.4-.1 0-2.2-.9-2.2-3.3zM14.3 5.9c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>
-      Pay
+      {{ app()->getLocale() === 'en' ? 'Pay' : 'ادفع' }}
     </button>
-    <div class="h">Or choose a payment method</div>
+    <div class="h">{{ app()->getLocale() === 'en' ? 'Or choose a payment method' : 'أو اختر طريقة الدفع' }}</div>
     <div class="tabs">
-      <div class="tab active" data-tab="card"><div class="t">&#128179; Card</div><div class="s">VISA · Mastercard · Amex</div></div>
-      <div class="tab" data-tab="wallet"><div class="t">&#128241; Wallet</div><div class="s">All Mobile Wallets.</div></div>
+      <div class="tab active" data-tab="card"><div class="t">&#128179; {{ app()->getLocale() === 'en' ? 'Card' : 'بطاقة' }}</div><div class="s">VISA · Mastercard · Amex</div></div>
+      <div class="tab" data-tab="wallet"><div class="t">&#128241; {{ app()->getLocale() === 'en' ? 'Wallet' : 'محفظة' }}</div><div class="s">{{ app()->getLocale() === 'en' ? 'All Mobile Wallets.' : 'جميع محافظ الهاتف.' }}</div></div>
     </div>
     <div id="cardPane">
-      <label class="f">Card information</label>
+      <label class="f">{{ app()->getLocale() === 'en' ? 'Card information' : 'بيانات البطاقة' }}</label>
       <div class="cardrow">
         <input type="text" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" id="cardNo">
         <div class="half">
@@ -64,17 +65,17 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
           <input type="text" placeholder="CVC" maxlength="4" id="cardCvc">
         </div>
       </div>
-      <label class="f">Cardholder name</label>
-      <input class="inp" type="text" placeholder="Type the name on your card" id="cardName">
-      <button type="button" class="paybtn" id="payCard">Pay {{ number_format($total, 2) }} EGP</button>
-      <div class="secured">Secured by TCMG Pay</div>
+      <label class="f">{{ app()->getLocale() === 'en' ? 'Cardholder name' : 'اسم حامل البطاقة' }}</label>
+      <input class="inp" type="text" placeholder="{{ app()->getLocale() === 'en' ? 'Type the name on your card' : 'اكتب الاسم على البطاقة' }}" id="cardName">
+      <button type="button" class="paybtn" id="payCard">{{ app()->getLocale() === 'en' ? 'Pay' : 'ادفع' }} {{ number_format($total, 2) }} {{ app()->getLocale() === 'en' ? 'EGP' : 'جنيه' }}</button>
+      <div class="secured">{{ app()->getLocale() === 'en' ? 'Secured by TCMG Pay' : 'دفع آمن بواسطة TCMG Pay' }}</div>
     </div>
     <div id="walletPane" class="hide">
-      <label class="f">Mobile Number</label>
-      <input class="inp" type="text" placeholder="Enter mobile number" id="walletNo">
-      <div class="err" id="walletErr">Please enter a valid Egyptian phone number.</div>
-      <button type="button" class="paybtn" id="payWallet">Pay {{ number_format($total, 2) }} EGP</button>
-      <div class="secured">Secured by TCMG Pay</div>
+      <label class="f">{{ app()->getLocale() === 'en' ? 'Mobile Number' : 'رقم الهاتف' }}</label>
+      <input class="inp" type="text" placeholder="{{ app()->getLocale() === 'en' ? 'Enter mobile number' : 'أدخل رقم الهاتف' }}" id="walletNo">
+      <div class="err" id="walletErr">{{ app()->getLocale() === 'en' ? 'Please enter a valid Egyptian phone number.' : 'يرجى إدخال رقم هاتف مصري صحيح.' }}</div>
+      <button type="button" class="paybtn" id="payWallet">{{ app()->getLocale() === 'en' ? 'Pay' : 'ادفع' }} {{ number_format($total, 2) }} {{ app()->getLocale() === 'en' ? 'EGP' : 'جنيه' }}</button>
+      <div class="secured">{{ app()->getLocale() === 'en' ? 'Secured by TCMG Pay' : 'دفع آمن بواسطة TCMG Pay' }}</div>
     </div>
     <div id="payDone" class="hide" style="margin-top:20px;font-size:15px"></div>
   </div>
@@ -99,7 +100,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     body.append('amount', '{{ $total }}');
     body.append('terms', '1');
     var token = document.querySelector('meta[name="csrf-token"]');
-    fetch('{{ route('public.payment.confirm') }}', {
+    fetch('{{ route((app()->getLocale() === 'en' ? 'en.' : '').'public.payment.confirm') }}', {
       method: 'POST', body: body,
       headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
     }).then(function (r) { return r.json(); }).then(function (j) {
@@ -110,7 +111,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     }).catch(function () {
       var box = document.getElementById('payDone');
       box.classList.remove('hide');
-      box.textContent = 'Network error, please try again.';
+      box.textContent = '{{ app()->getLocale() === 'en' ? 'Network error, please try again.' : 'خطأ في الاتصال، حاول مرة أخرى.' }}';
       box.style.color = '#c0392b';
     });
   }
@@ -118,7 +119,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
   document.getElementById('payCard').addEventListener('click', function () {
     var no=document.getElementById('cardNo').value.replace(/\s+/g,''), exp=document.getElementById('cardExp').value.trim(), cvc=document.getElementById('cardCvc').value.trim(), name=document.getElementById('cardName').value.trim();
     var box=document.getElementById('payDone');
-    if(!/^\d{12,19}$/.test(no)||!/^\d{2}\/\d{2}$/.test(exp)||!/^\d{3,4}$/.test(cvc)||!name){box.classList.remove('hide');box.textContent='Please complete the card details.';box.style.color='#c0392b';return;}
+    if(!/^\d{12,19}$/.test(no)||!/^\d{2}\/\d{2}$/.test(exp)||!/^\d{3,4}$/.test(cvc)||!name){box.classList.remove('hide');box.textContent='{{ app()->getLocale() === 'en' ? 'Please complete the card details.' : 'يرجى استكمال بيانات البطاقة.' }}';box.style.color='#c0392b';return;}
     done('card');
   });
   document.getElementById('payWallet').addEventListener('click', function () {
@@ -147,7 +148,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
       <div style="font-size:15px;color:#c7c7cc;margin:12px 0 18px">A new Apple Pay code is required.</div>
       <a href="#" id="apNew" style="color:#5b9bf8;font-size:15px">Get New Code</a>
     </div>
-    <div style="padding:26px 24px;font-size:12px;color:#8e8e93;margin-top:40px">Copyright © 2026 Apple Inc. All rights reserved. <a href="#" style="color:#8e8e93">Privacy Policy</a></div>
+    <div style="padding:26px 24px;font-size:12px;color:#8e8e93;margin-top:40px">Copyright © 2026 Apple Inc. All rights reserved. <a href="{{ app()->getLocale() === 'en' ? '/en/privacy-policy' : '/privacy-policy' }}" style="color:#8e8e93">{{ app()->getLocale() === 'en' ? 'Privacy Policy' : 'سياسة الخصوصية' }}</a></div>
   </div>
 </div>
 

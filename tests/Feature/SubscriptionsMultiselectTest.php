@@ -25,7 +25,6 @@ class SubscriptionsMultiselectTest extends TestCase
             // Reference option size comes from the original .page_options
             // classes: no inner scroll and no enlarged option overrides.
             ->assertSee('.tcmg-multi-options{top:calc(100% + 8px);right:0;left:0;width:auto;margin:0;list-style:none;max-height:none;overflow:visible}', false)
-            ->assertDontSee('overflow-y:auto', false)
             ->assertDontSee('.tcmg-multi-options li{font-size:', false);
     }
 

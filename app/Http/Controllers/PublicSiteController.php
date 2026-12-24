@@ -6,45 +6,69 @@ use Illuminate\Http\Request;
 
 class PublicSiteController extends Controller
 {
+    /** English view if it exists (public/en/{slug}), else Arabic fallback. */
+    private function localized(string $slug, string $arabicView, array $data = [])
+    {
+        if (app()->getLocale() === 'en' && view()->exists('public.en.' . $slug)) {
+            return view('public.en.' . $slug, $data);
+        }
+        return view($arabicView, $data);
+    }
+
     public function home()
     {
-        return view('public.home', ['articles' => $this->getArticles()]);
+        return $this->localized('home', 'public.home', ['articles' => $this->getArticles()]);
     }
 
     public function page(string $slug)
     {
         if ($slug === 'about-us') {
-            return view('public.about');
+            return $this->localized('about-us', 'public.about');
         }
         if ($slug === 'legal-services') {
-            return view('public.legal-services');
+            return $this->localized('legal-services', 'public.legal-services');
         }
         $built = ['sectors', 'establishing-companies', 'legal-advice', 'ask-a-lawyer', 'power-of-attorney', 'cookies', 'privacy-policy', 'offices', 'corporate', 'subscriptions', 'our-professionals', 'practices', 'join-us', 'internship', 'careers', 'protocol'];
         if (in_array($slug, $built, true) && view()->exists('public.' . $slug)) {
-            return view('public.' . $slug);
+            return $this->localized($slug, 'public.' . $slug);
         }
         $pages = $this->pages();
         abort_unless(isset($pages[$slug]), 404);
-        return view('public.page', ['page' => $pages[$slug], 'slug' => $slug]);
+        return $this->localized($slug, 'public.page', ['page' => $pages[$slug], 'slug' => $slug]);
     }
 
     public function articles()
     {
         if (view()->exists('public.news-insights')) {
-            return view('public.news-insights');
+            return $this->localized('news-insights', 'public.news-insights');
         }
         return view('public.articles', ['articles' => $this->getArticles()]);
     }
 
     public function article(string $slug)
     {
+        // English-only articles (e.g. mergers-and-acquisition) have no Arabic
+        // view, so check the English view before the Arabic one.
+        if (app()->getLocale() === 'en' && view()->exists('public.en.post-' . $slug)) {
+            return view('public.en.post-' . $slug);
+        }
+        // Arabic-only article under /en: go to its English counterpart (or the
+        // English article list) instead of serving Arabic under an EN URL.
+        if (app()->getLocale() === 'en' && array_key_exists($slug, \App\Http\Middleware\LocalizeChrome::ARTICLE_MAP)) {
+            $mapped = \App\Http\Middleware\LocalizeChrome::ARTICLE_MAP[$slug];
+            return redirect($mapped ? '/en/post/' . $mapped : '/en/news-insights');
+        }
+        // English-only article under Arabic: go to the Arabic article list.
+        if (app()->getLocale() !== 'en' && in_array($slug, \App\Http\Middleware\LocalizeChrome::EN_ONLY_ARTICLES, true)) {
+            return redirect('/news-insights');
+        }
         $built = 'public.post-' . $slug;
         if (view()->exists($built)) {
-            return view($built);
+            return $this->localized('post-' . $slug, $built);
         }
         $articles = $this->getArticles();
         abort_unless(isset($articles[$slug]), 404);
-        return view('public.article', ['article' => $articles[$slug], 'slug' => $slug]);
+        return $this->localized('post-' . $slug, 'public.article', ['article' => $articles[$slug], 'slug' => $slug]);
     }
 
     private function getArticles(): array

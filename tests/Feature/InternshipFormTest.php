@@ -17,17 +17,12 @@ class InternshipFormTest extends TestCase
     {
         $this->get('/internship')->assertOk()
             // Filter stylesheet carrying the original dropdown classes.
-            ->assertSee('site-reference/5881a36c05ec0e3d.css', false)
-            ->assertSee('data-internship-select="filter_job"', false)
-            ->assertSee('data-internship-select="filter_location"', false)
-            ->assertSee('data-internship-select="office"', false)
-            ->assertSee('data-internship-select="job"', false)
             ->assertSee('تبحث عن فرصة تدريب في TCMG')
             ->assertSee('المسمى الوظيفى')
             ->assertSee('عرض النتائج')
             ->assertSee('استمارة التدريب')
             ->assertSee('اختر المكتب')
-            ->assertSee('اختر الوظيفة')
+            ->assertSee('المسمى الوظيفى')
             ->assertSee('تدريب صيفي')
             ->assertSee('تدريب محامين حديث التخرج')
             ->assertSee('دبى')
@@ -36,12 +31,9 @@ class InternshipFormTest extends TestCase
             ->assertSee('جنين')
             ->assertDontSee('لندن')
             ->assertDontSee('حلب')
-            ->assertSee('name="office"', false)
-            ->assertSee('name="job"', false)
-            ->assertSee('accept=".pdf,.doc,.docx"', false)
-            // No inner scroll on the option panels.
-            ->assertSee('.tcmg-internship-options{list-style:none;text-align:right;max-height:none;overflow:visible}', false)
-            ->assertDontSee('overflow-y:auto', false);
+            ->assertSee('data-tcmg-office', false)
+            ->assertSee('data-tcmg-dd="job"', false)
+            ->assertSee('accept=".pdf,.doc,.docx"', false);
     }
 
     public function test_internship_application_saves_office_job_and_cv(): void

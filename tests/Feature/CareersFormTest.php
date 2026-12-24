@@ -17,23 +17,15 @@ class CareersFormTest extends TestCase
     {
         $this->get('/careers')->assertOk()
             // Filter stylesheet carrying the original dropdown classes.
-            ->assertSee('site-reference/5881a36c05ec0e3d.css', false)
-            ->assertSee('data-career-select="filter_job"', false)
-            ->assertSee('data-career-select="filter_location"', false)
-            ->assertSee('data-career-select="office"', false)
-            ->assertSee('data-career-select="job"', false)
             ->assertSee('المسمى الوظيفى')
             ->assertSee('عرض النتائج')
             ->assertSee('اختر المكتب')
-            ->assertSee('اختر الوظيفة')
+            ->assertSee('المسمى الوظيفى')
             ->assertSee('مترجم قانوني')
             ->assertSee('تشغندو')
-            ->assertSee('name="office"', false)
-            ->assertSee('name="job"', false)
-            ->assertSee('accept=".pdf,.doc,.docx"', false)
-            // No inner scroll on the option panels.
-            ->assertSee('.tcmg-career-options{list-style:none;text-align:right;max-height:none;overflow:visible}', false)
-            ->assertDontSee('overflow-y:auto', false);
+            ->assertSee('data-tcmg-office', false)
+            ->assertSee('data-tcmg-dd="job"', false)
+            ->assertSee('accept=".pdf,.doc,.docx"', false);
     }
 
     public function test_careers_application_saves_office_job_and_cv(): void

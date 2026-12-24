@@ -13,6 +13,7 @@ use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\PublicConsultationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\BookingAuthController;
@@ -22,57 +23,73 @@ use App\Http\Controllers\TaskController;
 use App\Support\ModuleLandingPage;
 use Illuminate\Support\Facades\Route;
 
-// Public website is the default homepage. The dashboard remains available after login.
-Route::get('/', [PublicSiteController::class, 'home'])->name('public.home');
-Route::post('/request-consultation', [PublicConsultationController::class, 'store'])->middleware('throttle:5,1')->name('public.consultation.store');
-Route::post('/site-form', [PublicConsultationController::class, 'siteForm'])->middleware('throttle:20,1')->name('public.site.form');
-Route::post('/establishing-companies/lead', [PublicConsultationController::class, 'simulatorLead'])->middleware('throttle:10,1')->name('public.simulator.lead');
-Route::get('/business-registration', [BusinessRegistrationController::class, 'index'])->name('public.business-registration');
-Route::post('/business-registration', [BusinessRegistrationController::class, 'store'])->middleware('throttle:20,1')->name('public.business-registration.store');
-Route::get('/payment', [PaymentController::class, 'index'])->name('public.payment');
-Route::post('/payment/notice-seen', [PaymentController::class, 'noticeSeen'])->name('public.payment.notice');
-Route::post('/payment/guest', [PaymentController::class, 'guest'])->middleware('throttle:20,1')->name('public.payment.guest');
-Route::post('/payment/login', [PaymentController::class, 'login'])->middleware('throttle:10,1')->name('public.payment.login');
-Route::post('/payment/social/{provider}', [BookingAuthController::class, 'social'])->middleware('throttle:10,1')->name('public.payment.social');
-Route::post('/payment/step/specialty', [PaymentController::class, 'specialty'])->name('public.payment.step.specialty');
-Route::post('/payment/step/lawyer', [PaymentController::class, 'lawyer'])->name('public.payment.step.lawyer');
-Route::post('/payment/step/information', [PaymentController::class, 'information'])->middleware('throttle:20,1')->name('public.payment.step.information');
-Route::get('/payment/checkout', [PaymentController::class, 'checkout'])->name('public.payment.checkout');
-Route::post('/payment/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1')->name('public.payment.confirm');
-Route::get('/signup', [BookingAuthController::class, 'showSignup'])->name('signup');
-Route::post('/signup', [BookingAuthController::class, 'signup'])->middleware('throttle:10,1')->name('signup.store');
-Route::get('/password-reset', [BookingAuthController::class, 'showPasswordReset'])->name('password.reset');
-Route::post('/password-reset/code', [BookingAuthController::class, 'sendResetCode'])->middleware('throttle:5,1')->name('password.reset.code');
-Route::post('/password-reset/reset', [BookingAuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset.update');
-Route::get('/news-insights', [PublicSiteController::class, 'articles'])->name('public.articles');
-Route::get('/post/{slug}', [PublicSiteController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('public.article');
-Route::get('/sitemap.xml', function () {
-    $pages = ['', 'about-us', 'legal-services', 'practices', 'sectors', 'our-professionals', 'offices', 'join-us',
-        'internship', 'careers', 'protocol', 'privacy-policy', 'establishing-companies', 'legal-advice',
-        'ask-a-lawyer', 'power-of-attorney', 'cookies', 'corporate', 'subscriptions', 'news-insights'];
-    $posts = ['establishing-a-company', 'corporate-lawyer-egypt', 'international-arbitration-lawyer',
-        'incorporation-of-a-sole-proprietorship', 'bank-lawyer', 'financial-lawyer', 'legal-consultant',
-        'trademark-registration', 'b-ready-2026', 'establishing-a-company-in-saudi-arabia',
-        'establishing-a-company-in-the-united-emirates', 'establishment-of-a-limited-liability-company',
-        'incorporation-of-a-joint-stock-company', 'intellectual-property-protection', 'lawyer-in-egypt',
-        'foreign-marriage-lawyer'];
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($pages as $slug) {
-        $xml .= "  <url><loc>" . url('/' . $slug) . "</loc><changefreq>daily</changefreq><priority>1</priority></url>\n";
-    }
-    foreach ($posts as $slug) {
-        $xml .= "  <url><loc>" . url('/post/' . $slug) . "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";
-    }
-    $xml .= '</urlset>';
-    return response($xml, 200)->header('Content-Type', 'application/xml');
-})->name('sitemap');
+// Public website: Arabic at /, English mirror at /en (same slugs).
+// SetLocale middleware reads the prefix; Arabic URLs are unchanged.
+$registerPublicRoutes = function () {
+    // Public website is the default homepage. The dashboard remains available after login.
+    Route::get('/', [PublicSiteController::class, 'home'])->name('public.home');
+    Route::post('/request-consultation', [PublicConsultationController::class, 'store'])->middleware('throttle:5,1')->name('public.consultation.store');
+    Route::post('/site-form', [PublicConsultationController::class, 'siteForm'])->middleware('throttle:20,1')->name('public.site.form');
+    Route::post('/establishing-companies/lead', [PublicConsultationController::class, 'simulatorLead'])->middleware('throttle:10,1')->name('public.simulator.lead');
+    Route::get('/business-registration', [BusinessRegistrationController::class, 'index'])->name('public.business-registration');
+    Route::post('/business-registration', [BusinessRegistrationController::class, 'store'])->middleware('throttle:20,1')->name('public.business-registration.store');
+    Route::get('/payment', [PaymentController::class, 'index'])->name('public.payment');
+    Route::post('/payment/notice-seen', [PaymentController::class, 'noticeSeen'])->name('public.payment.notice');
+    Route::post('/payment/guest', [PaymentController::class, 'guest'])->middleware('throttle:20,1')->name('public.payment.guest');
+    Route::post('/payment/login', [PaymentController::class, 'login'])->middleware('throttle:10,1')->name('public.payment.login');
+    Route::post('/payment/social/{provider}', [BookingAuthController::class, 'social'])->middleware('throttle:10,1')->name('public.payment.social');
+    Route::post('/payment/step/specialty', [PaymentController::class, 'specialty'])->name('public.payment.step.specialty');
+    Route::post('/payment/step/lawyer', [PaymentController::class, 'lawyer'])->name('public.payment.step.lawyer');
+    Route::post('/payment/step/information', [PaymentController::class, 'information'])->middleware('throttle:20,1')->name('public.payment.step.information');
+    Route::get('/payment/checkout', [PaymentController::class, 'checkout'])->name('public.payment.checkout');
+    Route::post('/payment/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1')->name('public.payment.confirm');
+    Route::get('/signup', [BookingAuthController::class, 'showSignup'])->name('signup');
+    Route::post('/signup', [BookingAuthController::class, 'signup'])->middleware('throttle:10,1')->name('signup.store');
+    Route::get('/password-reset', [BookingAuthController::class, 'showPasswordReset'])->name('password.reset');
+    Route::post('/password-reset/code', [BookingAuthController::class, 'sendResetCode'])->middleware('throttle:5,1')->name('password.reset.code');
+    Route::post('/password-reset/reset', [BookingAuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset.update');
+    Route::get('/news-insights', [PublicSiteController::class, 'articles'])->name('public.articles');
+    Route::get('/post/{slug}', [PublicSiteController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('public.article');
+    Route::get('/sitemap.xml', function () {
+        $pages = ['', 'about-us', 'legal-services', 'practices', 'sectors', 'our-professionals', 'offices', 'join-us',
+            'internship', 'careers', 'protocol', 'privacy-policy', 'establishing-companies', 'legal-advice',
+            'ask-a-lawyer', 'power-of-attorney', 'cookies', 'corporate', 'subscriptions', 'news-insights', 'foreign-investor', 'business-registration'];
+        $posts = ['establishing-a-company', 'corporate-lawyer-egypt', 'international-arbitration-lawyer',
+            'incorporation-of-a-sole-proprietorship', 'bank-lawyer', 'financial-lawyer', 'legal-consultant',
+            'trademark-registration', 'b-ready-2026', 'establishing-a-company-in-saudi-arabia',
+            'establishing-a-company-in-the-united-emirates', 'establishment-of-a-limited-liability-company',
+            'incorporation-of-a-joint-stock-company', 'intellectual-property-protection', 'lawyer-in-egypt',
+            'foreign-marriage-lawyer'];
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($pages as $slug) {
+            $xml .= "  <url><loc>" . url('/' . $slug) . "</loc><changefreq>daily</changefreq><priority>1</priority></url>\n";
+        }
+        foreach ($posts as $slug) {
+            $xml .= "  <url><loc>" . url('/post/' . $slug) . "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";
+        }
+        foreach ($pages as $slug) {
+            $xml .= "  <url><loc>" . url('/en/' . $slug) . "</loc><changefreq>daily</changefreq><priority>0.9</priority></url>\n";
+        }
+        foreach (['arbitration-lawyer-in-egypt','b-ready-2026','commercial-lawyer','corporate-lawyer','international-lawyer-in-egypt','lawyers-in-egypt','mergers-and-acquisition','tcmg-settlement-misr-travel-sld'] as $slug) {
+            $xml .= "  <url><loc>" . url('/en/post/' . $slug) . "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";
+        }
+        $xml .= '</urlset>';
+        return response($xml, 200)->header('Content-Type', 'application/xml');
+    })->name('sitemap');
 
-Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|foreign-investor|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions')->name('public.page');
+    Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|foreign-investor|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions')->name('public.page');
 
-// مسارات تسجيل الدخول والخروج
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    // مسارات تسجيل الدخول والخروج
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+};
+$registerPublicRoutes();
+Route::prefix('en')->name('en.')->group($registerPublicRoutes);
+
+// Social login (Google/Facebook via Socialite); locale is carried in session.
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])->whereIn('provider', ['google', 'facebook'])->middleware('throttle:10,1')->name('social.redirect');
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->whereIn('provider', ['google', 'facebook'])->middleware('throttle:20,1')->name('social.callback');
 
 // مسارات النظام المحمية باختيار الدور
 Route::middleware(['auth', 'role.selected', 'user.settings'])->group(function () {

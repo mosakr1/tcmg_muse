@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta charset="utf-8">
@@ -152,6 +152,7 @@ main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px
 }
 </style>
 <link rel="stylesheet" href="@vasset('css/tcmg-type.css')">
+@if(app()->getLocale() === 'en')<link rel="stylesheet" href="@vasset('css/tcmg-ltr.css')">@endif
 </head>
 <body>
 @yield('content')
@@ -227,7 +228,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
  if(closeButton){closeButton.addEventListener('click',closeMenu);}
  var panelClose=menu?menu.querySelector('.tcmg-panel-close'):null;
  if(panelClose){panelClose.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeMenu();});}
- if(menu){menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));}
+ if(menu){menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});menu.querySelectorAll('a[href]').forEach(a=>a.addEventListener('click',closeMenu));}
  const selectButton=document.querySelector('.sselect-btn');
  const selectList=document.querySelector('.sselect-list');
  const selectValue=document.querySelector('input[name="service"]');
@@ -305,7 +306,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
   function setOpen(v){
    document.body.classList.toggle('tcmg-bar-searchopen',v);
    if(btnEl){btnEl.innerHTML=v?closeIcon:normalIcon;btnEl.setAttribute('aria-expanded',v?'true':'false');}
-   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); }
+   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); setTimeout(function(){var inp=document.querySelector('body.tcmg-bar-searchopen .tcmg-searchwrap--bar input, body.tcmg-bar-searchopen .tcmg-searchwrap input'); if(inp) inp.focus();},60); }
   }
   window.addEventListener('resize',function(){if(document.body.classList.contains('tcmg-bar-searchopen')) fitField();});
   document.addEventListener('click',function(e){
@@ -346,10 +347,26 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 <script>
 /* الأكورديون: الضغط على رأس العنصر بيفتح/يقفل المحتوى (نفس كلاس الأصل page_open) */
 (function () {
+    var st = document.createElement('style');
+    st.textContent = '[class*="bottomIcon"],[class*="accordionContent"] img[alt="Up Icon"],[class*="accordionQuesContent"] img[alt="Up Icon"]{cursor:pointer}';
+    document.head.appendChild(st);
     document.addEventListener('click', function (e) {
         var t = e.target;
-        var up = t && t.closest ? t.closest('[class*="bottomIcon"]') : null;
-        if (up) { var c0 = up.closest('[class*="accordionContent"]'); if (c0) { c0.classList.remove('page_open__FGu6K','page_open__P6iTO','page_open__p0vXB'); } return; }
+        var up = t && t.closest ? t.closest('[class*="bottomIcon"],[class*="accordionContent"] img[alt="Up Icon"],[class*="accordionQuesContent"] img[alt="Up Icon"]') : null;
+        if (up) {
+            var c0 = up.closest('[class*="accordionContent"],[class*="accordionQuesContent"]');
+            if (c0) {
+                c0.classList.remove('page_open__FGu6K','page_open__P6iTO','page_open__p0vXB');
+                if (c0.style && c0.style.maxHeight) c0.style.maxHeight = '0px';
+                var item0 = c0.parentElement;
+                if (item0) {
+                    item0.classList.remove('tcmg-open');
+                    var arrow0 = item0.querySelector('[class*="accordionArrowIcon"]');
+                    if (arrow0) arrow0.style.transform = '';
+                }
+            }
+            return;
+        }
         var h = t && t.closest ? t.closest('[class*="accordionItemHeader"],[class*="accordionQuesHeader"]') : null;
         if (!h) return;
         var item = h.parentElement;
@@ -364,7 +381,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 /* الفورمات العامة: بتبعت البيانات للسيرفر وتحفظها في قاعدة البيانات */
 (function () {
     function label() {
-        var p = location.pathname.replace(/\/$/, '');
+        var p = location.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '');
         var map = {
             '/offices': 'نموذج تواصل - الفروع',
             '/ask-a-lawyer': 'اسأل محامي',
@@ -394,7 +411,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         /* فورمات البحث/الفلترة المحلية في الصفحة: بتتعامل مع نفسها، مش فورم موقع */
         if (form.hasAttribute('data-no-site-form')) return;
         if (form.closest('[class*=dashboard],[class*=admin]')) return;
-        if (location.pathname.replace(/\/$/, '') === '/payment') return;
+        if (location.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '') === '/payment') return;
         if (form.id && form.id.indexOf('booking') === 0) return;
         var named = form.querySelectorAll('input[name],select[name],textarea[name]');
         if (!named.length) return;
@@ -573,7 +590,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     var head=box.querySelector('[class*="heading__OXF6h"]');
     var h3=box.querySelector('h3');
     var list=null;
-    function close(){ if(list){ list.remove(); list=null; } }
+    function close(){ if(list){ list.remove(); list=null; } if(head) head.setAttribute('aria-expanded','false'); }
     function open(){
       if(list) return;
       list=document.createElement('ul'); list.className='page_options__UpTYM';
@@ -589,9 +606,9 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
         });
         list.appendChild(li);
       });
-      box.appendChild(list);
+      box.appendChild(list); if(head) head.setAttribute('aria-expanded','true');
     }
-    if(head){ head.addEventListener('click',function(e){ e.stopPropagation(); if(list){close();} else {open();} },true); }
+    if(head){ head.setAttribute('role','button'); head.setAttribute('aria-haspopup','listbox'); head.setAttribute('aria-expanded','false'); head.addEventListener('click',function(e){ e.stopPropagation(); if(list){close();} else {open();} },true); }
     document.addEventListener('click',function(e){ if(list && !box.contains(e.target)) close(); });
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-tcmg-office]'),setup);
@@ -642,7 +659,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
       var h3=head.querySelector('h3'); if(!h3) return;
       var opts=[]; try{opts=JSON.parse(box.getAttribute('data-tcmg-options')||'[]');}catch(e){opts=[];}
       var list=null;
-      function close(){ if(list){ list.remove(); list=null; } }
+      function close(){ if(list){ list.remove(); list=null; } if(head) head.setAttribute('aria-expanded','false'); }
       function open(){
         if(list) return;
         list=document.createElement('ul'); list.className='page_options__zdOOG';
@@ -673,4 +690,5 @@ html::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:#2b3b57!impo
 html::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:hover{background:#3a4e70!important}
 html::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#0d152c}
 </style>
+@include('partials.qa-fixes')
 </body></html>

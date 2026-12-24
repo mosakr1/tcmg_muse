@@ -196,3 +196,16 @@ body.tcmg-login .font-bold, body.tcmg-login .font-semibold { font-family: "janna
   .nav-actions .tcmg-bar-search-m { display: grid; }
   .mobile-login { display: inline-flex; }
 }
+
+/* QA dimensions: subscriptions title + cookie banner on small screens */
+@media(max-width:768px){
+ main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:34px!important;line-height:46px!important}
+ .page_cookies__c55Os{max-height:72vh;overflow-y:auto}
+}
+@media(max-width:480px){
+ main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:28px!important;line-height:40px!important}
+ .Nav_nav__o8sSc{padding-left:12px!important;padding-right:12px!important;gap:8px!important}
+ .Nav_side__EwZt9{gap:8px!important}
+ .Nav_logo__98dCe{flex:0 0 auto}
+ .Nav_logo__98dCe img{width:104px!important;height:auto}
+}

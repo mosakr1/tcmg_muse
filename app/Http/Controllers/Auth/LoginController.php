@@ -27,8 +27,8 @@ class LoginController extends Controller
             'username' => ['required', 'string', 'max:190'],
             'password' => ['required', 'string'],
         ], [
-            'username.required' => 'الرجاء ملء جميع الحقول',
-            'password.required' => 'الرجاء ملء جميع الحقول',
+            'username.required' => __('booking.msg_fill_all'),
+            'password.required' => __('booking.msg_fill_all'),
         ]);
 
         $identifier = trim($credentials['username']);
@@ -45,7 +45,7 @@ class LoginController extends Controller
             'is_active' => true,
         ], $request->boolean('remember'))) {
             return back()
-                ->withErrors(['username' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب موقوف.'])
+                ->withErrors(['username' => __('booking.msg_credentials_invalid')])
                 ->onlyInput('username');
         }
 
@@ -67,14 +67,14 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'login');
     }
 
     private function destination(Request $request): string
     {
         $flow = $request->session()->get('booking_flow', []);
         if (! empty($flow['service'])) {
-            return route('public.payment', [
+            return route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment', [
                 'service' => $flow['service'],
                 'client_type' => BookingCatalog::service($flow['service'])['client_type'],
                 'step' => 2,
@@ -82,7 +82,7 @@ class LoginController extends Controller
         }
 
         if ($request->user()?->role === 'client') {
-            return url('/legal-advice#reserve');
+            return url(($request->segment(1) === 'en' ? '/en' : '').'/legal-advice#reserve');
         }
 
         return ModuleLandingPage::url(Auth::user());

@@ -1,0 +1,348 @@
+/* English (LTR) chrome adjustments — loaded only when locale is en.
+   Page bodies are translated phase by phase; this flips direction-sensitive
+   chrome: header, footer, overlay menu, cookies, contact widget. */
+html[dir="ltr"] body{text-align:left}
+html[dir="ltr"] .Nav_nav__o8sSc{direction:ltr}
+html[dir="ltr"] .Nav_menu__wS9Y3{direction:ltr}
+html[dir="ltr"] .Footer_footer__pQtti,html[dir="ltr"] .FooterMobile_footer__nR5df{direction:ltr;text-align:left}
+html[dir="ltr"] .tcmg-mobile-menu{direction:ltr;transform:translateX(-100%)}
+html[dir="ltr"] .tcmg-mobile-menu.open{transform:none}
+html[dir="ltr"] .SideNav_sideNav__5zLJI,html[dir="ltr"] .SideNavMob_sideNav__4E3Xm{direction:ltr;text-align:left}
+html[dir="ltr"] .page_cookies__c55Os,html[dir="ltr"] .page_cookiesMang__X2Xpz{direction:ltr;text-align:left}
+html[dir="ltr"] .tcmg-cw-card{direction:ltr;text-align:left}
+html[dir="ltr"] .tcmg-search input{text-align:left;padding:10px 20px 10px 40px}
+html[dir="ltr"] .tcmg-search .tcmg-search-ico{right:auto;left:14px}
+html[dir="ltr"] .brand-logo{object-position:left center}
+html[dir="ltr"] .brand-name small{text-align:left}
+html[dir="ltr"] .eyebrow{flex-direction:row}
+html[dir="ltr"] .checks li{padding-right:0;padding-left:27px}
+html[dir="ltr"] .checks li:before{right:auto;left:0}
+html[dir="ltr"] .content-section ul{padding-right:0;padding-left:22px}
+html[dir="ltr"] .drawer{transform:translateX(-100%)}
+html[dir="ltr"] .drawer.open{transform:none}
+html[dir="ltr"] .Nav_side__EwZt9{display:flex;flex-direction:row;align-items:center;gap:18px}
+html[dir="ltr"] main,html[dir="ltr"] .hp{text-align:left}
+html[dir="ltr"] .page_cookies__c55Os p,html[dir="ltr"] .page_cookiesMang__X2Xpz p{text-align:left}
+html[dir="ltr"] .page_header__RiNiC{flex-direction:row}
+
+/* QA 2026-12-19: mirror positioning (right in AR => left in EN) and fix
+   broken dimensions even where the original EN site has them. */
+/* EN logo must never squeeze; nav fits mobile */
+html[dir="ltr"] .Nav_logo__98dCe{flex:0 0 auto}
+html[dir="ltr"] .Nav_logo__98dCe img{width:170px;height:auto}
+@media(max-width:768px){html[dir="ltr"] .Nav_logo__98dCe img{width:130px}}
+@media(max-width:480px){
+ html[dir="ltr"] .Nav_nav__o8sSc{padding-left:12px;padding-right:12px;gap:8px}
+ html[dir="ltr"] .Nav_logo__98dCe img{width:104px}
+ html[dir="ltr"] .Nav_side__EwZt9 .tcmg-lang{font-size:inherit}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"],html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{height:auto}
+ html[dir="ltr"] .Nav_ctaMini__sNsKM{padding:6px 8px;font-size:12px;white-space:nowrap}
+ html[dir="ltr"] .Nav_side__EwZt9{gap:8px;font-size:13px}
+}
+/* dropdown options + form fields align left in EN */
+html[dir="ltr"] .page_options__UpTYM li,html[dir="ltr"] .page_options__zdOOG li{text-align:left;direction:ltr}
+html[dir="ltr"] [data-tcmg-search] .page_heading__Tlv_3,html[dir="ltr"] .page_heading__OXF6h{direction:ltr}
+html[dir="ltr"] input,html[dir="ltr"] textarea,html[dir="ltr"] select{text-align:left}
+html[dir="ltr"] input::placeholder,html[dir="ltr"] textarea::placeholder{text-align:left}
+/* headings that stayed right-aligned in EN */
+html[dir="ltr"] h1,html[dir="ltr"] h2,html[dir="ltr"] h3{text-align:left}
+html[dir="ltr"] .page_header__RiNiC h1,html[dir="ltr"] main h1{text-align:left!important}
+/* booking columns mirrored: form/payment left, summary right in EN */
+html[dir="ltr"] .booking-info-layout,html[dir="ltr"] .booking-payment-layout{direction:ltr}
+html[dir="ltr"] .booking-info-layout .booking-summary,html[dir="ltr"] .booking-payment-layout .booking-summary{order:2}
+html[dir="ltr"] .booking-info-layout .booking-form,html[dir="ltr"] .booking-payment-layout .booking-panel{order:1}
+/* privacy/cookies sidebar on the left in EN */
+html[dir="ltr"] .page_sideBar__p3KH_,html[dir="ltr"] .page_sideBar__aP5Q4{order:-1;text-align:left;direction:ltr}
+/* footer fully LTR */
+html[dir="ltr"] .Footer_footer__pQtti *,html[dir="ltr"] .FooterMobile_footer__nR5df *{direction:ltr}
+html[dir="ltr"] .Footer_topSection__H15y8,html[dir="ltr"] .Footer_midSection__uZNAB{flex-direction:row}
+/* cookie banner mirrored: text left, buttons right cluster in EN */
+html[dir="ltr"] .page_content__I5sfC{flex-direction:row}
+html[dir="ltr"] .page_cookies__c55Os .page_buttons__rCFk0{margin-left:auto}
+/* contact widget stays bottom-right in EN, like the original EN site */
+html[dir="ltr"] .tcmg-cw{left:auto!important;right:30px;direction:ltr}
+html[dir="ltr"] .tcmg-cw-row{flex-direction:row-reverse}
+/* overlay menu mirrored in EN */
+html[dir="ltr"] .SideNav_sideNav__5zLJI .SideNav_top__DM8Zc{flex-direction:row}
+html[dir="ltr"] .SideNav_links__hQ8p8 a,html[dir="ltr"] .SideNav_sideLinks__sNw3G span{text-align:left}
+html[dir="ltr"] .SideNav_sideLinks__sNw3G a img,html[dir="ltr"] .SideNav_toggle__S4t1Q img{transform:scaleX(-1)}
+html[dir="ltr"] .SideNav_inp__0NYQy input{text-align:left}
+/* submit/continue arrows point right in EN */
+html[dir="ltr"] button img[src*="arrow-left"],html[dir="ltr"] a img[src*="arrow-left"],
+html[dir="ltr"] button img[alt*="Arrow Left"],html[dir="ltr"] a img[alt*="Arrow Left"]{transform:scaleX(-1)}
+/* careers filters: first filter on the left in EN */
+html[dir="ltr"] [data-tcmg-search]{direction:ltr}
+html[dir="ltr"] [data-tcmg-search] .page_options__zdOOG li{text-align:left}
+/* home hero/form mirrored */
+html[dir="ltr"] .hp .hero,html[dir="ltr"] .hp section{direction:ltr}
+html[dir="ltr"] .flickity-prev-next-button.previous{left:10px;right:auto}
+html[dir="ltr"] .flickity-prev-next-button.next{right:10px;left:auto}
+/* page bodies that kept dir=rtl containers in EN */
+html[dir="ltr"] main [dir="rtl"]{direction:ltr}
+
+/* Mirror audit 2026-12-19 (Mohamed vs original EN): the reference bundle
+   has a global *{direction:rtl}, so EN grids/flex rows kept Arabic column
+   order (e.g. home About text right / bullet card left, opposite of the
+   original EN). Flip direction for every element in EN so two-column
+   sections, cards, sidebars and grids mirror AR exactly. */
+html[dir="ltr"] *{direction:ltr}
+html[dir="ltr"] .hp .cred-top b{text-align:left}
+html[dir="ltr"] .hp .branch img{object-position:left}
+html[dir="ltr"] .text-right{text-align:left}
+html[dir="ltr"] .page_joinPage__WJlIi p{text-align:left}
+/* booking summary sits on the right in EN: round its outer (right) corners */
+html[dir="ltr"] .booking-summary{border-radius:0 15px 15px 0}
+@media(max-width:900px){html[dir="ltr"] .booking-payment-layout .booking-summary{border-radius:0 0 15px 15px}}
+/* EN header: longer labels than AR — shrink gracefully, never overlap.
+   Original order: logo | About Services Practices Industries Lawyers
+   Foreign Investors Insights | search Offices عربي Book a consultation ☰ */
+html[dir="ltr"] .Nav_menu__wS9Y3 a{white-space:nowrap}
+html[dir="ltr"] .Nav_side__EwZt9{flex:none}
+html[dir="ltr"] .Nav_side__EwZt9 a{white-space:nowrap}
+/* EN header spacing/font = AR header exactly (original proportions):
+   padding 100px, menu gap clamp(16px,1.6vw,28px), side gap 18px,
+   font 16px, logo 170px — all inherited from the reference CSS, no
+   EN-only tightening. EN content is narrower than AR overall, so it
+   fits wherever AR fits. Only just above the 1191px menu-hide
+   breakpoint, trim padding/gaps slightly so nothing overlaps. */
+@media(max-width:1260px){
+ html[dir="ltr"] .Nav_nav__o8sSc{padding-left:32px;padding-right:32px;gap:16px}
+ html[dir="ltr"] .Nav_menu__wS9Y3{gap:16px}
+ html[dir="ltr"] .Nav_side__EwZt9{gap:14px}
+}
+/* inline arrow icons point right in EN (original EN About us ->) */
+html[dir="ltr"] .hp .link svg,html[dir="ltr"] a.link svg{transform:scaleX(-1)}
+/* EN home lawyers carousel: slides copied from AR carry inline
+   margin-left:100px; Swiper LTR adds margin-right:100px for
+   spaceBetween, doubling the gap vs AR/original. Zero the left margin
+   in EN so spacing is exactly spaceBetween, like AR. */
+html[dir="ltr"] .swiper-slide{margin-left:0!important}
+/* trusted-companies logos marquee runs opposite in EN (original EN):
+   AR hp-mq translateX(+50%), EN hp-mq-ltr translateX(-50%) */
+html[dir="ltr"] .hp .marquee{animation-name:hp-mq-ltr}
+/* EN footer + CTA cards: labels/order from original tcmglaw.com/en, but
+   sizes exactly = AR footer (screenshot estimates were scaled too big):
+   CTA h2 40px, headings 25px bold, links 18px, social circles 40px,
+   bottom row 25px bold, info 18px. */
+html[dir="ltr"] .Footer_topSection__H15y8{align-items:flex-start}
+html[dir="ltr"] .Footer_topSection__H15y8 a{gap:20px;justify-content:flex-start;padding:0 0 10px;border-bottom:1px solid var(--font);width:auto}
+html[dir="ltr"] .Footer_topSection__H15y8 h2{font-size:40px;font-weight:400;line-height:1.4;white-space:nowrap}
+html[dir="ltr"] .Footer_topSection__H15y8 img{width:50px;height:auto;flex:none}
+html[dir="ltr"] .Footer_midSection__uZNAB{display:grid;grid-template-columns:35% 31.5% 1fr;padding-left:50px;margin-top:50px}
+html[dir="ltr"] .Footer_left__F3Git,html[dir="ltr"] .Footer_centerContainer__Lh2uX,html[dir="ltr"] .Footer_right__s6ko6{width:auto}
+html[dir="ltr"] .Footer_centerContainer__Lh2uX{padding:0}
+html[dir="ltr"] .Footer_footer__pQtti .Footer_boldLink__O_6qK{font-size:25px;font-weight:700;line-height:1.5;margin-bottom:10px}
+html[dir="ltr"] .Footer_left__F3Git ul{gap:10px}
+html[dir="ltr"] .Footer_linkItem__iZlZR{gap:10px}
+html[dir="ltr"] .Footer_midSection__uZNAB a{font-size:18px;line-height:1.5}
+html[dir="ltr"] .Footer_socialIcons__PPLhr{gap:10px}
+html[dir="ltr"] .Footer_socialIcons__PPLhr a{width:40px;padding:10px}
+html[dir="ltr"] .Footer_centerLinks__IlzuP{width:87%;margin:40px auto 0;justify-content:space-between;border-bottom:1px solid #ffffff18;padding-bottom:20px}
+html[dir="ltr"] .Footer_footer__pQtti .Footer_centerLinks__IlzuP .Footer_boldLink__O_6qK{font-size:25px!important;font-weight:700!important;line-height:1.5!important}
+html[dir="ltr"] .Footer_info__uHPve{font-size:18px}
+@media(max-width:1191px){
+ html[dir="ltr"] .Footer_topSection__H15y8 a{max-width:46%}
+ html[dir="ltr"] .Footer_topSection__H15y8 h2{font-size:30px}
+ html[dir="ltr"] .Footer_topSection__H15y8 a{gap:20px}
+ html[dir="ltr"] .Footer_topSection__H15y8 img{width:30px}
+ html[dir="ltr"] .Footer_midSection__uZNAB{padding-left:0}
+}
+/* EN home hero background crop = original EN (same waves, not mirrored,
+   zoomed/cropped differently from AR): arch peak ~60% x, dense crosshatch
+   right side, left diagonal bundle entering ~27% y, top-left quiet.
+   AR keeps cover/0 0. Mobile keeps the layout's auto sizing. */
+/* gradient glow mirrored vs AR: original EN is darker on the left,
+   lighter on the right (AR radial glow sits at 15% left) */
+html[dir="ltr"] .hp .hero{background-image:radial-gradient(ellipse at 85% 20%,rgba(149,171,244,.1),transparent 55%),url('../images/hero-waves.svg')!important}
+@media(min-width:1192px){
+ html[dir="ltr"] .hp .hero{background-size:auto,125% auto!important;background-position:0 0,90% 5%!important}
+}
+/* EN header = original tcmglaw.com/en proportions exactly (1920 measured):
+   left pad 60 (3.125vw), logo 252 (13.13vw), About 18.3%, uniform gaps
+   32 (1.67vw) everywhere incl Insights->search, search 66.8% w32,
+   Offices 70.1%, divider 75.9%, عربي 77.6%, button 81.7-95.5%
+   h62 (3.23vw) pad-x 32 radius 14, hamburger 97% w40 (2.08vw),
+   right pad 18 (.94vw), header h130 (6.77vw), font 21 (1.09vw).
+   Flex-start + uniform vw gaps, NO space-between free-space absorption. */
+@media(min-width:1192px){
+ html[dir="ltr"] .Nav_nav__o8sSc{height:6.77vw;padding:0 .94vw 0 3.125vw;justify-content:flex-start;column-gap:1.72vw}
+ html[dir="ltr"] .Nav_logo__98dCe img{width:13.13vw}
+ html[dir="ltr"] .Nav_menu__wS9Y3{gap:1.72vw;margin-left:0;font-size:1.2vw}
+ html[dir="ltr"] .Nav_side__EwZt9{gap:1.72vw;margin-left:0;flex:none;font-size:1.2vw}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"]{margin-left:0;width:2.08vw}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"] img{width:100%;height:auto}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{width:1.67vw}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"] svg{width:100%;height:auto}
+ html[dir="ltr"] .Nav_sep__d7qGq{height:1.35vw;line-height:1.35vw;overflow:hidden}
+ html[dir="ltr"] .Nav_side__EwZt9 .tcmg-lang{font-size:inherit}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"],html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{height:auto}
+ html[dir="ltr"] .Nav_ctaMini__sNsKM{height:3.23vw;padding:0 1.67vw;border-radius:.73vw;line-height:1.25;display:flex;align-items:center}
+}
+/* EN hero text sizes = original tcmglaw.com/en, pixel-measured from
+   Mohamed's 1901px-wide original crop vs our 1920 render (ink boxes):
+   eyebrow text w365/h16 (ours 306/15 at 20px) => 24px; title ink
+   w1258/h66 x125 (ours 1229/65 at 64px) => 66px one line; subtitle
+   ink lines 1055/778 h38 wrapping after "serving" (ours 1158/526 h34
+   at 36px/62vw) => 40px with 57.3vw wrap width; paragraph bigger in
+   original, line breaks after "Amman," / "clients" / "One" (Mohamed)
+   => 28px/1.6 with 65.4vw wrap width, 4 lines at 1920/1440/1280;
+   buttons ~22px. Text starts ~120px (6.25vw). */
+@media(min-width:1192px){
+ html[dir="ltr"] .hp .hero{padding-left:6.25vw;padding-right:6.25vw}
+ html[dir="ltr"] .hp .hero .content{width:min(1450px,100%);gap:1.77vw}
+ html[dir="ltr"] .hp .hero .eyebrow{font-size:1.25vw}
+ html[dir="ltr"] .hp .hero h1{font-size:3.44vw;line-height:1.25;white-space:nowrap}
+ html[dir="ltr"] .hp .hero h1 span{font-size:2.083vw;line-height:1.35;margin-top:1.04vw;white-space:normal;max-width:57.3vw}
+ html[dir="ltr"] .hp .hero p{font-size:1.458vw;line-height:1.6;max-width:65.4vw}
+ html[dir="ltr"] .hp .hero .btn{font-size:1.15vw;padding:1.04vw 1.875vw;border-radius:.73vw}
+}
+@media(max-width:1191px){
+ html[dir="ltr"] .hp .hero h1{font-size:clamp(29px,5.2vw,44px);line-height:1.3}
+ html[dir="ltr"] .hp .hero h1 span{font-size:clamp(19px,3vw,26px)}
+}
+/* EN home about slides = original tcmglaw.com/en, ink-measured from
+   Mohamed's 1920 original screenshots vs our Janna render (line widths):
+   eyebrow 26 (widths 199/188/262 = original 199/194/262), title 54
+   ls-2 lh74 (line widths 787/544, 739/718/204, 795/728/191 vs original
+   793/542, 743/713/198, 804/735/184; slide1 title 2 lines, slides 2-3
+   3 lines), paragraph 28/1.64 pitch46 (7/6/7 lines = original),
+   bullets 24/1.58 pitch38 item pitch65, link 27.5 (widths ~150/312/245),
+   text x120 w870, card x1083 w702 padding 50/56.
+   vw scaling like EN header/hero; AR untouched. */
+@media(min-width:1192px){
+ html[dir="ltr"] .hp .about{padding:4.7vw 0 5.7vw}
+ html[dir="ltr"] .hp .about .wrap{width:calc(100% - 12.5vw);max-width:none}
+ html[dir="ltr"] .hp .about .slide{grid-template-columns:45.3vw 36.56vw;gap:4.84vw;justify-content:start}
+ html[dir="ltr"] .hp .about .eyebrow{font-size:1.354vw}
+ html[dir="ltr"] .hp .about .slide h2{font-size:2.8125vw;line-height:1.37;letter-spacing:-.104vw;margin:1.15vw 0}
+ html[dir="ltr"] .hp .about .slide p{font-size:1.458vw;line-height:1.64;margin-bottom:1.7vw}
+ html[dir="ltr"] .hp .about .slide .side-card{padding:2.6vw 2.92vw;gap:1.4vw;border-radius:1.25vw}
+ html[dir="ltr"] .hp .about .slide .side-card li{font-size:1.224vw;line-height:1.62}
+ html[dir="ltr"] .hp .about .link{font-size:1.43vw}
+ html[dir="ltr"] .hp .about .link svg{width:1.25vw;height:1.25vw}
+}
+@media(max-width:1191px){
+ html[dir="ltr"] .hp .about .slide h2{font-size:clamp(29px,5vw,42px);line-height:1.35;letter-spacing:-.5px}
+ html[dir="ltr"] .hp .about .slide p{font-size:18px;line-height:1.64}
+ html[dir="ltr"] .hp .about .slide .side-card li{font-size:17px;line-height:1.58}
+ html[dir="ltr"] .hp .about .eyebrow{font-size:16px}
+ html[dir="ltr"] .hp .about .link{font-size:18px}
+}
+
+/* EN typography system = original tcmglaw.com/en audit 2026-12-19
+   (visual estimates at 1920, vw scaling like EN header/hero so sizes
+   track viewport; Janna has only reg/bol faces: semibold=600+bol,
+   bold=700+bol, normal/light=400/300+reg). Footer sizes kept as
+   previously measured (=AR), hero + about-slides blocks above kept. */
+@media(min-width:1192px){
+ /* HOME sections (hero/about excluded, already pixel-matched) */
+ html[dir="ltr"] .hp section:not(.hero):not(.about) .eyebrow{font-size:1.094vw;font-weight:400}
+ html[dir="ltr"] .hp section:not(.hero):not(.about) h2{font-size:2.5vw;font-weight:700;line-height:1.3}
+ html[dir="ltr"] .hp section:has(.faq-list) h2{font-size:2.8125vw}
+ html[dir="ltr"] .hp section:not(.hero):not(.about) h3{font-size:1.77vw;font-weight:600;line-height:1.35}
+ html[dir="ltr"] .hp section:not(.hero):not(.about) p{font-size:1.25vw;font-weight:400;line-height:1.5}
+ html[dir="ltr"] .hp section:not(.hero):not(.about) .link{font-size:1.25vw}
+ html[dir="ltr"] .hp .stats .item b{font-size:3.125vw;font-weight:600}
+ html[dir="ltr"] .hp .stats .item span{font-size:1.406vw}
+ html[dir="ltr"] .hp .branch .name{font-size:3.75vw;font-weight:600;line-height:1.2}
+ html[dir="ltr"] .hp .branch address{font-size:1.406vw;line-height:1.5}
+ html[dir="ltr"] .hp .faq-list summary h3{font-size:1.458vw;font-weight:600}
+ html[dir="ltr"] .hp .faq-list .ans{font-size:1.25vw;line-height:1.5}
+ /* INNER pages generic scale */
+ html[dir="ltr"] main h2{font-size:3.125vw;font-weight:600;line-height:1.3}
+ html[dir="ltr"] main h3{font-size:1.77vw;font-weight:600;line-height:1.35}
+ html[dir="ltr"] main p{font-size:1.25vw;font-weight:400;line-height:1.5}
+ html[dir="ltr"] main li{font-size:1.146vw;line-height:1.5}
+ /* hero paragraphs a step up (24-32 in original) */
+ html[dir="ltr"] main [class*="_hero"] p,html[dir="ltr"] main [class*="_hero"]>div p{font-size:1.458vw;font-weight:300;line-height:1.5}
+ /* H1 per page type (original audit) */
+ html[dir="ltr"] main h1{font-size:4.06vw;font-weight:600;line-height:1.25}
+ html[dir="ltr"] .servicePages_hero__ibi1w h1{font-size:4.79vw;font-weight:700}
+ html[dir="ltr"] main:has(.servicePages_heroPhotoFormation__jHpKn) h1{font-size:3.44vw;font-weight:600}
+ html[dir="ltr"] .page_practices__LC4TU h1,html[dir="ltr"] .page_hero__XqF8Q h1{font-size:4.58vw;font-weight:700;text-align:center!important}
+ html[dir="ltr"] .page_aboutPage__qyPRE h1{font-size:3.96vw;font-weight:600}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 h1,html[dir="ltr"] .page_hireAttornyPage__1llUv h1{font-size:4.06vw;font-weight:600}
+ html[dir="ltr"] .page_branchPage__RYvPM h1,html[dir="ltr"] .page_buisnessPage__Xw_aN h1{font-size:3.44vw;font-weight:600}
+ html[dir="ltr"] .ask-attrony_page__70HPY h1,html[dir="ltr"] .page_joinPage__WJlIi h1,
+ html[dir="ltr"] .page_hiringPage__jWsBl h1,html[dir="ltr"] .page_internPage__8KIGg h1,
+ html[dir="ltr"] .page_relationPage__BO7pT h1,html[dir="ltr"] .page_subPage__UXzsg h1,
+ html[dir="ltr"] .page_privacyPage__Gw7f7 h1,html[dir="ltr"] .page_privacyPage__V0YnM h1{font-size:5vw;font-weight:600}
+ html[dir="ltr"] .page_businessPage__5R0Qv h1{font-size:4.17vw;font-weight:600}
+ /* card titles: services 40 bold, practices/sectors rows 38 normal */
+ html[dir="ltr"] .servicePages_page__fWU0f h3{font-size:2.083vw;font-weight:700}
+ html[dir="ltr"] .page_practices__LC4TU [class*="page_service__"] span,
+ html[dir="ltr"] main .page_services__D_sgO [class*="page_service__"] span{font-size:1.979vw;font-weight:400}
+ /* forms: labels 24 bold, placeholders/inputs 24 light */
+ html[dir="ltr"] main label{font-size:1.25vw;font-weight:700}
+ html[dir="ltr"] main input,html[dir="ltr"] main textarea,html[dir="ltr"] main select{font-size:1.25vw;font-weight:300}
+ html[dir="ltr"] main input::placeholder,html[dir="ltr"] main textarea::placeholder{font-size:1.25vw;font-weight:300}
+}
+@media(max-width:1191px){
+ html[dir="ltr"] main h1{font-size:clamp(32px,8.5vw,52px);line-height:1.3}
+ html[dir="ltr"] main h2{font-size:clamp(27px,6.5vw,40px);line-height:1.35}
+ html[dir="ltr"] main h3{font-size:clamp(20px,4.5vw,27px);line-height:1.4}
+ html[dir="ltr"] main p,html[dir="ltr"] main li{font-size:17px;line-height:1.55}
+ html[dir="ltr"] .hp section:not(.hero):not(.about) h2{font-size:clamp(27px,6.5vw,40px)}
+ html[dir="ltr"] .hp .branch .name{font-size:clamp(34px,9vw,52px)}
+ html[dir="ltr"] .hp .stats .item b{font-size:clamp(34px,9vw,48px)}
+ html[dir="ltr"] main label{font-size:16px;font-weight:700}
+ html[dir="ltr"] main input,html[dir="ltr"] main textarea{font-size:16px}
+}
+@media(min-width:1192px){
+ /* sectors/cookies hero H1: reference rule wins without !important */
+ html[dir="ltr"] .page_hero__XqF8Q h1{font-size:4.58vw!important}
+ html[dir="ltr"] .page_privacyPage__V0YnM h1{font-size:5vw!important}
+ /* hero title wrap widths toward original line breaks */
+ html[dir="ltr"] .servicePages_heroContent__RaAB9{width:min(78vw,1500px);max-width:1500px}
+ html[dir="ltr"] .servicePages_hero__ibi1w h1{max-width:none;width:100%}
+ html[dir="ltr"] .page_hireAttornyPage__1llUv h1{max-width:42vw}
+ html[dir="ltr"] .page_joinPage__WJlIi h1{max-width:78vw}
+ html[dir="ltr"] .page_hiringPage__jWsBl h1{width:91vw;max-width:66vw}
+ html[dir="ltr"] .page_branchPage__RYvPM h1{max-width:58vw}
+ html[dir="ltr"] .page_buisnessPage__Xw_aN h1{max-width:54vw}
+ /* exceptions: filter labels 20, dropdown placeholders 24 light,
+    offices country 68 / branch 38, about timeline 38 normal */
+ html[dir="ltr"] main [class*="page_filter"] h3,html[dir="ltr"] .page_l__r5IT0 h3{font-size:1.042vw;font-weight:400}
+ html[dir="ltr"] main h3.is-placeholder{font-size:1.25vw;font-weight:300}
+ html[dir="ltr"] .page_branchPage__RYvPM h2{font-size:3.54vw}
+ html[dir="ltr"] .page_branchPage__RYvPM h3{font-size:1.979vw}
+ html[dir="ltr"] .page_aboutPage__qyPRE [class*="aboutMilestones"] h3{font-size:1.979vw;font-weight:400}
+}
+
+/* EN typography review 2026-12-19 (Mohamed: still not right) — fixes:
+   H1 wraps to original breaks, hero/about/stats clipping from larger
+   fonts, mobile heading weights. EN only. */
+@media(min-width:1192px){
+ /* establishing: "Company Formation / Services in Egypt" */
+ html[dir="ltr"] main:has(.servicePages_heroPhotoFormation__jHpKn) h1{max-width:40vw}
+ /* protocol: 3 lines like original */
+ html[dir="ltr"] .page_relationPage__BO7pT h1{max-width:58vw}
+ /* join: "Shape Your Future with / TCMG Law Firm" */
+ html[dir="ltr"] .page_joinPage__WJlIi h1{max-width:60vw}
+ /* internship: "Start Your Legal Internship / in Egypt with TCMG" */
+ html[dir="ltr"] .page_internPage__8KIGg h1{max-width:58vw}
+ /* service hero grows with bigger type instead of clipping */
+ html[dir="ltr"] .servicePages_hero__ibi1w{height:auto;min-height:0;padding-bottom:3vw}
+ /* establishing stats: labels were clipped by fixed heights */
+ html[dir="ltr"] main [class*="servicePages_stat"]{height:auto;min-height:0}
+ html[dir="ltr"] main [class*="servicePages_stat"] p{white-space:normal;line-height:1.35}
+ /* about-us hero slider: paragraph clipped at slide bottom */
+ html[dir="ltr"] .page_aboutPage__qyPRE [class*="heroSlide"],html[dir="ltr"] .page_aboutPage__qyPRE [class*="swiper-slide"]{height:auto}
+ html[dir="ltr"] .page_aboutPage__qyPRE .swiper{height:auto}
+ /* foreign-investor H1 weight/size in family */
+ html[dir="ltr"] main h1{font-weight:600}
+}
+@media(max-width:1191px){
+ html[dir="ltr"] main h1{font-weight:600}
+ html[dir="ltr"] main h2{font-weight:600}
+ html[dir="ltr"] main h3{font-weight:600}
+ html[dir="ltr"] .servicePages_hero__ibi1w{height:auto;min-height:0;padding-bottom:40px}
+ html[dir="ltr"] main [class*="servicePages_stat"]{height:auto;min-height:0}
+}
+@media(min-width:1192px){
+ html[dir="ltr"] .tcmg-about .page_hero__lCBMR{height:auto;min-height:0}
+ html[dir="ltr"] .page_internPage__8KIGg h1{max-width:64vw}
+ html[dir="ltr"] .servicePages_hero__ibi1w{overflow:visible}
+}
+html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper,
+html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper-wrapper{height:auto!important}

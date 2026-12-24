@@ -21,7 +21,7 @@ class BookingAuthController extends Controller
     public function showSignup(Request $request): View|RedirectResponse
     {
         if ($request->user()) {
-            return redirect()->route('public.payment');
+            return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment');
         }
 
         return view('auth.signup', [
@@ -38,14 +38,14 @@ class BookingAuthController extends Controller
             'phone' => ['required', 'string', 'max:40'],
             'password_confirmation' => ['required'],
         ], [
-            'name.required' => 'مطلوب',
-            'email.required' => 'مطلوب',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
-            'email.unique' => 'هذا البريد الإلكتروني مسجل بالفعل.',
-            'password.required' => 'مطلوب',
-            'password.confirmed' => 'كلمتا المرور غير متطابقتين.',
-            'phone.required' => 'مطلوب',
-            'password_confirmation.required' => 'مطلوب',
+            'name.required' => __('booking.msg_required'),
+            'email.required' => __('booking.msg_required'),
+            'email.email' => __('booking.msg_email_valid'),
+            'email.unique' => __('booking.msg_email_taken'),
+            'password.required' => __('booking.msg_required'),
+            'password.confirmed' => __('booking.msg_passwords_mismatch'),
+            'phone.required' => __('booking.msg_required'),
+            'password_confirmation.required' => __('booking.msg_required'),
         ]);
 
         $email = mb_strtolower(trim($data['email']));
@@ -74,14 +74,14 @@ class BookingAuthController extends Controller
             $flow['current_step'] = 2;
             $request->session()->put('booking_flow', $flow);
 
-            return redirect()->route('public.payment', [
+            return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment', [
                 'service' => $flow['service'],
                 'client_type' => BookingCatalog::service($flow['service'])['client_type'],
                 'step' => 2,
             ]);
         }
 
-        return redirect('/legal-advice#reserve');
+        return redirect(($request->segment(1) === 'en' ? '/en' : '').'/legal-advice#reserve');
     }
 
     public function showPasswordReset(Request $request): View
@@ -94,8 +94,8 @@ class BookingAuthController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email', 'max:190'],
         ], [
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'email.email' => 'يرجى إدخال البريد الإلكتروني',
+            'email.required' => __('booking.msg_email_required'),
+            'email.email' => __('booking.msg_email_required'),
         ]);
 
         $email = mb_strtolower(trim($data['email']));
@@ -109,14 +109,14 @@ class BookingAuthController extends Controller
             );
 
             Mail::raw(
-                "رمز إعادة تعيين كلمة المرور الخاص بك في TCMG هو: {$code}\n\nينتهي الرمز خلال 60 دقيقة. إذا لم تطلب إعادة التعيين، تجاهل هذه الرسالة.",
-                fn ($message) => $message->to($email)->subject('رمز إعادة تعيين كلمة المرور - TCMG')
+                __('booking.reset_email_body', ['code' => $code]),
+                fn ($message) => $message->to($email)->subject(__('booking.reset_email_subject'))
             );
         }
 
         return response()->json([
             'ok' => true,
-            'message' => 'إذا كان البريد مسجلًا لدينا، فسيصلك رمز مكون من 6 أرقام.',
+            'message' => __('booking.msg_reset_code_sent'),
         ]);
     }
 
@@ -127,12 +127,12 @@ class BookingAuthController extends Controller
             'code' => ['required', 'digits:6'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
-            'email.required' => 'مطلوب',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
-            'code.required' => 'مطلوب',
-            'code.digits' => 'يرجى إدخال رمز صحيح مكون من 6 أرقام.',
-            'password.required' => 'مطلوب',
-            'password.confirmed' => 'كلمتا المرور غير متطابقتين.',
+            'email.required' => __('booking.msg_required'),
+            'email.email' => __('booking.msg_email_valid'),
+            'code.required' => __('booking.msg_required'),
+            'code.digits' => __('booking.msg_code_digits'),
+            'password.required' => __('booking.msg_required'),
+            'password.confirmed' => __('booking.msg_passwords_mismatch'),
         ]);
 
         $email = mb_strtolower(trim($data['email']));
@@ -142,8 +142,8 @@ class BookingAuthController extends Controller
         if ($expired || ! Hash::check($data['code'], $record->token)) {
             return response()->json([
                 'ok' => false,
-                'message' => 'رمز إعادة التعيين غير صحيح أو منتهي الصلاحية.',
-                'errors' => ['code' => ['رمز إعادة التعيين غير صحيح أو منتهي الصلاحية.']],
+                'message' => __('booking.msg_reset_code_invalid'),
+                'errors' => ['code' => [__('booking.msg_reset_code_invalid')]],
             ], 422);
         }
 
@@ -151,8 +151,8 @@ class BookingAuthController extends Controller
         if (! $user) {
             return response()->json([
                 'ok' => false,
-                'message' => 'رمز إعادة التعيين غير صحيح أو منتهي الصلاحية.',
-                'errors' => ['code' => ['رمز إعادة التعيين غير صحيح أو منتهي الصلاحية.']],
+                'message' => __('booking.msg_reset_code_invalid'),
+                'errors' => ['code' => [__('booking.msg_reset_code_invalid')]],
             ], 422);
         }
 
@@ -167,12 +167,12 @@ class BookingAuthController extends Controller
         $request->session()->regenerate();
 
         $redirect = ! empty($flow['service'])
-            ? route('public.payment', [
+            ? route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment', [
                 'service' => $flow['service'],
                 'client_type' => BookingCatalog::service($flow['service'])['client_type'],
                 'step' => 2,
             ])
-            : url('/legal-advice#reserve');
+            : url(($request->segment(1) === 'en' ? '/en' : '').'/legal-advice#reserve');
 
         if (! empty($flow['service'])) {
             $flow['guest_email'] = null;
@@ -183,7 +183,7 @@ class BookingAuthController extends Controller
 
         return response()->json([
             'ok' => true,
-            'message' => 'تم تغيير كلمة المرور بنجاح.',
+            'message' => __('booking.msg_password_changed'),
             'redirect' => $redirect,
         ]);
     }
@@ -192,11 +192,18 @@ class BookingAuthController extends Controller
     {
         abort_unless(in_array($provider, ['google', 'facebook'], true), 404);
 
-        // OAuth needs provider credentials that are not present in this
-        // project. Never fake a social login or create a session here.
+        // Kept for backwards compatibility; the booking buttons now go
+        // straight to GET /auth/{provider}/redirect (SocialAuthController).
+        if (filled(config("services.{$provider}.client_id")) && filled(config("services.{$provider}.client_secret"))) {
+            return response()->json([
+                'ok' => true,
+                'redirect' => route('social.redirect', ['provider' => $provider]),
+            ]);
+        }
+
         return response()->json([
             'ok' => false,
-            'message' => 'تسجيل الدخول عبر '.($provider === 'google' ? 'جوجل' : 'فيسبوك').' غير مفعّل حاليًا. يمكنك المتابعة بالبريد الإلكتروني أو كضيف.',
+            'message' => __('booking.msg_social_unavailable', ['provider' => __('booking.provider_'.$provider)]),
         ], 503);
     }
 

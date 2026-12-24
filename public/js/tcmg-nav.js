@@ -352,6 +352,12 @@
     if (u.origin !== location.origin) return null;
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
     var path = u.pathname.replace(/\/+$/, '') || '/';
+    /* Language switch = full page load. Swapping only <main> across locales
+       leaves the other language's header/footer/dir/CSS around the new
+       content (mixed Arabic/English page). */
+    var curEn = /^\/en(\/|$)/.test(location.pathname);
+    var tgtEn = /^\/en(\/|$)/.test(path);
+    if (curEn !== tgtEn) return null;
     if (!isPublicPath(path)) return null;
     /* an anchor on the page we are already on is left to the browser */
     if (u.hash && path === (location.pathname.replace(/\/+$/, '') || '/')) return null;
@@ -378,6 +384,12 @@
   window.addEventListener('popstate', function (e) {
     var st = e.state;
     if (!st || !st.tcmgNav || !st.url) return;
+    /* back/forward across a language switch must reload, not swap <main> */
+    try {
+      var stEn = /^\/en(\/|$)/.test(new URL(st.url, location.href).pathname);
+      var curEn = /^\/en(\/|$)/.test(location.pathname);
+      if (stEn !== curEn) { window.location.href = st.url; return; }
+    } catch (err) {}
     var k = key(st.url);
     if (pageState[k]) { restore(k, typeof st.scroll === 'number' ? st.scroll : pageState[k].scroll); return; }
     load(st.url, { push: false, scroll: st.scroll || 0, focus: false });

@@ -11,15 +11,31 @@ use Illuminate\View\View;
 
 class BusinessRegistrationController extends Controller
 {
+    /** English sector labels (same order as BookingCatalog::BUSINESS_SECTORS); accepted on /en and stored as the Arabic value. */
+    public const BUSINESS_SECTORS_EN = [
+        'Capital Markets', 'Mergers & Acquisitions', 'Commercial Arbitration',
+        'Real Estate Development & Construction', 'Banking & Finance', 'Healthcare',
+        'Retail & Consumer', 'Litigation',
+    ];
+
     public function index(): View
     {
-        return view('public.business-registration', [
+        $view = app()->getLocale() === 'en' && view()->exists('public.en.business-registration')
+            ? 'public.en.business-registration'
+            : 'public.business-registration';
+
+        return view($view, [
             'sectors' => BookingCatalog::BUSINESS_SECTORS,
         ]);
     }
 
     public function store(Request $request): JsonResponse
     {
+        // English sector label (from /en) -> canonical Arabic value before validation.
+        $sectorIndex = array_search($request->input('sector'), self::BUSINESS_SECTORS_EN, true);
+        if ($sectorIndex !== false) {
+            $request->merge(['sector' => BookingCatalog::BUSINESS_SECTORS[$sectorIndex]]);
+        }
         $data = $request->validate([
             'company_name' => ['required', 'string', 'max:190'],
             'email' => ['required', 'email', 'max:190'],
@@ -33,18 +49,18 @@ class BusinessRegistrationController extends Controller
             'topic' => ['required', 'string', 'max:5000'],
             'newsletter' => ['nullable', 'boolean'],
         ], [
-            'company_name.required' => 'مطلوب',
-            'email.required' => 'مطلوب',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
-            'phone.required' => 'مطلوب',
-            'industry.required' => 'مطلوب',
-            'country.required' => 'مطلوب',
-            'sector.required' => 'مطلوب',
-            'sector.in' => 'مطلوب',
-            'attendees.required' => 'مطلوب',
-            'specialty.required' => 'مطلوب',
-            'how_did_you_hear.required' => 'مطلوب',
-            'topic.required' => 'مطلوب',
+            'company_name.required' => __('booking.msg_required'),
+            'email.required' => __('booking.msg_required'),
+            'email.email' => __('booking.msg_email_valid'),
+            'phone.required' => __('booking.msg_required'),
+            'industry.required' => __('booking.msg_required'),
+            'country.required' => __('booking.msg_required'),
+            'sector.required' => __('booking.msg_required'),
+            'sector.in' => __('booking.msg_required'),
+            'attendees.required' => __('booking.msg_required'),
+            'specialty.required' => __('booking.msg_required'),
+            'how_did_you_hear.required' => __('booking.msg_required'),
+            'topic.required' => __('booking.msg_required'),
         ]);
 
         $record = [
@@ -84,7 +100,7 @@ class BusinessRegistrationController extends Controller
         return response()->json([
             'ok' => true,
             'id' => $id,
-            'message' => 'تم إرسال طلبك بنجاح. سيتواصل معك فريقنا قريباً.',
+            'message' => __('booking.msg_business_success'),
         ]);
     }
 }

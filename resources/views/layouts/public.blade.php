@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'TCMG | المجموعة التجارية والبحرية للمحاماة')</title>
@@ -131,6 +131,7 @@ body.tcmg-bar-searchopen .tcmg-searchwrap--bar{display:flex}
 <link rel="stylesheet" href="@vasset('css/tcmg-type.css')">
 @stack('styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@if(app()->getLocale() === 'en')<link rel="stylesheet" href="@vasset('css/tcmg-ltr.css')">@endif
 </head>
 <body class="tcmg-pub @yield('body_class')">
 <div class="topline"><div class="container"><span>المجموعة التجارية والبحرية للمحاماة · منذ 1986</span><span><a href="tel:+201276299998">+20 127 629 9998</a> &nbsp; | &nbsp; <a href="mailto:contact@tcmglaw.com">contact@tcmglaw.com</a></span></div></div>
@@ -272,7 +273,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function setOpen(v){
    document.body.classList.toggle('tcmg-bar-searchopen',v);
    if(btnEl){btnEl.innerHTML=v?closeIcon:normalIcon;btnEl.setAttribute('aria-expanded',v?'true':'false');}
-   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); }
+   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); setTimeout(function(){var inp=document.querySelector('body.tcmg-bar-searchopen .tcmg-searchwrap--bar input, body.tcmg-bar-searchopen .tcmg-searchwrap input'); if(inp) inp.focus();},60); }
   }
   window.addEventListener('resize',function(){if(document.body.classList.contains('tcmg-bar-searchopen')) fitField();});
   document.addEventListener('click',function(e){
@@ -320,4 +321,5 @@ html::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:#2b3b57!impo
 html::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:hover{background:#3a4e70!important}
 html::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#0d152c}
 </style>
+@include('partials.qa-fixes')
 </body></html>

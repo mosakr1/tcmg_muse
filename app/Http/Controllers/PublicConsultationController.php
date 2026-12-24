@@ -27,6 +27,11 @@ class PublicConsultationController extends Controller
         'القاهرة', 'دبى', 'الرياض', 'تشغندو', 'عمّان', 'جنين',
     ];
 
+    /** English office labels (same order); accepted on /en and stored as the Arabic value. */
+    public const CAREER_OFFICES_EN = [
+        'Cairo', 'Dubai', 'Riyadh', 'Chengdu', 'Amman', 'Jenin',
+    ];
+
     /** Careers form job titles, in the reference order. */
     public const CAREER_JOBS = [
         'محامي', 'موظف إداري', 'محاسب قانوني', 'سكرتاريه',
@@ -38,6 +43,16 @@ class PublicConsultationController extends Controller
         'تدريب صيفي', 'تدريب محامين حديث التخرج',
     ];
 
+    /** English job labels (same order as CAREER_JOBS / INTERNSHIP_JOBS); accepted on /en and stored as the Arabic value. */
+    public const CAREER_JOBS_EN = [
+        'Lawyer', 'Administrative Officer', 'Certified Accountant', 'Secretary',
+        'Research', 'Marketing', 'Legal Translator', 'Internship',
+    ];
+
+    public const INTERNSHIP_JOBS_EN = [
+        'Summer Internship', 'Fresh Graduate Lawyer Internship',
+    ];
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -46,7 +61,11 @@ class PublicConsultationController extends Controller
             'email' => ['nullable', 'email', 'max:190'],
             'service' => ['nullable', 'string', 'max:160'],
             'message' => ['nullable', 'string', 'max:5000'],
-        ], [
+        ], app()->getLocale() === 'en' ? [
+            'name.required' => 'Please enter your full name.',
+            'phone.required' => 'Please enter your phone number.',
+            'email.email' => 'Please enter a valid email address.',
+        ] : [
             'name.required' => 'يرجى إدخال الاسم بالكامل.',
             'phone.required' => 'يرجى إدخال رقم الهاتف.',
             'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
@@ -75,8 +94,8 @@ class PublicConsultationController extends Controller
             report($e); // Keep the inquiry in the database even if SMTP is not configured.
         }
 
-        return redirect()->to(route('public.home') . '#contact')
-            ->with('consultation_success', 'تم استلام طلبك بنجاح، وسيتواصل معك فريق TCMG.');
+        return redirect()->to(route((app()->getLocale() === 'en' ? 'en.' : '') . 'public.home') . '#contact')
+            ->with('consultation_success', app()->getLocale() === 'en' ? 'Your request has been received successfully, and the TCMG team will contact you.' : 'تم استلام طلبك بنجاح، وسيتواصل معك فريق TCMG.');
     }
 
     /** Lead coming from the establishing-companies simulator (step 5). */
@@ -129,10 +148,19 @@ class PublicConsultationController extends Controller
             'sectors.*' => ['string', Rule::in(self::SUBSCRIPTION_SECTORS)],
             'practices' => ['nullable', 'array'],
             'practices.*' => ['string', Rule::in(self::SUBSCRIPTION_PRACTICES)],
-            'office' => ['nullable', 'string', Rule::in(self::CAREER_OFFICES)],
-            'job' => ['nullable', 'string', Rule::in(array_merge(self::CAREER_JOBS, self::INTERNSHIP_JOBS))],
+            'office' => ['nullable', 'string', Rule::in(array_merge(self::CAREER_OFFICES, self::CAREER_OFFICES_EN, ['تشنغدو']))],
+            'job' => ['nullable', 'string', Rule::in(array_merge(self::CAREER_JOBS, self::INTERNSHIP_JOBS, self::CAREER_JOBS_EN, self::INTERNSHIP_JOBS_EN))],
             'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:15360'],
-        ], [
+        ], app()->getLocale() === 'en' ? [
+            'email.email' => 'Please enter a valid email address.',
+            'sectors.*.in' => 'One of the selected sectors is not recognised.',
+            'practices.*.in' => 'One of the selected practices is not recognised.',
+            'office.in' => 'The selected office is not recognised.',
+            'job.in' => 'The selected job is not recognised.',
+            'cv.file' => 'The file could not be uploaded, please try again.',
+            'cv.mimes' => 'The CV must be a PDF or WORD file.',
+            'cv.max' => 'The file is larger than the allowed size (15 MB).',
+        ] : [
             'email.email' => 'يرجى إدخال بريد إلكتروني صحيح.',
             'sectors.*.in' => 'أحد القطاعات المختارة غير معروف.',
             'practices.*.in' => 'إحدى الممارسات المختارة غير معروفة.',
@@ -142,6 +170,28 @@ class PublicConsultationController extends Controller
             'cv.mimes' => 'السيرة الذاتية يجب أن تكون بصيغة PDF أو WORD.',
             'cv.max' => 'حجم الملف أكبر من المسموح (15 ميجا).',
         ]);
+
+        if (!empty($data['office'])) {
+            $enIndex = array_search($data['office'], self::CAREER_OFFICES_EN, true);
+            if ($enIndex !== false) {
+                $data['office'] = self::CAREER_OFFICES[$enIndex];
+            } elseif ($data['office'] === 'تشنغدو') {
+                // Layout office list spelling; canonical stored value is تشغندو.
+                $data['office'] = 'تشغندو';
+            }
+        }
+
+        if (!empty($data['job'])) {
+            $enIndex = array_search($data['job'], self::CAREER_JOBS_EN, true);
+            if ($enIndex !== false) {
+                $data['job'] = self::CAREER_JOBS[$enIndex];
+            } else {
+                $enIndex = array_search($data['job'], self::INTERNSHIP_JOBS_EN, true);
+                if ($enIndex !== false) {
+                    $data['job'] = self::INTERNSHIP_JOBS[$enIndex];
+                }
+            }
+        }
 
         $first = $data['first_name'] ?? ($data['f_name'] ?? '');
         $last = $data['last_name'] ?? ($data['l_name'] ?? '');
@@ -171,7 +221,7 @@ class PublicConsultationController extends Controller
         }
 
         if ($name === '' && $email === null && $phone === '') {
-            return response()->json(['ok' => false, 'message' => 'يرجى إدخال بياناتك.'], 422);
+            return response()->json(['ok' => false, 'message' => app()->getLocale() === 'en' ? 'Please enter your details.' : 'يرجى إدخال بياناتك.'], 422);
         }
 
         $id = DB::table('public_consultations')->insertGetId([
@@ -198,6 +248,6 @@ class PublicConsultationController extends Controller
             report($e);
         }
 
-        return response()->json(['ok' => true, 'id' => $id, 'message' => 'تم استلام بياناتك بنجاح، وسيتواصل معك فريق TCMG.']);
+        return response()->json(['ok' => true, 'id' => $id, 'message' => app()->getLocale() === 'en' ? 'Your details have been received successfully, and the TCMG team will contact you.' : 'تم استلام بياناتك بنجاح، وسيتواصل معك فريق TCMG.']);
     }
 }
