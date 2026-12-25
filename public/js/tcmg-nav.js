@@ -29,7 +29,7 @@
     var u;
     try { u = new URL(href, location.href); } catch (e) { return false; }
     if (u.origin !== location.origin) return false;
-    return (u.pathname.replace(/\/+$/, '') || '/') === LOGIN;
+    return false; // login loads as a full page (instant swap broke its layout)
   }
 
   /* the swap only makes sense where the bar and the footer are the same ones the login page uses */
@@ -333,7 +333,7 @@
   /* pages this site owns; anything else (the dashboard, the app) keeps a normal navigation */
   var PUBLIC_PATHS = ['/', '/about-us', '/legal-services', '/practices', '/sectors', '/our-professionals',
     '/foreign-investor', '/offices', '/join-us', '/internship', '/careers', '/protocol',
-    '/privacy-policy', '/news-insights', '/login', '/legal-advice', '/ask-a-lawyer',
+    '/privacy-policy', '/news-insights', '/legal-advice', '/ask-a-lawyer',
     '/power-of-attorney', '/establishing-companies', '/corporate', '/subscriptions',
     '/cookies', '/business-registration'];
 

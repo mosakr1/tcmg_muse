@@ -77,7 +77,7 @@ $registerPublicRoutes = function () {
         return response($xml, 200)->header('Content-Type', 'application/xml');
     })->name('sitemap');
 
-    Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions|foreign-investor')->name('public.page');
+    Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions')->name('public.page');
 
     // مسارات تسجيل الدخول والخروج
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

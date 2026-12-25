@@ -24,6 +24,21 @@ class ApplyUserSettings
             }
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        if (App::getLocale() === 'en' && str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+            $html = $response->getContent();
+            if ($html !== false && $html !== '') {
+                $map = trans('dashboard.map');
+                if (is_array($map)) {
+                    uksort($map, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+                    $html = strtr($html, $map);
+                }
+                $html = str_replace(['lang="ar"', 'dir="rtl"', "dir='rtl'"], ['lang="en"', 'dir="ltr"', "dir='ltr'"], $html);
+                $response->setContent($html);
+            }
+        }
+
+        return $response;
     }
 }

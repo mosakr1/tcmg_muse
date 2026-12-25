@@ -14,7 +14,7 @@
 @endphp
 <main class="booking-wrap {{ $clientType === 'individual' && $step === 2 ? 'is-specialty-step' : '' }} {{ $step === $lawyerStep ? 'is-lawyer-step' : '' }}" dir="{{ $isEn ? 'ltr' : 'rtl' }}" lang="{{ app()->getLocale() }}">
   <div class="booking-inner">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h1 class="booking-title" id="bookingTitle">{{ $titles[$step] }}</h1><a class="tcmg-lang" href="{{ ($isEn ? '' : '/en') . '/payment?service=' . $service . '&client_type=' . $clientType . '&step=' . $step }}">{{ $isEn ? 'عربي' : 'EN' }}</a></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h1 class="booking-title" id="bookingTitle">{{ $titles[$step] }}</h1></div>
 
     <ol class="booking-steps" id="bookingSteps" aria-label="{{ __('booking.steps_aria') }}">
       @foreach($steps as $index => $label)

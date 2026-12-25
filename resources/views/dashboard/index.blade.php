@@ -243,7 +243,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const timezone = document.body.dataset.timezone || 'Africa/Cairo';
-    const monthLabelFormatter = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric', timeZone: timezone });
+    const monthLabelFormatter = new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-US':'ar-EG', { month: 'long', year: 'numeric', timeZone: timezone });
     const todayFormatter = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone });
 
     function getTodayParts() {

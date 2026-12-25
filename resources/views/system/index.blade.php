@@ -294,6 +294,7 @@
             </div>
         </section>
     </div>
+<script>document.addEventListener('submit',function(e){var f=e.target;var s=f.querySelector('input[name="section"]');if(s){e.preventDefault();e.stopImmediatePropagation();fetch(f.action,{method:'POST',body:new FormData(f),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}}).then(function(){location.reload();});}},true);</script>
 @endsection
 
 @push('scripts')

@@ -17,7 +17,7 @@ class DatabaseChartData
         $months = [];
         for ($i = 0; $i < self::MONTHS; $i++) {
             $date = $start->copy()->addMonths($i);
-            $months[$date->format('Y-m')] = $date->locale('ar')->translatedFormat('M Y');
+            $months[$date->format('Y-m')] = $date->locale(app()->getLocale())->translatedFormat('M Y');
         }
         return $months;
     }

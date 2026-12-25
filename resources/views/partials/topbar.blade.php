@@ -3,7 +3,7 @@
         <i data-lucide="menu" class="w-5 h-5"></i>
     </button>
     <!-- Left Side (Profile, Messages, Notifications, Language) -->
-    <div class="flex items-center gap-5 shrink-0">
+    <div class="tcmg-topbar-group flex items-center gap-5 shrink-0">
         <!-- Admin Profile & Logout Dropdown -->
         <div class="relative" id="profile-menu-wrapper">
             <button type="button" id="profile-menu-btn"
@@ -15,7 +15,7 @@
                 @endphp
                 <img src="{{ $avatarSrc }}" data-tcmg-avatar alt="{{ auth()->user()->name }}"
                     class="w-9 h-9 rounded-full object-cover border border-[#1e2d4a]">
-                <span class="hidden sm:inline text-xs font-semibold text-white">{{ auth()->user()->name }} · {{ ['admin' => 'مدير النظام', 'lawyer' => 'محامي', 'legal_consultant' => 'مستشار قانوني', 'admin_staff' => 'موظف إداري', 'accountant' => 'محاسب', 'secretary' => 'سكرتارية'][auth()->user()->role] ?? auth()->user()->role }}</span>
+                <span class="hidden sm:inline text-xs font-semibold text-white">{{ auth()->user()->name }}</span>
                 <svg id="profile-menu-arrow" class="w-4 h-4 text-slate-300 transition-transform duration-200"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -98,7 +98,7 @@
     </div>
 
     <!-- Center Search Input -->
-    <div class="flex-1 max-w-xl mx-auto min-w-0">
+    <div class="tcmg-topbar-search flex-1 max-w-xl mx-auto min-w-0">
         <form action="{{ route('search.index') }}" method="GET" class="relative">
             <input type="text" name="q" dir="rtl" placeholder="ابحث في بيانات النظام..."
                 class="w-full h-10 bg-white text-slate-900 placeholder:text-slate-500 text-sm rounded-full pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-[#9a6b2f]">
@@ -113,7 +113,7 @@
     </div>
 
     <!-- Balance Spacer -->
-    <div class="hidden xl:block w-36 shrink-0"></div>
+    <div class="tcmg-topbar-spacer hidden xl:block w-36 shrink-0"></div>
 </header>
 
 <script>

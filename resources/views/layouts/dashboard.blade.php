@@ -62,6 +62,15 @@
             #tcmg-sidebar-shell.is-open { transform: translateX(0); }
             #tcmg-sidebar-backdrop.is-visible { display: block; }
         }
+        html[dir="ltr"] header { padding-left: 1.5rem !important; justify-content: flex-start !important; }
+        html[dir="ltr"] .tcmg-topbar-search { order: 1; margin-left: 12rem !important; margin-right: auto !important; flex: 0 1 28rem !important; max-width: 28rem !important; }
+        html[dir="ltr"] .tcmg-topbar-group { order: 2; flex-direction: row-reverse; }
+        html[dir="ltr"] .tcmg-topbar-spacer { display: none !important; }
+        html[dir="ltr"] .text-right { text-align: left !important; }
+        html[dir="ltr"] input, html[dir="ltr"] textarea, html[dir="ltr"] select { text-align: left; }
+        html[dir="ltr"] table th, html[dir="ltr"] table td { text-align: left !important; }
+        html[dir="ltr"] #tcmg-sidebar-shell { order: -1; }
+        @media (max-width: 1023px) { html[dir="ltr"] #tcmg-sidebar-shell { right: auto; left: 0; transform: translateX(-105%); } html[dir="ltr"] #tcmg-sidebar-shell.is-open { transform: translateX(0); } }
         @media (min-width: 1024px) {
             #tcmg-sidebar-shell { position: relative; transform: none !important; }
             #tcmg-sidebar-backdrop { display: none !important; }
@@ -270,7 +279,7 @@
             }
 
             const preferredDateFormat = document.body.dataset.dateFormat || 'DD/MM/YY';
-            document.querySelectorAll('.col-created-at, .col-meeting-date, .col-first-session, .col-last-session, .col-next-session, .col-day, .col-start-date').forEach(function (cell) {
+            document.querySelectorAll('td, .tcmg-date').forEach(function (cell) {
                 const original = cell.textContent.trim();
                 const match = original.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
                 if (!match) return;

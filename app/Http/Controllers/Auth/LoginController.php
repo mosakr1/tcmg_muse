@@ -73,7 +73,8 @@ class LoginController extends Controller
     private function destination(Request $request): string
     {
         $flow = $request->session()->get('booking_flow', []);
-        if (! empty($flow['service'])) {
+        $fromBooking = str_contains((string) $request->headers->get('referer'), '/payment');
+        if ($fromBooking && ! empty($flow['service'])) {
             return route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment', [
                 'service' => $flow['service'],
                 'client_type' => BookingCatalog::service($flow['service'])['client_type'],
