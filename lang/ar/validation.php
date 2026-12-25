@@ -114,6 +114,8 @@ return [
     'uppercase' => 'يجب أن يكون حقل :attribute بأحرف كبيرة.',
     'ulid' => 'يجب أن يكون حقل :attribute ‏ULID صحيحًا.',
     'uuid' => 'يجب أن يكون حقل :attribute ‏UUID صحيحًا.',
+    '(and :count more error)' => '(و :count خطأ آخر)',
+    '(and :count more errors)' => '(و :count أخطاء أخرى)',
     'attributes' => [
         'name' => 'الاسم', 'email' => 'البريد الإلكتروني', 'phone' => 'رقم الهاتف',
         'password' => 'كلمة المرور', 'message' => 'الرسالة', 'cv' => 'السيرة الذاتية',

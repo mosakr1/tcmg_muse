@@ -3,7 +3,7 @@
 @section('meta_description', __('home.meta'))
 @section('content')
 @if (session('consultation_success'))
-    <div class="tcmg-form-alert tcmg-form-success" role="status">{{ session('consultation_success') }}</div>
+    <script>window.addEventListener('DOMContentLoaded',function(){if(window.tcmgToast)tcmgToast(@json(session('consultation_success')));});</script>
 @endif
 @if ($errors->any())
     <div class="tcmg-form-alert tcmg-form-error" role="alert">{{ $errors->first() }}</div>

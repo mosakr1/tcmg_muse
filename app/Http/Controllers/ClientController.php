@@ -16,6 +16,17 @@ class ClientController extends Controller
     public function index(Request $request, DatabaseChartData $charts): View
     {
         $clients = $this->records('clients');
+        foreach (\App\Models\User::where('role', 'client')->orderByDesc('created_at')->get() as $registeredClient) {
+            $clients[] = [
+                'id' => 'user-' . $registeredClient->id,
+                'name' => $registeredClient->name,
+                'country' => $registeredClient->country ?? 'مصر',
+                'phone' => $registeredClient->phone ?? '',
+                'email' => $registeredClient->email,
+                'client_type' => 'أفراد',
+                'created_at' => $registeredClient->created_at?->format('Y-m-d H:i:s'),
+            ];
+        }
         $chartData = $charts->clientCharts();
         $countries = ['مصر', 'السعودية', 'الإمارات'];
         $clientTypes = ['أفراد', 'شركات'];

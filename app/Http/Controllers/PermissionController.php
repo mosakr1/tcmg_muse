@@ -21,7 +21,7 @@ class PermissionController extends Controller
     public function index()
     {
         abort_unless(auth()->user()->role === 'admin', 403, 'إدارة الحسابات متاحة لمدير النظام فقط.');
-        $usersQuery = User::with('permissionOverrides');
+        $usersQuery = User::with('permissionOverrides')->where('role', '!=', 'client');
         $activeBranch = \App\Support\BranchContext::current();
         if ($activeBranch !== \App\Support\BranchContext::ALL) {
             $usersQuery->where(function ($query) use ($activeBranch) {
