@@ -130,4 +130,5 @@ return [
   'المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.' => 'TCMG Law Firm - a law firm and legal consultancy in Egypt and the region since 1986.',
   'المجموعة التجارية والبحرية للمحاماة TCMG - خدمات قانونية للشركات والمستثمرين والأفراد منذ 1986.' => 'TCMG Law Firm - legal services for companies, investors and individuals since 1986.',
  ],
+    'نحن نقبل الدفع :' => 'We accept payment:',
 ];

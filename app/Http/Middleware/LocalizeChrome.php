@@ -159,6 +159,7 @@ class LocalizeChrome
             $arUrl = $mapped ? '/post/' . $mapped : '/news-insights';
         }
         $html = $this->switcher($html, $arUrl, 'عربي');
+        $html = preg_replace('~(<a class="tcmg-lang" href=")[^"]*("[^>]*>عربي</a>)~', '$1' . $arUrl . '$2', $html);
         $html = preg_replace('~href="/en"([^>]*class="[^"]*tcmg-menu-lang)~', 'href="' . $arUrl . '"$1', $html);
         $response->setContent($html);
         return $response;
