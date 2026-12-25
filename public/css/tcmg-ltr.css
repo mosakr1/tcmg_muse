@@ -29,11 +29,8 @@ html[dir="ltr"] .page_header__RiNiC{flex-direction:row}
    broken dimensions even where the original EN site has them. */
 /* EN logo must never squeeze; nav fits mobile */
 html[dir="ltr"] .Nav_logo__98dCe{flex:0 0 auto}
-html[dir="ltr"] .Nav_logo__98dCe img{width:170px;height:auto}
-@media(max-width:768px){html[dir="ltr"] .Nav_logo__98dCe img{width:130px}}
 @media(max-width:480px){
  html[dir="ltr"] .Nav_nav__o8sSc{padding-left:12px;padding-right:12px;gap:8px}
- html[dir="ltr"] .Nav_logo__98dCe img{width:104px}
  html[dir="ltr"] .Nav_side__EwZt9 .tcmg-lang{font-size:inherit}
  html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"],html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{height:auto}
  html[dir="ltr"] .Nav_ctaMini__sNsKM{padding:6px 8px;font-size:12px;white-space:nowrap}
@@ -157,192 +154,115 @@ html[dir="ltr"] .hp .hero{background-image:radial-gradient(ellipse at 85% 20%,rg
 @media(min-width:1192px){
  html[dir="ltr"] .hp .hero{background-size:auto,125% auto!important;background-position:0 0,90% 5%!important}
 }
-/* EN header = original tcmglaw.com/en proportions exactly (1920 measured):
-   left pad 60 (3.125vw), logo 252 (13.13vw), About 18.3%, uniform gaps
-   32 (1.67vw) everywhere incl Insights->search, search 66.8% w32,
-   Offices 70.1%, divider 75.9%, عربي 77.6%, button 81.7-95.5%
-   h62 (3.23vw) pad-x 32 radius 14, hamburger 97% w40 (2.08vw),
-   right pad 18 (.94vw), header h130 (6.77vw), font 21 (1.09vw).
-   Flex-start + uniform vw gaps, NO space-between free-space absorption. */
-@media(min-width:1192px){
- html[dir="ltr"] .Nav_nav__o8sSc{height:6.77vw;padding:0 .94vw 0 3.125vw;justify-content:flex-start;column-gap:1.72vw}
- html[dir="ltr"] .Nav_logo__98dCe img{width:13.13vw}
- html[dir="ltr"] .Nav_menu__wS9Y3{gap:1.72vw;margin-left:0;font-size:1.2vw}
- html[dir="ltr"] .Nav_side__EwZt9{gap:1.72vw;margin-left:0;flex:none;font-size:1.2vw}
- html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"]{margin-left:0;width:2.08vw}
- html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"] img{width:100%;height:auto}
- html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{width:1.67vw}
- html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"] svg{width:100%;height:auto}
- html[dir="ltr"] .Nav_sep__d7qGq{height:1.35vw;line-height:1.35vw;overflow:hidden}
- html[dir="ltr"] .Nav_side__EwZt9 .tcmg-lang{font-size:inherit}
- html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Menu"],html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{height:auto}
- html[dir="ltr"] .Nav_ctaMini__sNsKM{height:3.23vw;padding:0 1.67vw;border-radius:.73vw;line-height:1.25;display:flex;align-items:center}
-}
-/* EN hero text sizes = original tcmglaw.com/en, pixel-measured from
-   Mohamed's 1901px-wide original crop vs our 1920 render (ink boxes):
-   eyebrow text w365/h16 (ours 306/15 at 20px) => 24px; title ink
-   w1258/h66 x125 (ours 1229/65 at 64px) => 66px one line; subtitle
-   ink lines 1055/778 h38 wrapping after "serving" (ours 1158/526 h34
-   at 36px/62vw) => 40px with 57.3vw wrap width; paragraph bigger in
-   original, line breaks after "Amman," / "clients" / "One" (Mohamed)
-   => 28px/1.6 with 65.4vw wrap width, 4 lines at 1920/1440/1280;
-   buttons ~22px. Text starts ~120px (6.25vw). */
-@media(min-width:1192px){
- html[dir="ltr"] .hp .hero{padding-left:6.25vw;padding-right:6.25vw}
- html[dir="ltr"] .hp .hero .content{width:min(1450px,100%);gap:1.77vw}
- html[dir="ltr"] .hp .hero .eyebrow{font-size:1.25vw}
- html[dir="ltr"] .hp .hero h1{font-size:3.44vw;line-height:1.25;white-space:nowrap}
- html[dir="ltr"] .hp .hero h1 span{font-size:2.083vw;line-height:1.35;margin-top:1.04vw;white-space:normal;max-width:57.3vw}
- html[dir="ltr"] .hp .hero p{font-size:1.458vw;line-height:1.6;max-width:65.4vw}
- html[dir="ltr"] .hp .hero .btn{font-size:1.15vw;padding:1.04vw 1.875vw;border-radius:.73vw}
-}
-@media(max-width:1191px){
- html[dir="ltr"] .hp .hero h1{font-size:clamp(29px,5.2vw,44px);line-height:1.3}
- html[dir="ltr"] .hp .hero h1 span{font-size:clamp(19px,3vw,26px)}
-}
-/* EN home about slides = original tcmglaw.com/en, ink-measured from
-   Mohamed's 1920 original screenshots vs our Janna render (line widths):
-   eyebrow 26 (widths 199/188/262 = original 199/194/262), title 54
-   ls-2 lh74 (line widths 787/544, 739/718/204, 795/728/191 vs original
-   793/542, 743/713/198, 804/735/184; slide1 title 2 lines, slides 2-3
-   3 lines), paragraph 28/1.64 pitch46 (7/6/7 lines = original),
-   bullets 24/1.58 pitch38 item pitch65, link 27.5 (widths ~150/312/245),
-   text x120 w870, card x1083 w702 padding 50/56.
-   vw scaling like EN header/hero; AR untouched. */
-@media(min-width:1192px){
- html[dir="ltr"] .hp .about{padding:4.7vw 0 5.7vw}
- html[dir="ltr"] .hp .about .wrap{width:calc(100% - 12.5vw);max-width:none}
- html[dir="ltr"] .hp .about .slide{grid-template-columns:45.3vw 36.56vw;gap:4.84vw;justify-content:start}
- html[dir="ltr"] .hp .about .eyebrow{font-size:1.354vw}
- html[dir="ltr"] .hp .about .slide h2{font-size:2.8125vw;line-height:1.37;letter-spacing:-.104vw;margin:1.15vw 0}
- html[dir="ltr"] .hp .about .slide p{font-size:1.458vw;line-height:1.64;margin-bottom:1.7vw}
- html[dir="ltr"] .hp .about .slide .side-card{padding:2.6vw 2.92vw;gap:1.4vw;border-radius:1.25vw}
- html[dir="ltr"] .hp .about .slide .side-card li{font-size:1.224vw;line-height:1.62}
- html[dir="ltr"] .hp .about .link{font-size:1.43vw}
- html[dir="ltr"] .hp .about .link svg{width:1.25vw;height:1.25vw}
-}
-@media(max-width:1191px){
- html[dir="ltr"] .hp .about .slide h2{font-size:clamp(29px,5vw,42px);line-height:1.35;letter-spacing:-.5px}
- html[dir="ltr"] .hp .about .slide p{font-size:18px;line-height:1.64}
- html[dir="ltr"] .hp .about .slide .side-card li{font-size:17px;line-height:1.58}
- html[dir="ltr"] .hp .about .eyebrow{font-size:16px}
- html[dir="ltr"] .hp .about .link{font-size:18px}
-}
-
-/* EN typography system = original tcmglaw.com/en audit 2026-12-19
-   (visual estimates at 1920, vw scaling like EN header/hero so sizes
-   track viewport; Janna has only reg/bol faces: semibold=600+bol,
-   bold=700+bol, normal/light=400/300+reg). Footer sizes kept as
-   previously measured (=AR), hero + about-slides blocks above kept. */
-@media(min-width:1192px){
- /* HOME sections (hero/about excluded, already pixel-matched) */
- html[dir="ltr"] .hp section:not(.hero):not(.about) .eyebrow{font-size:1.094vw;font-weight:400}
- html[dir="ltr"] .hp section:not(.hero):not(.about) h2{font-size:2.5vw;font-weight:700;line-height:1.3}
- html[dir="ltr"] .hp section:has(.faq-list) h2{font-size:2.8125vw}
- html[dir="ltr"] .hp section:not(.hero):not(.about) h3{font-size:1.77vw;font-weight:600;line-height:1.35}
- html[dir="ltr"] .hp section:not(.hero):not(.about) p{font-size:1.25vw;font-weight:400;line-height:1.5}
- html[dir="ltr"] .hp section:not(.hero):not(.about) .link{font-size:1.25vw}
- html[dir="ltr"] .hp .stats .item b{font-size:3.125vw;font-weight:600}
- html[dir="ltr"] .hp .stats .item span{font-size:1.406vw}
- html[dir="ltr"] .hp .branch .name{font-size:3.75vw;font-weight:600;line-height:1.2}
- html[dir="ltr"] .hp .branch address{font-size:1.406vw;line-height:1.5}
- html[dir="ltr"] .hp .faq-list summary h3{font-size:1.458vw;font-weight:600}
- html[dir="ltr"] .hp .faq-list .ans{font-size:1.25vw;line-height:1.5}
- /* INNER pages generic scale */
- html[dir="ltr"] main h2{font-size:3.125vw;font-weight:600;line-height:1.3}
- html[dir="ltr"] main h3{font-size:1.77vw;font-weight:600;line-height:1.35}
- html[dir="ltr"] main p{font-size:1.25vw;font-weight:400;line-height:1.5}
- html[dir="ltr"] main li{font-size:1.146vw;line-height:1.5}
- /* hero paragraphs a step up (24-32 in original) */
- html[dir="ltr"] main [class*="_hero"] p,html[dir="ltr"] main [class*="_hero"]>div p{font-size:1.458vw;font-weight:300;line-height:1.5}
- /* H1 per page type (original audit) */
- html[dir="ltr"] main h1{font-size:4.06vw;font-weight:600;line-height:1.25}
- html[dir="ltr"] .servicePages_hero__ibi1w h1{font-size:4.79vw;font-weight:700}
- html[dir="ltr"] main:has(.servicePages_heroPhotoFormation__jHpKn) h1{font-size:3.44vw;font-weight:600}
- html[dir="ltr"] .page_practices__LC4TU h1,html[dir="ltr"] .page_hero__XqF8Q h1{font-size:4.58vw;font-weight:700;text-align:center!important}
- html[dir="ltr"] .page_aboutPage__qyPRE h1{font-size:3.96vw;font-weight:600}
- html[dir="ltr"] .page_lawyersPage__x3ER6 h1,html[dir="ltr"] .page_hireAttornyPage__1llUv h1{font-size:4.06vw;font-weight:600}
- html[dir="ltr"] .page_branchPage__RYvPM h1,html[dir="ltr"] .page_buisnessPage__Xw_aN h1{font-size:3.44vw;font-weight:600}
- html[dir="ltr"] .ask-attrony_page__70HPY h1,html[dir="ltr"] .page_joinPage__WJlIi h1,
- html[dir="ltr"] .page_hiringPage__jWsBl h1,html[dir="ltr"] .page_internPage__8KIGg h1,
- html[dir="ltr"] .page_relationPage__BO7pT h1,html[dir="ltr"] .page_subPage__UXzsg h1,
- html[dir="ltr"] .page_privacyPage__Gw7f7 h1,html[dir="ltr"] .page_privacyPage__V0YnM h1{font-size:5vw;font-weight:600}
- html[dir="ltr"] .page_businessPage__5R0Qv h1{font-size:4.17vw;font-weight:600}
- /* card titles: services 40 bold, practices/sectors rows 38 normal */
- html[dir="ltr"] .servicePages_page__fWU0f h3{font-size:2.083vw;font-weight:700}
- html[dir="ltr"] .page_practices__LC4TU [class*="page_service__"] span,
- html[dir="ltr"] main .page_services__D_sgO [class*="page_service__"] span{font-size:1.979vw;font-weight:400}
- /* forms: labels 24 bold, placeholders/inputs 24 light */
- html[dir="ltr"] main label{font-size:1.25vw;font-weight:700}
- html[dir="ltr"] main input,html[dir="ltr"] main textarea,html[dir="ltr"] main select{font-size:1.25vw;font-weight:300}
- html[dir="ltr"] main input::placeholder,html[dir="ltr"] main textarea::placeholder{font-size:1.25vw;font-weight:300}
-}
-@media(max-width:1191px){
- html[dir="ltr"] main h1{font-size:clamp(32px,8.5vw,52px);line-height:1.3}
- html[dir="ltr"] main h2{font-size:clamp(27px,6.5vw,40px);line-height:1.35}
- html[dir="ltr"] main h3{font-size:clamp(20px,4.5vw,27px);line-height:1.4}
- html[dir="ltr"] main p,html[dir="ltr"] main li{font-size:17px;line-height:1.55}
- html[dir="ltr"] .hp section:not(.hero):not(.about) h2{font-size:clamp(27px,6.5vw,40px)}
- html[dir="ltr"] .hp .branch .name{font-size:clamp(34px,9vw,52px)}
- html[dir="ltr"] .hp .stats .item b{font-size:clamp(34px,9vw,48px)}
- html[dir="ltr"] main label{font-size:16px;font-weight:700}
- html[dir="ltr"] main input,html[dir="ltr"] main textarea{font-size:16px}
-}
-@media(min-width:1192px){
- /* sectors/cookies hero H1: reference rule wins without !important */
- html[dir="ltr"] .page_hero__XqF8Q h1{font-size:4.58vw!important}
- html[dir="ltr"] .page_privacyPage__V0YnM h1{font-size:5vw!important}
- /* hero title wrap widths toward original line breaks */
- html[dir="ltr"] .servicePages_heroContent__RaAB9{width:min(78vw,1500px);max-width:1500px}
- html[dir="ltr"] .servicePages_hero__ibi1w h1{max-width:none;width:100%}
- html[dir="ltr"] .page_hireAttornyPage__1llUv h1{max-width:42vw}
- html[dir="ltr"] .page_joinPage__WJlIi h1{max-width:78vw}
- html[dir="ltr"] .page_hiringPage__jWsBl h1{width:91vw;max-width:66vw}
- html[dir="ltr"] .page_branchPage__RYvPM h1{max-width:58vw}
- html[dir="ltr"] .page_buisnessPage__Xw_aN h1{max-width:54vw}
- /* exceptions: filter labels 20, dropdown placeholders 24 light,
-    offices country 68 / branch 38, about timeline 38 normal */
- html[dir="ltr"] main [class*="page_filter"] h3,html[dir="ltr"] .page_l__r5IT0 h3{font-size:1.042vw;font-weight:400}
- html[dir="ltr"] main h3.is-placeholder{font-size:1.25vw;font-weight:300}
- html[dir="ltr"] .page_branchPage__RYvPM h2{font-size:3.54vw}
- html[dir="ltr"] .page_branchPage__RYvPM h3{font-size:1.979vw}
- html[dir="ltr"] .page_aboutPage__qyPRE [class*="aboutMilestones"] h3{font-size:1.979vw;font-weight:400}
-}
-
-/* EN typography review 2026-12-19 (Mohamed: still not right) — fixes:
-   H1 wraps to original breaks, hero/about/stats clipping from larger
-   fonts, mobile heading weights. EN only. */
-@media(min-width:1192px){
- /* establishing: "Company Formation / Services in Egypt" */
- html[dir="ltr"] main:has(.servicePages_heroPhotoFormation__jHpKn) h1{max-width:40vw}
- /* protocol: 3 lines like original */
- html[dir="ltr"] .page_relationPage__BO7pT h1{max-width:58vw}
- /* join: "Shape Your Future with / TCMG Law Firm" */
- html[dir="ltr"] .page_joinPage__WJlIi h1{max-width:60vw}
- /* internship: "Start Your Legal Internship / in Egypt with TCMG" */
- html[dir="ltr"] .page_internPage__8KIGg h1{max-width:58vw}
- /* service hero grows with bigger type instead of clipping */
- html[dir="ltr"] .servicePages_hero__ibi1w{height:auto;min-height:0;padding-bottom:3vw}
- /* establishing stats: labels were clipped by fixed heights */
- html[dir="ltr"] main [class*="servicePages_stat"]{height:auto;min-height:0}
- html[dir="ltr"] main [class*="servicePages_stat"] p{white-space:normal;line-height:1.35}
- /* about-us hero slider: paragraph clipped at slide bottom */
- html[dir="ltr"] .page_aboutPage__qyPRE [class*="heroSlide"],html[dir="ltr"] .page_aboutPage__qyPRE [class*="swiper-slide"]{height:auto}
- html[dir="ltr"] .page_aboutPage__qyPRE .swiper{height:auto}
- /* foreign-investor H1 weight/size in family */
- html[dir="ltr"] main h1{font-weight:600}
-}
-@media(max-width:1191px){
- html[dir="ltr"] main h1{font-weight:600}
- html[dir="ltr"] main h2{font-weight:600}
- html[dir="ltr"] main h3{font-weight:600}
- html[dir="ltr"] .servicePages_hero__ibi1w{height:auto;min-height:0;padding-bottom:40px}
- html[dir="ltr"] main [class*="servicePages_stat"]{height:auto;min-height:0}
-}
-@media(min-width:1192px){
- html[dir="ltr"] .tcmg-about .page_hero__lCBMR{height:auto;min-height:0}
- html[dir="ltr"] .page_internPage__8KIGg h1{max-width:64vw}
- html[dir="ltr"] .servicePages_hero__ibi1w{overflow:visible}
-}
+/* EN typography recalibrated 2026-12-25 from original cap-height
+   measurements (screenshot scale ~1.45, Janna cap ~0.72em):
+   nav 17, hero eyebrow 17 / H1 54 / subtitle 30 / paragraph 20 /
+   buttons 19, home H2 40 / H3 26 / body 19 / FAQ 20, inner H1 64 /
+   H2 50 / H3 26 / body 18 / hero paragraph 24, forms 17, footer = AR.
+   Fixed px like the original; container widths scaled with the type
+   so lines break at the same words. */
+/* EN top bar: same dimensions as Arabic (single header, lang/chrome.php) */
 html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper,
 html[dir="ltr"] .tcmg-about .page_hero__lCBMR .swiper-wrapper{height:auto!important}
+
+/* Overlay menu EN fixes 2026-12-19: tab/mobile arrows point right,
+   search icon mirrored to the right so it never overlaps the placeholder,
+   mobile logo on the left with the icon group on the right. */
+html[dir="ltr"] .SideNav_sideLinks__sNw3G span img,
+html[dir="ltr"] .SideNavMob_menuItem__MSAs2 img{transform:scaleX(-1)}
+html[dir="ltr"] .Nav_search__rpVWQ .Nav_searchIcon___cy_x{left:auto;right:20px}
+html[dir="ltr"] .Nav_search__rpVWQ input{padding-right:52px;text-align:left}
+html[dir="ltr"] .SideNavMob_header__dxHtH{direction:ltr;flex-direction:row-reverse;padding-inline-end:0!important}
+html[dir="ltr"] .SideNavMob_header__dxHtH .SideNavMob_right__sLpq6{direction:ltr;width:auto}
+html[dir="ltr"] .SideNavMob_header__dxHtH .SideNavMob_right__sLpq6{flex-direction:row-reverse}
+
+/* EN lawyers filter = original EN layout (measured proportions 2026-12-25):
+   one row Name (widest) | Title | Practices | Sectors | Location | City,
+   Search button on the second row under the Name field, left-aligned.
+   The dropdown wrapper becomes display:contents so each field is a grid
+   item; proportions mirror the Arabic page sizes. */
+@media(min-width:1192px){
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_inputsSearchContainer__0F_WA{display:grid;grid-template-columns:32fr 15fr 15fr 14fr 12fr 12fr;gap:20px;align-items:start}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_inputsSearchContainer__0F_WA>.flex{display:contents}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_customInput__IoRad{flex:none;width:100%}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_jobDesc__Lj0cK,
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_practices__CMGJw,
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_sectors__W4v7x,
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_locations__B_LpH,
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_cities__nw7DD{flex:none;width:100%;min-width:0}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_search__NzO1T{grid-column:1;grid-row:2;justify-self:start;width:auto}
+ html[dir="ltr"] .page_lawyersPage__x3ER6 .page_inputsSearchContainer__0F_WA .page_search__NzO1T button{padding:20px 100px}
+}
+
+
+/* EN dropdown options must stay inside their box: long English labels
+   (International Commercial Arbitration) overflowed the narrow filter
+   fields. List gets a usable minimum width, options wrap, 16px. */
+html[dir="ltr"] [class*="page_options__"]{min-width:min(240px,90vw);box-sizing:border-box}
+html[dir="ltr"] [class*="page_options__"] li{font-size:16px;line-height:1.45;white-space:normal;overflow-wrap:break-word;box-sizing:border-box}
+html[dir="ltr"] [class*="page_heading__"] h3{min-width:0;overflow-wrap:break-word}
+
+/* EN header: Insights -> search icon gap = word gap (Mohamed 2026-12-25);
+   everything after the icon shifts outward a little. */
+@media(min-width:1192px){
+}
+
+/* EN news cards = original: title 23px/1.4, date/author 13px */
+
+/* EN header spacing: Arabic dimensions, no overlap */
+@media(min-width:1192px){
+ html[dir="ltr"] .Nav_menu__wS9Y3{gap:26px}
+ html[dir="ltr"] .Nav_side__EwZt9{gap:20px}
+ html[dir="ltr"] .Nav_side__EwZt9>button[aria-label="Search"]{margin-left:6px}
+}
+/* Article hero: centered title/date like original */
+html[dir="ltr"] main h1.text-center{text-align:center!important}
+html[dir="ltr"] main .justify-center{text-align:center}
+
+/* Top bar: logo + hamburger fixed symmetric from edges, middle distributed */
+@media(min-width:1192px){
+ .Nav_nav__o8sSc{height:6.5vw;justify-content:space-between;column-gap:1.2vw;box-sizing:border-box;overflow:visible;padding:0 2.5vw}
+ .Nav_logo__98dCe{flex:none}
+ .Nav_logo__98dCe img{width:11.5vw;height:auto;display:block}
+ .Nav_menu__wS9Y3{gap:1.1vw;margin:0 1.2vw;font-size:clamp(16px,1vw,19px);flex:none;white-space:nowrap}
+ .Nav_side__EwZt9{gap:1.1vw;margin:0;flex:none;font-size:clamp(16px,1vw,19px);white-space:nowrap}
+ .Nav_side__EwZt9>button[aria-label="Menu"],.Nav_side__EwZt9>button[aria-label="القائمة"]{width:2.1vw;height:auto;flex:none}
+ .Nav_side__EwZt9>button[aria-label="Menu"] img,.Nav_side__EwZt9>button[aria-label="القائمة"] img{width:100%;height:auto;display:block}
+ .Nav_side__EwZt9>button[aria-label="Search"],.Nav_side__EwZt9>button[aria-label="بحث"]{width:1.6vw;height:auto;flex:none}
+ .Nav_side__EwZt9>button[aria-label="Search"] svg,.Nav_side__EwZt9>button[aria-label="بحث"] svg{width:100%;height:auto;display:block}
+ .Nav_ctaMini__sNsKM{height:3.2vw;padding:0 1.5vw;border-radius:.73vw;line-height:1.25;display:flex;align-items:center;white-space:nowrap}
+}
+@media(min-width:1192px){
+ .Nav_nav__o8sSc{width:100%;max-width:100vw}
+ .Nav_logo__98dCe img{width:clamp(150px,11.5vw,250px)}
+ .Nav_menu__wS9Y3{font-size:clamp(14px,.95vw,19px);gap:clamp(10px,1.1vw,24px);margin:0 clamp(8px,1.2vw,28px);min-width:0}
+ .Nav_side__EwZt9{font-size:clamp(14px,.95vw,19px);gap:clamp(10px,1.1vw,24px);min-width:0}
+ .Nav_ctaMini__sNsKM{padding:0 clamp(12px,1.5vw,32px)}
+}
+@media(min-width:1192px) and (max-width:1400px){
+ .Nav_logo__98dCe img{width:150px}
+ .Nav_menu__wS9Y3,.Nav_side__EwZt9{font-size:14px;gap:10px}
+ .Nav_ctaMini__sNsKM{padding:0 12px}
+}
+@media(min-width:1192px){
+ html[dir="rtl"] .Nav_menu__wS9Y3{font-size:clamp(13px,.9vw,18px);gap:clamp(8px,1vw,20px)}
+ html[dir="rtl"] .Nav_side__EwZt9{font-size:clamp(13px,.9vw,18px);gap:clamp(8px,1vw,20px)}
+}
+@media(min-width:1192px){
+ html[dir="rtl"] .Nav_menu__wS9Y3{flex:1 1 auto;justify-content:space-evenly;font-size:clamp(14px,.95vw,19px);gap:clamp(10px,1.1vw,24px);margin:0 clamp(16px,2vw,40px)}
+ html[dir="rtl"] .Nav_side__EwZt9{font-size:clamp(14px,.95vw,19px);gap:clamp(10px,1.1vw,24px)}
+}
+@media(min-width:1192px){
+ html[dir="rtl"] .Nav_menu__wS9Y3{font-size:clamp(16px,1.05vw,21px);gap:clamp(6px,.8vw,16px)}
+ html[dir="rtl"] .Nav_side__EwZt9{font-size:clamp(16px,1.05vw,21px);gap:clamp(6px,.8vw,16px)}
+}
+@media(min-width:1192px){
+ .Nav_logo__98dCe img{width:clamp(170px,12.8vw,270px)}
+ .Nav_menu__wS9Y3{gap:clamp(8px,.9vw,18px);margin:0 clamp(6px,1vw,20px)}
+ .Nav_side__EwZt9{gap:clamp(8px,.9vw,18px)}
+ html[dir="rtl"] .Nav_menu__wS9Y3{gap:clamp(5px,.7vw,14px);margin:0 clamp(10px,1.4vw,28px)}
+ html[dir="rtl"] .Nav_side__EwZt9{gap:clamp(5px,.7vw,14px)}
+}
+@media(min-width:1192px){
+ html[dir="rtl"] .Nav_side__EwZt9{margin-inline-start:auto;gap:clamp(16px,1.9vw,38px)}
+}

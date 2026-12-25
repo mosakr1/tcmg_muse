@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\BookingCatalog;
+use App\Support\SiteForms;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -186,25 +187,29 @@ class PaymentController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:160'],
-            'phone' => ['required', 'string', 'max:40'],
-            'topic' => ['required', 'string', 'max:5000'],
+            'phone' => ['required', 'string', 'max:40', 'regex:'.SiteForms::PHONE_REGEX],
+            'topic' => ['required', 'string', 'min:5', 'max:5000'],
         ];
         $messages = [
             'name.required' => __('booking.msg_name_required'),
             'phone.required' => __('booking.msg_phone_required'),
+            'phone.regex' => __('booking.msg_phone_invalid'),
             'email.required' => __('booking.msg_email_required'),
             'email.email' => __('booking.msg_email_valid'),
             'topic.required' => __('booking.msg_topic_required'),
+            'topic.min' => __('booking.msg_topic_min'),
         ];
 
-            $rules['client_category'] = ['required', Rule::in(['أفراد', 'مؤسسات وشركات'])];
+            $rules['client_category'] = ['required', Rule::in(SiteForms::clientCategoryInputs())];
             $rules['newsletter'] = ['nullable', 'boolean'];
             $messages['client_category.required'] = __('booking.msg_category_required');
             $messages['client_category.in'] = __('booking.msg_category_required');
 
         if ($flow['service'] === 'office') {
-            $rules['consultation_at'] = ['required', 'date'];
+            $rules['consultation_at'] = ['required', 'date', 'after:now'];
             $messages['consultation_at.required'] = __('booking.msg_consultation_time_required');
+            $messages['consultation_at.date'] = __('booking.msg_consultation_time_required');
+            $messages['consultation_at.after'] = __('booking.msg_consultation_future');
         }
         $data = $request->validate($rules, $messages);
         $flow['information'] = [
@@ -214,11 +219,12 @@ class PaymentController extends Controller
             'topic' => trim($data['topic']),
             'company_name' => null,
             'company_category' => null,
-            'client_category' => $data['client_category'],
+            'client_category' => SiteForms::normalizeClientCategory($data['client_category']),
             'newsletter' => $request->boolean('newsletter'),
             'consultation_at' => $data['consultation_at'] ?? null,
             'whatsapp_notifications' => false,
         ];
+        $flow['booking_id'] = null;
         $next = $isCompany ? 4 : 5;
         $flow['current_step'] = $next;
         $this->saveFlow($request, $flow);
@@ -264,6 +270,7 @@ class PaymentController extends Controller
 
         $data = $request->validate([
             'payment_method' => ['required', Rule::in(['card', 'wallet', 'apple_pay', 'instapay'])],
+            'idempotency_key' => ['nullable', 'string', 'max:64'],
             'terms' => ['accepted'],
             'receipt' => [
                 Rule::requiredIf(fn () => $request->input('payment_method') === 'instapay'),
@@ -276,6 +283,22 @@ class PaymentController extends Controller
             'receipt.required' => __('booking.msg_receipt_required'),
             'receipt.image' => __('booking.msg_receipt_image_invalid'),
         ]);
+
+        // Duplicate-confirm guard: same session flow (or same idempotency key)
+        // returns the already-created booking instead of inserting another.
+        $idempotencyKey = $data['idempotency_key'] ?? null;
+        $seenKeys = $request->session()->get('booking_idempotency', []);
+        $existingId = ($idempotencyKey && isset($seenKeys[$idempotencyKey]))
+            ? $seenKeys[$idempotencyKey]
+            : ($flow['booking_id'] ?? null);
+        if ($existingId && DB::table('bookings')->where('id', $existingId)->exists()) {
+            return response()->json([
+                'ok' => true,
+                'id' => (int) $existingId,
+                'duplicate' => true,
+                'message' => __('booking.msg_booking_success'),
+            ]);
+        }
 
         $info = $flow['information'];
         $totals = BookingCatalog::totals($flow['service']);
@@ -312,6 +335,9 @@ class PaymentController extends Controller
             'company_name' => $info['company_name'] ?? null,
             'company_category' => $info['company_category'] ?? null,
             'whatsapp_notifications' => $info['whatsapp_notifications'] ?? false,
+            'consultation_at' => ! empty($info['consultation_at'])
+                ? date('Y-m-d H:i:s', strtotime($info['consultation_at']))
+                : null,
         ] as $column => $value) {
             if (in_array($column, $columns, true)) {
                 $booking[$column] = $value;
@@ -319,6 +345,29 @@ class PaymentController extends Controller
         }
 
         $id = DB::table('bookings')->insertGetId($booking);
+        if ($idempotencyKey) {
+            $seenKeys[$idempotencyKey] = $id;
+            $request->session()->put('booking_idempotency', $seenKeys);
+        }
+        $lines = [
+            "حجز جديد #{$id}",
+            'الخدمة: '.$booking['service'],
+            'الاسم: '.$booking['name'],
+            'الهاتف: '.$booking['phone'],
+            'البريد: '.$booking['email'],
+            'فئة العميل: '.$booking['client_type'],
+            'التخصص: '.($booking['specialty'] ?? '-'),
+            'المحامي: '.$booking['lawyer'],
+            'الموضوع: '.$booking['topic'],
+            'موعد الاستشارة: '.($info['consultation_at'] ?? '-'),
+            'طريقة الدفع: '.$booking['payment_method'],
+            'الإجمالي: '.$booking['total'],
+            'الحالة: '.$booking['status'],
+        ];
+        SiteForms::notify('contact@tcmglaw.com', 'حجز استشارة جديد - TCMG', $lines, $booking['email'] ?: null, $booking['name']);
+        if (! empty($booking['email'])) {
+            SiteForms::notify($booking['email'], __('booking.msg_booking_success'), $lines);
+        }
         $flow['booking_id'] = $id;
         $flow['current_step'] = $finalStep;
         $this->saveFlow($request, $flow);

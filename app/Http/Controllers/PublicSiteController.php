@@ -7,9 +7,12 @@ use Illuminate\Http\Request;
 class PublicSiteController extends Controller
 {
     /** English view if it exists (public/en/{slug}), else Arabic fallback. */
+    /** Pages migrated to one Blade + lang/ar + lang/en files (pilot: sectors). */
+    private array $unifiedPages = ['sectors', 'practices', 'cookies', 'privacy-policy', 'protocol', 'subscriptions', 'corporate', 'business-registration', 'our-professionals', 'news-insights', 'about-us', 'ask-a-lawyer', 'join-us', 'careers', 'internship', 'offices', 'home', 'legal-services', 'legal-advice', 'power-of-attorney', 'establishing-companies'];
+
     private function localized(string $slug, string $arabicView, array $data = [])
     {
-        if (app()->getLocale() === 'en' && view()->exists('public.en.' . $slug)) {
+        if (app()->getLocale() === 'en' && !in_array($slug, $this->unifiedPages, true) && view()->exists('public.en.' . $slug)) {
             return view('public.en.' . $slug, $data);
         }
         return view($arabicView, $data);

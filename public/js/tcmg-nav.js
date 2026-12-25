@@ -333,11 +333,17 @@
   /* pages this site owns; anything else (the dashboard, the app) keeps a normal navigation */
   var PUBLIC_PATHS = ['/', '/about-us', '/legal-services', '/practices', '/sectors', '/our-professionals',
     '/foreign-investor', '/offices', '/join-us', '/internship', '/careers', '/protocol',
-    '/privacy-policy', '/news-insights', '/login'];
+    '/privacy-policy', '/news-insights', '/login', '/legal-advice', '/ask-a-lawyer',
+    '/power-of-attorney', '/establishing-companies', '/corporate', '/subscriptions',
+    '/cookies', '/business-registration'];
 
   function isPublicPath(path) {
-    if (PUBLIC_PATHS.indexOf(path) !== -1) return true;
-    return /^\/post\/[a-z0-9-]+$/.test(path);
+    /* EN pages live under /en with the same slugs; strip the prefix so
+       instant nav works inside English too (locale-change links are still
+       excluded in internalTarget, so chrome never mixes languages). */
+    var p = path.replace(/^\/en(?=\/|$)/, '') || '/';
+    if (PUBLIC_PATHS.indexOf(p) !== -1) return true;
+    return /^\/post\/[a-z0-9-]+$/.test(p);
   }
 
   function internalTarget(a) {
@@ -490,9 +496,73 @@
     });
   }
 
+  /* The header/overlay language switcher lives outside <main>, so instant
+     navigation left its href pointing at the page the site was first opened
+     on: switching language after browsing inside the site went back to that
+     first page (usually the home page) instead of staying on the current
+     page. Rebuild the switcher target from the current URL on every pass,
+     mirroring the server-side LocalizeChrome mapping for articles. */
+  var ARTICLE_MAP = {
+    'b-ready-2026': 'b-ready-2026', 'bank-lawyer': 'commercial-lawyer',
+    'corporate-lawyer-egypt': 'corporate-lawyer', 'establishing-a-company': 'corporate-lawyer',
+    'establishing-a-company-in-saudi-arabia': null,
+    'establishing-a-company-in-the-united-emirates': null,
+    'establishment-of-a-limited-liability-company': 'corporate-lawyer',
+    'financial-lawyer': 'commercial-lawyer', 'foreign-marriage-lawyer': null,
+    'incorporation-of-a-joint-stock-company': 'corporate-lawyer',
+    'incorporation-of-a-sole-proprietorship': 'corporate-lawyer',
+    'intellectual-property-protection': 'commercial-lawyer',
+    'international-arbitration-lawyer': 'arbitration-lawyer-in-egypt',
+    'lawyer-in-egypt': 'lawyers-in-egypt', 'legal-consultant': 'international-lawyer-in-egypt',
+    'trademark-registration': 'commercial-lawyer'
+  };
+  var EN_ARTICLE_MAP = {
+    'arbitration-lawyer-in-egypt': 'international-arbitration-lawyer',
+    'b-ready-2026': 'b-ready-2026', 'commercial-lawyer': 'bank-lawyer',
+    'corporate-lawyer': 'corporate-lawyer-egypt',
+    'international-lawyer-in-egypt': 'legal-consultant',
+    'lawyers-in-egypt': 'lawyer-in-egypt',
+    'mergers-and-acquisition': null, 'tcmg-settlement-misr-travel-sld': null
+  };
+  function langSwitchUrl() {
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+    var qs = location.search || '';
+    var m;
+    if (/^\/en(\/|$)/.test(path)) {
+      m = path.match(/^\/en\/post\/([a-z0-9-]+)$/);
+      if (m && Object.prototype.hasOwnProperty.call(EN_ARTICLE_MAP, m[1])) {
+        var ar = EN_ARTICLE_MAP[m[1]];
+        return ar ? '/post/' + ar : '/news-insights';
+      }
+      return (path.replace(/^\/en/, '') || '/') + qs;
+    }
+    m = path.match(/^\/post\/([a-z0-9-]+)$/);
+    if (m) {
+      var en = ARTICLE_MAP[m[1]];
+      return en ? '/en/post/' + en : '/en/news-insights';
+    }
+    return '/en' + (path === '/' ? '' : path) + qs;
+  }
+  function updateLangSwitcher() {
+    var url = langSwitchUrl();
+    var links = document.querySelectorAll('a.tcmg-lang, a.lang, a.tcmg-menu-lang');
+    Array.prototype.forEach.call(links, function (a) {
+      if (a.closest && a.closest('main')) return; // in-page switchers keep their own target
+      a.setAttribute('href', url);
+    });
+    /* some page headers carry a plain <a href="...">EN / عربي</a> with no
+       switcher class; catch those by their exact label outside <main> */
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      if (a.closest && a.closest('main')) return;
+      var label = (a.textContent || '').trim();
+      if (label === 'EN' || label === 'عربي') a.setAttribute('href', url);
+    });
+  }
+
   function initChrome() {
     try { navUnderline(); } catch (e) {}
     try { drawerActive(); } catch (e) {}
+    try { updateLangSwitcher(); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initChrome);
   else initChrome();
@@ -502,3 +572,11 @@
     if (e.persisted) { try { initChrome(); } catch (err) {} }
   });
 })();
+document.addEventListener('click',function(e){
+ var logo=e.target.closest('.Nav_logo__98dCe, .SideNav_logo__AAzFy');
+ if(!logo) return;
+ var home=document.documentElement.lang==='en'?'/en':'/';
+ if(location.pathname===home||location.pathname===home.replace(/\/$/,'')){
+   e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'});
+ }
+});

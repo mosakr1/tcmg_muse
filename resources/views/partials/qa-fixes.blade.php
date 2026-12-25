@@ -7,29 +7,78 @@
 .tcmg-search-results .none{padding:10px 16px;color:#cbd5e1;font-size:15px;text-align:start}
 .tcmg-searchwrap--bar{width:min(560px,calc(100vw - 24px))!important}
 .tcmg-searchwrap{max-width:calc(100vw - 24px)}
+/* accordion close residual strip: 0fr grid track kept the child's
+   min-content height (margins/padding) as an 8-26px strip */
+.servicePages_chipBody__v5Zco>div,.servicePages_faqAnswer__s_srp>div{min-height:0;overflow:hidden}
+.servicePages_chip__YXLdF:not(.servicePages_chipOpen__dSHov) .servicePages_chipBody__v5Zco,
+.servicePages_faqItem__P_OyA:not(.servicePages_faqOpen__1yCue) .servicePages_faqAnswer__s_srp{grid-template-rows:0fr}
+.Nav_search__rpVWQ{position:relative}
+.Nav_search__rpVWQ .tcmg-search-results{top:calc(100% + 8px)}
 </style>
 <script>
 (function(){
  var EN=document.documentElement.lang==='en';
  var P=EN?'/en':'';
  var PAGES=[
-  ['/', 'الصفحة الرئيسية','Home'],['/about-us','من نحن','About Us'],
-  ['/legal-services','الخدمات القانونية','Legal Services'],['/legal-advice','الاستشارات القانونية حجز استشارة','Legal Advice Book a Consultation'],
-  ['/ask-a-lawyer','اسأل محامي','Ask a Lawyer'],['/practices','الممارسات','Practices'],
-  ['/sectors','القطاعات الصناعات','Sectors Industries'],['/our-professionals','خبراؤنا المحامين','Our Professionals Lawyers'],
-  ['/news-insights','الأخبار والمقالات','News & Insights Articles'],['/offices','فروعنا المكاتب','Offices'],
-  ['/corporate','أعمال الشركات','Corporate'],['/business-registration','تسجيل الأعمال المستثمر الأجنبي','Business Registration Foreign Investor'],
-  ['/establishing-companies','تأسيس الشركات','Establishing Companies Company Formation'],
-  ['/power-of-attorney','توكيل محامي','Power of Attorney'],['/join-us','انضم إلينا ابدأ رحلتك معنا','Join Us Start Your Journey'],
-  ['/careers','الوظائف','Careers Jobs'],['/internship','التدريب','Internship'],
-  ['/protocol','بروتوكولات التعاون','Protocol'],['/foreign-investor','المستثمر الأجنبي','Foreign Investor'],
-  ['/subscriptions','الاشتراكات القائمة البريدية','Subscriptions Newsletter'],
-  ['/privacy-policy','سياسة الخصوصية','Privacy Policy'],['/cookies','سياسة ملفات تعريف الارتباط الكوكيز','Cookies Policy'],
-  ['/payment','حجز استشارة الدفع','Book Consultation Payment']
+  ['/','الصفحة الرئيسية','Home','الرئيسية مكتب محاماة','law firm home',''],
+  ['/about-us','من نحن','About Us','تعرف علينا قصتنا','about story',''],
+  ['/legal-services','الخدمات القانونية','Legal Services','خدماتنا','services',''],
+  ['/legal-advice','الاستشارات القانونية','Legal Advice','حجز استشارة احجز موعد','book consultation appointment',''],
+  ['/ask-a-lawyer','اسأل محامي','Ask a Lawyer','سؤال استشارة سريعة','question ask',''],
+  ['/power-of-attorney','توكيل محامي','Power of Attorney','توكيلات وكالة','poa mandate',''],
+  ['/practices','الممارسات','Practices','تأسيس الشركات التقاضي الملكية الفكرية الضرائب التأمين العقارات الأموال العامة التوظيف التحكيم','company formation litigation intellectual property tax insurance real estate public funds employment arbitration',''],
+  ['/sectors','القطاعات','Sectors','أسواق المال الاندماج والاستحواذ التحكيم التجاري التطوير العقاري الخدمات البنكية الرعاية الصحية التجزئة والمستهلك','capital markets mergers acquisitions commercial arbitration real estate banking financial healthcare retail consumer industries',''],
+  ['/our-professionals','خبراؤنا','Our Professionals','المحامين الفريق الشركاء','lawyers team partners attorneys',''],
+  ['/news-insights','أخبار ورؤى','News & Insights','المقالات الأخبار','articles news insights blog',''],
+  ['/offices','فروعنا','Offices','المكاتب القاهرة دبي الرياض تشنغدو عمان جنين بغداد مصر الامارات السعودية الصين الاردن فلسطين العراق','branches cairo dubai riyadh chengdu amman jenin baghdad egypt uae saudi china jordan palestine iraq contact',''],
+  ['/corporate','أعمال الشركات','Corporate','حوكمة عقود شركات','corporate governance contracts',''],
+  ['/establishing-companies','تأسيس الشركات','Establishing Companies','تأسيس شركة محاكي خطة التأسيس سجل تجاري','company formation simulator incorporation',''],
+  ['/business-registration','تسجيل الأعمال','Business Registration','المستثمر الأجنبي فعالية تسجيل','foreign investor event registration',''],
+  ['/join-us','انضم إلينا','Join Us','ابدأ رحلتك معنا وظائف','start your journey careers',''],
+  ['/careers','الوظائف','Careers','المحامين توظيف قدم سيرة ذاتية','jobs vacancies apply cv lawyers',''],
+  ['/internship','التدريب','Internship','المتدربين تدريب صيفي','interns training',''],
+  ['/protocol','بروتوكولات التعاون','Protocol','العلاقات العامة شراكات','cooperation partnerships public relations',''],
+  ['/subscriptions','الاشتراكات','Subscriptions','القائمة البريدية النشرة البريدية اشترك','newsletter mailing list subscribe',''],
+  ['/privacy-policy','سياسة الخصوصية','Privacy Policy','خصوصية بيانات','privacy data',''],
+  ['/cookies','سياسة ملفات تعريف الارتباط','Cookies Policy','الكوكيز ملفات تعريف الارتباط','cookies',''],
+  ['/payment','حجز استشارة','Book a Consultation','الدفع حجز موعد استشارة','payment booking checkout',''],
+  ['/login','تسجيل الدخول','Login','دخول حساب','sign in account',''],
+  ['/signup','إنشاء حساب','Sign Up','تسجيل حساب جديد','register create account',''],
+  ['/password-reset','استعادة كلمة المرور','Reset Password','نسيت كلمة المرور','forgot password recovery',''],
+  ['/post/b-ready-2026','مشروع جاهزية الأعمال B-READY 2026','B-READY 2026 Project','البنك الدولي جاهزية الأعمال','world bank b-ready',''],
+  ['/post/bank-lawyer','محامي متخصص في قضايا البنوك','Bank Lawyer','تعثر القروض الشيك بدون رصيد بنوك','bank loans bounced cheque','ar'],
+  ['/post/corporate-lawyer-egypt','أفضل محامي شركات في مصر','Corporate Lawyer in Egypt','محامي شركات رواد الأعمال','corporate lawyer entrepreneurs','ar'],
+  ['/post/establishing-a-company-in-saudi-arabia','تأسيس شركة في السعودية','Establishing a Company in Saudi Arabia','السعودية تأسيس','saudi arabia formation','ar'],
+  ['/post/establishing-a-company-in-the-united-emirates','تأسيس شركة في الإمارات','Establishing a Company in the UAE','الامارات دبي تأسيس','uae dubai formation','ar'],
+  ['/post/establishing-a-company','تأسيس شركة في مصر','Establishing a Company in Egypt','تأسيس مصر','egypt formation','ar'],
+  ['/post/establishment-of-a-limited-liability-company','تأسيس شركة ذات مسؤولية محدودة','Limited Liability Company','مسؤولية محدودة','llc limited liability','ar'],
+  ['/post/financial-lawyer','محامي مالي','Financial Lawyer','تعويضات أموال عامة','compensation public funds','ar'],
+  ['/post/foreign-marriage-lawyer','توثيق زواج الأجانب في مصر','Foreign Marriage Lawyer','زواج الاجانب توثيق','foreign marriage documentation','ar'],
+  ['/post/incorporation-of-a-joint-stock-company','تأسيس شركة مساهمة','Joint Stock Company','شركة مساهمة','joint stock incorporation','ar'],
+  ['/post/incorporation-of-a-sole-proprietorship','تأسيس شركة فردية','Sole Proprietorship','منشأة فردية شركة فردية','sole proprietorship','ar'],
+  ['/post/intellectual-property-protection','حماية الملكية الفكرية','Intellectual Property Protection','ملكية فكرية حماية','intellectual property','ar'],
+  ['/post/international-arbitration-lawyer','محامي تحكيم دولي','International Arbitration Lawyer','تحكيم تجاري دولي','international arbitration','ar'],
+  ['/post/lawyer-in-egypt','محامي في مصر','Lawyer in Egypt','افضل المحامين مصر','best lawyers egypt','ar'],
+  ['/post/legal-consultant','مستشار قانوني','Legal Consultant','استشارات قانونية مستشار','legal consultant advice','ar'],
+  ['/post/trademark-registration','تسجيل العلامة التجارية','Trademark Registration','علامة تجارية تسجيل','trademark brand','ar'],
+  ['/post/arbitration-lawyer-in-egypt','محامي تحكيم في مصر','Arbitration Lawyer in Egypt','تحكيم','arbitration','en'],
+  ['/post/commercial-lawyer','محامي تجاري','Commercial Lawyer in Egypt','تجاري معاملات منازعات','commercial transactions disputes compliance','en'],
+  ['/post/corporate-lawyer','محامي شركات','Corporate Lawyer in Egypt','شركات دورة حياة الشركة','corporate lifecycle','en'],
+  ['/post/international-lawyer-in-egypt','محامي دولي في مصر','International Lawyer in Egypt','مغتربين شركات أجنبية','expats foreign companies','en'],
+  ['/post/lawyers-in-egypt','محامي في مصر','Lawyer in Egypt','اختيار محامي توكيل','find choose hire lawyer','en'],
+  ['/post/mergers-and-acquisition','الاندماج والاستحواذ','Mergers & Acquisitions','اندماج استحواذ','mergers acquisitions m&a','en'],
+  ['/post/tcmg-settlement-misr-travel-sld','تسوية مصر للسياحة وSLD','Misr Travel & SLD Settlement','تسوية نزاع مصر للسياحة','settlement dispute misr travel','en']
  ];
  function norm(s){return (s||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+ function closeOverlay(){
+  var menu=document.getElementById('tcmgMobileMenu');
+  if(!menu||!menu.classList.contains('open')) return;
+  menu.classList.remove('open'); menu.setAttribute('aria-hidden','true');
+  document.body.classList.remove('tcmg-menu-open','nav-open','tcmg-scroll-lock');
+  document.documentElement.classList.remove('tcmg-scroll-lock');
+ }
  function results(input){
-  var box=input.closest('.tcmg-search'); if(!box) return null;
+  var box=input.closest('.tcmg-search')||input.closest('.Nav_search__rpVWQ')||input.parentElement; if(!box) return null;
   var ul=box.querySelector('.tcmg-search-results');
   if(!ul){ul=document.createElement('ul');ul.className='tcmg-search-results';ul.hidden=true;box.appendChild(ul);}
   return ul;
@@ -38,34 +87,41 @@
   var ul=results(input); if(!ul) return [];
   var q=norm(input.value);
   if(!q){ul.hidden=true;ul.innerHTML='';return [];}
-  var hits=PAGES.filter(function(p){return norm(p[1]+' '+p[2]).indexOf(q)>-1;}).slice(0,8);
+  var words=q.split(/\s+/);
+  var hits=PAGES.filter(function(p){
+    if(p[5]&&p[5]!==(EN?'en':'ar')) return false;
+    var hay=norm(p[1]+' '+p[2]+' '+(p[3]||'')+' '+(p[4]||''));
+    return words.every(function(w){return hay.indexOf(w)>-1;});
+  }).slice(0,8);
   ul.innerHTML=hits.length?hits.map(function(p){
-    return '<li><a href="'+P+(p[0]==='/'?'':p[0])+'">'+(EN?p[2].split(' ').slice(0,4).join(' '):p[1])+'</a></li>';
+    return '<li><a href="'+P+(p[0]==='/'?'':p[0])+'">'+(EN?p[2]:p[1])+'</a></li>';
   }).join(''):'<li class="none">'+(EN?'No results found':'لا توجد نتائج')+'</li>';
   ul.hidden=false;
   return hits;
  }
  document.addEventListener('input',function(e){
-  if(e.target.matches&&e.target.matches('.tcmg-search input')) search(e.target);
+  if(e.target.matches&&e.target.matches('.tcmg-search input,#menu-search,#menu-search-mob')) search(e.target);
  });
  document.addEventListener('keydown',function(e){
   var input=e.target;
-  if(input.matches&&input.matches('.tcmg-search input')){
+  if(input.matches&&input.matches('.tcmg-search input,#menu-search,#menu-search-mob')){
    if(e.key==='Enter'){e.preventDefault();var hits=search(input);
      if(hits.length) location.href=P+(hits[0][0]==='/'?'':hits[0][0]);}
    if(e.key==='Escape'){var ul=results(input);if(ul)ul.hidden=true;
-     if(window.tcmgSearchClose)window.tcmgSearchClose();input.blur();}
+     if(window.tcmgSearchClose)window.tcmgSearchClose();input.blur();closeOverlay();}
    return;
   }
   if(e.key==='Escape'){
    document.querySelectorAll('.page_options__zdOOG,.page_options__UpTYM').forEach(function(l){
      if(!l.id) l.remove(); else l.hidden=true;});
    var sb=document.querySelector('.sselect-list'); if(sb) sb.hidden=true;
+   document.querySelectorAll('.tcmg-multi-options').forEach(function(l){l.hidden=true;});
    if(window.tcmgSearchClose)window.tcmgSearchClose();
+   closeOverlay();
   }
  });
  document.addEventListener('click',function(e){
-  if(!e.target.closest||!e.target.closest('.tcmg-search')){
+  if(!e.target.closest||!e.target.closest('.tcmg-search,.Nav_search__rpVWQ')){
    document.querySelectorAll('.tcmg-search-results').forEach(function(u){u.hidden=true;});
   }
   // copy-link buttons in article share rows
@@ -81,10 +137,27 @@
  });
  // English search placeholder/labels (field is created with Arabic text)
  if(EN){
-  var fix=function(){document.querySelectorAll('.tcmg-search input').forEach(function(i){
+  var fix=function(){document.querySelectorAll('.tcmg-search input,#menu-search,#menu-search-mob').forEach(function(i){
     i.placeholder='How can we help you?';i.setAttribute('aria-label','Search');});};
   fix(); new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
  }
+ // Dropdown switching: opening any list closes the others (subscriptions
+ // multi-selects, business sector, office/client-category, filter heads).
+ // Capture phase because several heads stopPropagation on click.
+ document.addEventListener('click',function(e){
+  if(!e.target.closest) return;
+  var head=e.target.closest('.tcmg-multi-button,#business_sector_button,[data-tcmg-office] [class*="heading__"],[data-tcmg-dd] .page_heading__Tlv_3,[data-prof-field],[data-news-field]');
+  if(!head) return;
+  var mine=head.closest('.tcmg-multi,[data-sector-dropdown],[data-tcmg-office],[data-tcmg-dd],[data-prof-field],[data-news-field]');
+  document.querySelectorAll('.tcmg-multi').forEach(function(r){
+    if(r!==mine){var o=r.querySelector('.tcmg-multi-options');if(o)o.hidden=true;
+      var b=r.querySelector('.tcmg-multi-button');if(b)b.setAttribute('aria-expanded','false');}});
+  var so=document.getElementById('business_sector_options');
+  if(so&&(!mine||!mine.contains(so))){so.hidden=true;
+    var sb2=document.getElementById('business_sector_button');if(sb2)sb2.setAttribute('aria-expanded','false');}
+  document.querySelectorAll('.page_options__UpTYM,.page_options__zdOOG,.page_options__HUJht').forEach(function(l){
+    if(!mine||!mine.contains(l)) l.remove();});
+ },true);
  // Careers / internship: filter lists close each other + outside click;
  // View Results prefills the application form and scrolls to it (no reload).
  document.addEventListener('click',function(e){

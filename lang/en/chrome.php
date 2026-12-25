@@ -18,6 +18,7 @@ return [
   'فتح القائمة' => 'Open menu',
   'كيف يمكننا مساعدتك ؟' => 'How can we help you?',
   'إغلاق البحث' => 'Close search',
+  'إغلاق القائمة' => 'Close menu',
   'TCMG الصفحة الرئيسية' => 'TCMG home page',
   'شعار TCMG مكتب محاماة في مصر' => 'TCMG law firm logo in Egypt',
   'تابعنا علي' => 'Follow Us On',

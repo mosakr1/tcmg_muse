@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\BookingCatalog;
+use App\Support\SiteForms;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Throwable;
 use Illuminate\View\View;
 
 class BookingAuthController extends Controller
@@ -35,7 +37,8 @@ class BookingAuthController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'max:40', 'regex:'.SiteForms::PHONE_REGEX],
+            'client_category' => ['nullable', 'string', Rule::in(SiteForms::clientCategoryInputs())],
             'password_confirmation' => ['required'],
         ], [
             'name.required' => __('booking.msg_required'),
@@ -45,6 +48,8 @@ class BookingAuthController extends Controller
             'password.required' => __('booking.msg_required'),
             'password.confirmed' => __('booking.msg_passwords_mismatch'),
             'phone.required' => __('booking.msg_required'),
+            'phone.regex' => __('booking.msg_phone_invalid'),
+            'client_category.in' => __('booking.msg_category_required'),
             'password_confirmation.required' => __('booking.msg_required'),
         ]);
 
@@ -62,7 +67,17 @@ class BookingAuthController extends Controller
         ]);
 
         $columns = DB::getSchemaBuilder()->getColumnListing('users');
+        if (in_array('client_category', $columns, true)) {
+            $user->forceFill([
+                'client_category' => SiteForms::normalizeClientCategory($data['client_category'] ?? null)
+                    ?? $this->defaultClientCategory($request),
+            ]);
+        }
         $user->save();
+
+        SiteForms::notify($email, __('booking.msg_signup_welcome_subject'), [
+            __('booking.msg_signup_welcome_body', ['name' => $user->name]),
+        ]);
 
         $flow = $request->session()->get('booking_flow', []);
         Auth::login($user);
@@ -108,10 +123,15 @@ class BookingAuthController extends Controller
                 ['token' => Hash::make($code), 'created_at' => now()]
             );
 
-            Mail::raw(
-                __('booking.reset_email_body', ['code' => $code]),
-                fn ($message) => $message->to($email)->subject(__('booking.reset_email_subject'))
-            );
+            try {
+                Mail::raw(
+                    __('booking.reset_email_body', ['code' => $code]),
+                    fn ($message) => $message->to($email)->subject(__('booking.reset_email_subject'))
+                );
+            } catch (Throwable $e) {
+                // Mail failure must not 500 (or reveal whether the account exists).
+                report($e);
+            }
         }
 
         return response()->json([

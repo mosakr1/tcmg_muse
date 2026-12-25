@@ -22,7 +22,7 @@ class CareersFormTest extends TestCase
             ->assertSee('اختر المكتب')
             ->assertSee('المسمى الوظيفى')
             ->assertSee('مترجم قانوني')
-            ->assertSee('تشغندو')
+            ->assertSee('تشنغدو')
             ->assertSee('data-tcmg-office', false)
             ->assertSee('data-tcmg-dd="job"', false)
             ->assertSee('accept=".pdf,.doc,.docx"', false);
@@ -39,6 +39,7 @@ class CareersFormTest extends TestCase
             'last_name' => 'متقدم',
             'email' => 'applicant@example.test',
             'phone' => '01000000000',
+            'agree' => 1,
             'office' => 'الرياض',
             'job' => 'محامي',
             'address' => 'القاهرة',

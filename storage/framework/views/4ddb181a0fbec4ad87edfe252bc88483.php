@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="<?php echo e(app()->getLocale()); ?>" dir="<?php echo e(app()->getLocale() === 'en' ? 'ltr' : 'rtl'); ?>">
 <head>
 <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo $__env->yieldContent('title', 'TCMG Law Firm'); ?></title>
-<meta name="description" content="المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.">
+<meta name="description" content="<?php echo $__env->yieldContent('meta_description', app()->getLocale() === 'en' ? 'TCMG Law Firm - a law firm and legal consultancy in Egypt and the region since 1986.' : 'المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.'); ?>">
 <link rel="icon" href="<?php echo e(asset('favicon.ico')); ?>">
 <link rel="stylesheet" href="<?php echo e(asset('site-reference/1e29b7f28235f968.css') . '?v=' . (@filemtime(public_path('site-reference/1e29b7f28235f968.css')) ?: 1)); ?>">
 <link rel="stylesheet" href="<?php echo e(asset('site-reference/664027a1e466bacd.css') . '?v=' . (@filemtime(public_path('site-reference/664027a1e466bacd.css')) ?: 1)); ?>">
@@ -152,6 +152,7 @@ main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px
 }
 </style>
 <link rel="stylesheet" href="<?php echo e(asset('css/tcmg-type.css') . '?v=' . (@filemtime(public_path('css/tcmg-type.css')) ?: 1)); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('css/tcmg-ltr.css') . '?v=' . (@filemtime(public_path('css/tcmg-ltr.css')) ?: 1)); ?>">
 </head>
 <body>
 <?php echo $__env->yieldContent('content'); ?>
@@ -227,7 +228,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
  if(closeButton){closeButton.addEventListener('click',closeMenu);}
  var panelClose=menu?menu.querySelector('.tcmg-panel-close'):null;
  if(panelClose){panelClose.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeMenu();});}
- if(menu){menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));}
+ if(menu){menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});menu.querySelectorAll('a[href]').forEach(a=>a.addEventListener('click',closeMenu));}
  const selectButton=document.querySelector('.sselect-btn');
  const selectList=document.querySelector('.sselect-list');
  const selectValue=document.querySelector('input[name="service"]');
@@ -305,7 +306,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
   function setOpen(v){
    document.body.classList.toggle('tcmg-bar-searchopen',v);
    if(btnEl){btnEl.innerHTML=v?closeIcon:normalIcon;btnEl.setAttribute('aria-expanded',v?'true':'false');}
-   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); }
+   if(v){ if(window.innerWidth<=1240||!hostVisible()){ barWrap(); } fitField(); setTimeout(function(){var inp=document.querySelector('body.tcmg-bar-searchopen .tcmg-searchwrap--bar input, body.tcmg-bar-searchopen .tcmg-searchwrap input'); if(inp) inp.focus();},60); }
   }
   window.addEventListener('resize',function(){if(document.body.classList.contains('tcmg-bar-searchopen')) fitField();});
   document.addEventListener('click',function(e){
@@ -346,10 +347,26 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 <script>
 /* الأكورديون: الضغط على رأس العنصر بيفتح/يقفل المحتوى (نفس كلاس الأصل page_open) */
 (function () {
+    var st = document.createElement('style');
+    st.textContent = '[class*="bottomIcon"],[class*="accordionContent"] img[alt="Up Icon"],[class*="accordionQuesContent"] img[alt="Up Icon"]{cursor:pointer}';
+    document.head.appendChild(st);
     document.addEventListener('click', function (e) {
         var t = e.target;
-        var up = t && t.closest ? t.closest('[class*="bottomIcon"]') : null;
-        if (up) { var c0 = up.closest('[class*="accordionContent"]'); if (c0) { c0.classList.remove('page_open__FGu6K','page_open__P6iTO','page_open__p0vXB'); } return; }
+        var up = t && t.closest ? t.closest('[class*="bottomIcon"],[class*="accordionContent"] img[alt="Up Icon"],[class*="accordionQuesContent"] img[alt="Up Icon"]') : null;
+        if (up) {
+            var c0 = up.closest('[class*="accordionContent"],[class*="accordionQuesContent"]');
+            if (c0) {
+                c0.classList.remove('page_open__FGu6K','page_open__P6iTO','page_open__p0vXB');
+                if (c0.style && c0.style.maxHeight) c0.style.maxHeight = '0px';
+                var item0 = c0.parentElement;
+                if (item0) {
+                    item0.classList.remove('tcmg-open');
+                    var arrow0 = item0.querySelector('[class*="accordionArrowIcon"]');
+                    if (arrow0) arrow0.style.transform = '';
+                }
+            }
+            return;
+        }
         var h = t && t.closest ? t.closest('[class*="accordionItemHeader"],[class*="accordionQuesHeader"]') : null;
         if (!h) return;
         var item = h.parentElement;
@@ -364,14 +381,15 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 /* الفورمات العامة: بتبعت البيانات للسيرفر وتحفظها في قاعدة البيانات */
 (function () {
     function label() {
-        var p = location.pathname.replace(/\/$/, '');
+        var p = location.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '');
         var map = {
             '/offices': 'نموذج تواصل - الفروع',
             '/ask-a-lawyer': 'اسأل محامي',
             '/careers': 'التقديم على وظيفة',
             '/internship': 'طلب تدريب',
             '/subscriptions': 'الاشتراك في القائمة البريدية',
-            '/power-of-attorney': 'توكيل محامي'
+            '/power-of-attorney': 'توكيل محامي',
+            '/corporate': 'أعمال الشركات'
         };
         return map[p] || 'نموذج الموقع';
     }
@@ -386,15 +404,18 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         box.textContent = text;
         box.style.color = ok ? '#7ee2a8' : '#ff9a9a';
     }
+    var EN = document.documentElement.lang === 'en';
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form || form.tagName !== 'FORM') return;
+        /* Business-registration has its own handler; never double-submit it here. */
+        if (form.id === 'businessForm') return;
         /* فورمات الموقع بس: أي فورم ليه action (زي تسجيل الدخول) بيسيب المتصفح يبعته عادي */
         if (form.getAttribute('action')) return;
         /* فورمات البحث/الفلترة المحلية في الصفحة: بتتعامل مع نفسها، مش فورم موقع */
         if (form.hasAttribute('data-no-site-form')) return;
         if (form.closest('[class*=dashboard],[class*=admin]')) return;
-        if (location.pathname.replace(/\/$/, '') === '/payment') return;
+        if (location.pathname.replace(/\/$/, '').replace(/^\/en(?=\/|$)/, '') === '/payment') return;
         if (form.id && form.id.indexOf('booking') === 0) return;
         var named = form.querySelectorAll('input[name],select[name],textarea[name]');
         if (!named.length) return;
@@ -402,31 +423,41 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         var fd = new FormData();
         fd.append('form', label());
         var hasValue = false;
+        var privacyBox = form.querySelector('#agreeToPrivacy');
+        if (privacyBox) { fd.append('agree', privacyBox.checked ? '1' : '0'); }
+        /* Careers/internship: if View Results was not used, take the job from the filter dropdown. */
+        if (form.querySelector('[name="cv"]') && !form.querySelector('input[name="job"]')) {
+            var jobHead = document.querySelector('[data-tcmg-dd="job"] h3');
+            var jobVal = jobHead ? jobHead.textContent.trim() : '';
+            if (jobVal && ['المسمى الوظيفى', 'Job Title'].indexOf(jobVal) === -1) { fd.append('job', jobVal); }
+        }
         named.forEach(function (el) {
-            if (el.type === 'checkbox') { if (el.checked) { fd.append('agree', '1'); } return; }
+            if (el.type === 'checkbox') { if (el.checked) { fd.append(el.name, el.value || '1'); } return; }
             if (el.type === 'file') { if (el.files && el.files[0]) { fd.append(el.name, el.files[0]); hasValue = true; } return; }
             if (el.value) { fd.append(el.name, el.value); hasValue = true; }
         });
-        if (!hasValue) { notice(form, 'يرجى إدخال بياناتك أولاً.', false); return; }
+        if (!hasValue) { notice(form, EN ? 'Please enter your details first.' : 'يرجى إدخال بياناتك أولاً.', false); return; }
         var token = document.querySelector('meta[name="csrf-token"]');
-        fetch('/site-form', {
+        fetch((EN ? '/en' : '') + '/site-form', {
             method: 'POST',
             body: fd,
             headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (res) {
               if (res.ok && res.j && res.j.ok) {
-                  notice(form, res.j.message || 'تم الاستلام بنجاح.', true);
+                  notice(form, res.j.message || (EN ? 'Received successfully.' : 'تم الاستلام بنجاح.'), true);
                   form.reset();
               } else {
-                  var msg = (res.j && res.j.message) || '';
+                  var msg = '';
+                  if (res.j && res.j.errors) { var firstErr = Object.values(res.j.errors)[0]; if (firstErr && firstErr[0]) msg = firstErr[0]; }
+                  if (!msg) msg = (res.j && res.j.message) || '';
                   if (!msg || msg.indexOf('.') > -1 && msg.indexOf(' ') === -1) {
-                      msg = 'تعذر إرسال البيانات — تأكد من البيانات وحاول مرة أخرى.';
+                      msg = EN ? 'Could not send your details — please check them and try again.' : 'تعذر إرسال البيانات — تأكد من البيانات وحاول مرة أخرى.';
                   }
                   notice(form, msg, false);
               }
           })
-          .catch(function () { notice(form, 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.', false); });
+          .catch(function () { notice(form, EN ? 'Could not connect to the server, please try again.' : 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.', false); });
     }, true);
 })();
 </script>
@@ -465,12 +496,13 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
 </script>
 <script>
 (function(){
-  var MSG_REQ='مطلوب';
-  var MSG_EMAIL='الرجاء إدخال بريد إلكتروني صالح';
-  var MSG_PHONE='رقم الهاتف يجب أن يكون مكونًا من 11 رقمًا فقط';
-  var MSG_MIN20_A='يجب أن يكون على الاقل 20 أحرف';
-  var MSG_MIN20_B='يجب أن يكون على الأقل 20 حرفًا';
-  var MSG_MIN5='يجب أن يكون على الاقل 5 أحرف';
+  var EN=document.documentElement.lang==='en';
+  var MSG_REQ=EN?'Required':'مطلوب';
+  var MSG_EMAIL=EN?'Please enter a valid email address':'الرجاء إدخال بريد إلكتروني صالح';
+  var MSG_PHONE=EN?'Phone number must be 7 to 15 digits (you may start with +)':'رقم الهاتف يجب أن يكون من 7 إلى 15 رقمًا (ويمكن أن يبدأ بـ +)';
+  var MSG_MIN20_A=EN?'Must be at least 20 characters':'يجب أن يكون على الاقل 20 أحرف';
+  var MSG_MIN20_B=EN?'Must be at least 20 characters':'يجب أن يكون على الأقل 20 حرفًا';
+  var MSG_MIN5=EN?'Must be at least 5 characters':'يجب أن يكون على الاقل 5 أحرف';
   function wrapper(el){
     var p=el;
     while(p&&p!==document.body){
@@ -496,7 +528,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     if(!v) return MSG_REQ;
     var n=el.name||'';
     if(n==='email'){ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return MSG_EMAIL; }
-    if(n==='phone'){ if(!/^\d{11}$/.test(v.replace(/[\s-]/g,''))) return MSG_PHONE; }
+    if(n==='phone'){ if(!/^\+?(?:[\s\-()]?\d){7,15}$/.test(v)) return MSG_PHONE; }
     if(n==='howDidYouHearAboutUs'&&v.length<5) return MSG_MIN5;
     if(n==='question'&&v.length<20) return MSG_MIN20_A;
     if(n==='legalCase'&&v.length<20) return min20;
@@ -573,7 +605,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     var head=box.querySelector('[class*="heading__OXF6h"]');
     var h3=box.querySelector('h3');
     var list=null;
-    function close(){ if(list){ list.remove(); list=null; } }
+    function close(){ if(list){ list.remove(); list=null; } if(head) head.setAttribute('aria-expanded','false'); }
     function open(){
       if(list) return;
       list=document.createElement('ul'); list.className='page_options__UpTYM';
@@ -583,21 +615,22 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
           e.stopPropagation();
           if(h3){ h3.textContent=c; h3.classList.remove('is-placeholder'); }
           var inp=box.querySelector('input[type=hidden]');
-          if(!inp){ inp=document.createElement('input'); inp.type='hidden'; inp.name='office'; box.appendChild(inp); }
+          if(!inp){ inp=document.createElement('input'); inp.type='hidden'; inp.name=box.getAttribute('data-tcmg-name')||'office'; box.appendChild(inp); }
           inp.value=c;
           close();
         });
         list.appendChild(li);
       });
-      box.appendChild(list);
+      box.appendChild(list); if(head) head.setAttribute('aria-expanded','true');
     }
-    if(head){ head.addEventListener('click',function(e){ e.stopPropagation(); if(list){close();} else {open();} },true); }
+    if(head){ head.setAttribute('role','button'); head.setAttribute('aria-haspopup','listbox'); head.setAttribute('aria-expanded','false'); head.addEventListener('click',function(e){ e.stopPropagation(); if(list){close();} else {open();} },true); }
     document.addEventListener('click',function(e){ if(list && !box.contains(e.target)) close(); });
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-tcmg-office]'),setup);
 })();
 </script>
 <!-- tcmg-sidebar-tabs -->
+<style>@media(max-width:900px){.tcmg-side-pane{width:100%!important;padding:24px!important;box-sizing:border-box}}</style>
 <script>
 (function(){
   var asides=document.querySelectorAll('.page_sideBar__p3KH_, .page_sideBar__aP5Q4');
@@ -610,12 +643,13 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     var activeCls = aside.className.indexOf('p3KH_')>-1 ? 'page_activeItem__fQ8h8' : 'page_activeItem__YcKFZ';
     var items=[];
     Array.prototype.forEach.call(list.children,function(li){ if(li&&li.tagName==='LI') items.push(li); });
+    if(window.innerWidth<=900 && panes[0]) panes[0].style.display='block';
     items.forEach(function(li,i){
       li.style.cursor='pointer';
       li.addEventListener('click',function(e){
         e.preventDefault();
         Array.prototype.forEach.call(panes,function(pane,j){
-          pane.style.display = (j===i) ? '' : 'none';
+          pane.style.display = (j===i) ? 'block' : 'none';
         });
         items.forEach(function(o){ o.classList.remove('page_activeItem__fQ8h8','page_activeItem__YcKFZ'); });
         li.classList.add(activeCls);
@@ -642,7 +676,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
       var h3=head.querySelector('h3'); if(!h3) return;
       var opts=[]; try{opts=JSON.parse(box.getAttribute('data-tcmg-options')||'[]');}catch(e){opts=[];}
       var list=null;
-      function close(){ if(list){ list.remove(); list=null; } }
+      function close(){ if(list){ list.remove(); list=null; } if(head) head.setAttribute('aria-expanded','false'); }
       function open(){
         if(list) return;
         list=document.createElement('ul'); list.className='page_options__zdOOG';
@@ -673,5 +707,6 @@ html::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:#2b3b57!impo
 html::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:hover{background:#3a4e70!important}
 html::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#0d152c}
 </style>
+<?php echo $__env->make('partials.qa-fixes', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 </body></html>
 <?php /**PATH C:\xampp\htdocs\tcmg\resources\views/layouts/public-home-reference.blade.php ENDPATH**/ ?>

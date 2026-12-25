@@ -99,6 +99,8 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     body.append('service', '{{ $service }}');
     body.append('amount', '{{ $total }}');
     body.append('terms', '1');
+    if (!window.__tcmgConfirmKey) window.__tcmgConfirmKey = 'ck-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    body.append('idempotency_key', window.__tcmgConfirmKey);
     var token = document.querySelector('meta[name="csrf-token"]');
     fetch('{{ route((app()->getLocale() === 'en' ? 'en.' : '').'public.payment.confirm') }}', {
       method: 'POST', body: body,

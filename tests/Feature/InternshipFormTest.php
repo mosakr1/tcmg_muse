@@ -26,7 +26,7 @@ class InternshipFormTest extends TestCase
             ->assertSee('تدريب صيفي')
             ->assertSee('تدريب محامين حديث التخرج')
             ->assertSee('دبى')
-            ->assertSee('تشغندو')
+            ->assertSee('تشنغدو')
             ->assertSee('عمّان')
             ->assertSee('جنين')
             ->assertDontSee('لندن')
@@ -47,6 +47,7 @@ class InternshipFormTest extends TestCase
             'last_name' => 'متدرب',
             'email' => 'intern@example.test',
             'phone' => '01000000000',
+            'agree' => 1,
             'office' => 'تشغندو',
             'job' => 'تدريب صيفي',
             'address' => 'القاهرة',

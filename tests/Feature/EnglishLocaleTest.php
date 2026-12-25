@@ -68,11 +68,11 @@ class EnglishLocaleTest extends TestCase
         $pages = [
             '/en' => 'Full-Service Law Firm in Egypt Since 1986',
             '/en/about-us' => 'Timeline of TCMG Journey',
-            '/en/legal-services' => 'Legal Services in Egypt for Businesses, Investors & Individuals',
+            '/en/legal-services' => 'Legal Services in Egypt for Businesses, Investors &amp; Individuals',
             '/en/practices' => '<h1>Practices</h1>',
             '/en/sectors' => '<h1>Sectors</h1>',
             '/en/our-professionals' => '<h1>Our Professionals</h1>',
-            '/en/offices' => 'TCMG Offices in Egypt &amp; the MENA Region',
+            '/en/offices' => 'TCMG International Law Offices Network',
             '/en/legal-advice' => 'Legal Advice in Egypt From Specialized Legal Consultants',
             '/en/ask-a-lawyer' => 'Ask a Lawyer in Egypt',
             '/en/power-of-attorney' => 'Professional Power of Attorney in Egypt',
@@ -86,14 +86,19 @@ class EnglishLocaleTest extends TestCase
             '/en/privacy-policy' => 'Privacy Policy &amp; Disclaimer',
             '/en/cookies' => '<h1>Cookies Policy</h1>',
             '/en/subscriptions' => '<h1>Subscription</h1>',
-            '/en/news-insights' => 'Legal Blog',
-            '/en/foreign-investor' => 'Your Legal Partner for Investing in Egypt',
+            '/en/news-insights' => 'TCMG Law Firm | Legal Blog',
         ];
         foreach ($pages as $url => $marker) {
             $this->get($url)->assertOk()
                 ->assertSee('<html lang="en" dir="ltr">', false)
                 ->assertSee($marker, false);
         }
+    }
+
+    public function test_foreign_investor_is_404_like_original(): void
+    {
+        $this->get('/foreign-investor')->assertNotFound();
+        $this->get('/en/foreign-investor')->assertNotFound();
     }
 
     public function test_english_articles_are_200_ltr(): void
@@ -106,13 +111,44 @@ class EnglishLocaleTest extends TestCase
             'international-lawyer-in-egypt' => 'International Lawyer in Egypt',
             'lawyers-in-egypt' => 'Lawyer in Egypt: How to Find, Choose and Hire the Right One',
             'mergers-and-acquisition' => 'Mergers &amp; Acquisitions Legal Services in Egypt',
-            'tcmg-settlement-misr-travel-sld' => 'TCMG Successfully ends Dispute Between Misr Travel and SLD',
+            'tcmg-settlement-misr-travel-sld' => 'TCMG Law Firm Resolves Misr Travel',
         ];
         foreach ($articles as $slug => $marker) {
             $this->get('/en/post/' . $slug)->assertOk()
                 ->assertSee('<html lang="en" dir="ltr">', false)
                 ->assertSee($marker, false);
         }
+    }
+
+    public function test_english_pages_have_no_unrequested_extra_sections(): void
+    {
+        // 2026-12-25 audit vs original: these sections do not exist on tcmglaw.com/en
+        $this->get('/en/offices')->assertOk()
+            ->assertDontSee('Why Choose TCMG?', false)
+            ->assertDontSee('Client Testimonials', false)
+            ->assertDontSee('FAQs About TCMG Offices', false)
+            ->assertDontSee('Omar Al-Mutairi', false);
+        $this->get('/en')->assertOk()
+            ->assertDontSee('Latest legal insights', false);
+        $this->get('/en/post/commercial-lawyer')->assertOk()
+            ->assertDontSee('How can I book a legal consultation with TCMG?', false);
+    }
+
+    public function test_english_professionals_match_original_order_and_people(): void
+    {
+        $html = $this->get('/en/our-professionals')->assertOk()->getContent();
+        $names = ['Omar Abu Daif', 'Mohamed Abu Daif', 'Hisham Mahmoud', 'Khalaf Hussein',
+            'Suha Khairy', 'Fawzia Yahya', 'Karam Morris', 'Mayada Mahmoud', 'Aya Mohamed',
+            'Ramadan Mohamed', 'Doaa Kandil', 'Ahmed Said', 'Mohamed Said', 'Ahmed Emara', 'Hussam Nour'];
+        $pos = -1;
+        foreach ($names as $name) {
+            $next = strpos($html, 'data-name="' . $name . '"');
+            $this->assertNotFalse($next, $name . ' missing');
+            $this->assertGreaterThan($pos, $next, $name . ' out of order');
+            $pos = $next;
+        }
+        $this->assertStringNotContainsString('Mohamed Tarek', $html);
+        $this->assertStringNotContainsString('Islam Ashraf', $html);
     }
 
     public function test_english_chrome_has_no_footer_or_cookie_arabic_leftovers(): void

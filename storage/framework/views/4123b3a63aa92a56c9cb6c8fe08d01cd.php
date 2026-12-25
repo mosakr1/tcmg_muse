@@ -23,15 +23,15 @@
  .tcmg-cw-card{top:55%;width:95%}
 }
 </style>
-<?php if (! (request()->is('join-us', 'payment', 'payment/*', 'login', 'signup', 'password-reset'))): ?>
+<?php if (! (request()->is('join-us', 'payment', 'payment/*', 'login', 'signup', 'password-reset', 'en/join-us', 'en/payment', 'en/payment/*', 'en/login', 'en/signup', 'en/password-reset'))): ?>
 <div class="tcmg-cw rtl" id="tcmgContactWidget">
-  <a class="tcmg-cw-opt" href="tel:+201111133111" aria-label="اتصال هاتفي"><img alt="phone icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/phone.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
+  <a class="tcmg-cw-opt" href="tel:+201276299998" aria-label="اتصال هاتفي"><img alt="phone icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/phone.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
   <div class="tcmg-cw-row">
     <img class="tcmg-cw-chat" id="tcmgCwMain" alt="chat icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/chat.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/>
     <img class="tcmg-cw-opt" id="tcmgCwClose" alt="close icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/close.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/>
-    <a class="tcmg-cw-opt" href="https://wa.me/201111133111" target="_blank" rel="noopener" aria-label="واتساب" style="margin:0"><img alt="whatsapp icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/whatsapp.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
+    <a class="tcmg-cw-opt" href="https://wa.me/201276299998" target="_blank" rel="noopener" aria-label="واتساب" style="margin:0"><img alt="whatsapp icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/whatsapp.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
   </div>
-  <a class="tcmg-cw-opt" href="mailto:info@tcmglaw.com" aria-label="البريد الإلكتروني"><img alt="mail icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/mail.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
+  <a class="tcmg-cw-opt" href="mailto:contact@tcmglaw.com" aria-label="البريد الإلكتروني"><img alt="mail icon" decoding="async" height="44" loading="lazy" src="<?php echo e(asset('site-reference/mail.svg')); ?>" style="color: transparent; cursor: pointer;" width="44"/></a>
 </div>
 <div class="tcmg-cw-card" id="tcmgCwCard" role="dialog" aria-label="مرحبًا بكم في مجموعة TCMG">
   <h2>مرحبًا بكم في مجموعة TCMG</h2>
@@ -59,13 +59,14 @@
   close.addEventListener('click',function(){
     w.classList.remove('is-open');
   });
-  var joinLink=card.querySelector('a[href="/join-us"]');
+  var joinLink=card.querySelector('a[href="/join-us"],a[href="/en/join-us"]');
   if(joinLink){
     joinLink.addEventListener('click',function(){
       card.classList.remove('is-open');
       w.classList.remove('is-open');
     });
   }
+  if(/(^|\/)join-us$/.test(location.pathname.replace(/\/$/,''))){w.style.display='none';card.style.display='none';}
   window.addEventListener('pageshow',function(){
     card.classList.remove('is-open');
     w.classList.remove('is-open');

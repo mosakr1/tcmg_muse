@@ -766,6 +766,8 @@
     var body = new FormData();
     body.append('payment_method', 'instapay');
     body.append('terms', '1');
+    if (!window.__tcmgConfirmKey) window.__tcmgConfirmKey = 'ck-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    body.append('idempotency_key', window.__tcmgConfirmKey);
     body.append('receipt', input.files[0]);
     setBusy(button, true);
     try {

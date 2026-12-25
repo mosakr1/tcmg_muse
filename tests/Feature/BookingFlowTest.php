@@ -94,7 +94,7 @@ class BookingFlowTest extends TestCase
     public function test_company_formation_has_four_steps_and_company_fields(): void
     {
         $this->get('/payment?service=corporate-formation&client_type=company&step=1')
-            ->assertOk()->assertSee('اختيار المحامي')->assertDontSee('زواج الأجانب');
+            ->assertOk()->assertSee('اختيار المحامي')->assertDontSee('إختيار التخصص');
         $this->postJson('/payment/guest', ['email' => 'company@example.test'])->assertOk();
         $this->postJson('/payment/step/lawyer', ['lawyer' => 'هشام محمود'])->assertOk()
             ->assertJsonPath('next_step', 3);
@@ -183,7 +183,8 @@ class BookingFlowTest extends TestCase
 
     public function test_cards_and_homepage_cta_links(): void
     {
-        $legal = file_get_contents(resource_path('views/public/legal-advice.blade.php'));
+        $legal = file_get_contents(resource_path('views/public/legal-advice.blade.php'))
+            . file_get_contents(lang_path('ar/legal-advice.php'));
         foreach ([
             '/payment?service=phone&client_type=individual&step=1',
             '/payment?service=online&client_type=individual&step=1',
@@ -194,7 +195,8 @@ class BookingFlowTest extends TestCase
         ] as $needle) {
             $this->assertStringContainsString($needle, $legal);
         }
-        $home = file_get_contents(resource_path('views/public/home.blade.php'));
+        $home = file_get_contents(resource_path('views/public/home.blade.php'))
+            . file_get_contents(lang_path('ar/home.php'));
         $this->assertStringContainsString('/legal-advice#reserve', $home);
         $this->assertStringContainsString('اطلب الآن استشارة', $home);
     }

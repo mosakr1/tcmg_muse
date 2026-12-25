@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'TCMG Law Firm')</title>
-<meta name="description" content="المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.">
+<meta name="description" content="@yield('meta_description', app()->getLocale() === 'en' ? 'TCMG Law Firm - a law firm and legal consultancy in Egypt and the region since 1986.' : 'المجموعة التجارية والبحرية للمحاماة TCMG - مكتب محاماة واستشارات قانونية في مصر والمنطقة منذ 1986.')">
 <link rel="icon" href="{{ asset('favicon.ico') }}">
 <link rel="stylesheet" href="@vasset('site-reference/1e29b7f28235f968.css')">
 <link rel="stylesheet" href="@vasset('site-reference/664027a1e466bacd.css')">
@@ -152,7 +152,7 @@ main > .page_header__RiNiC h1, h1.pageTitle, .page_hero__XqF8Q h1{font-size:60px
 }
 </style>
 <link rel="stylesheet" href="@vasset('css/tcmg-type.css')">
-@if(app()->getLocale() === 'en')<link rel="stylesheet" href="@vasset('css/tcmg-ltr.css')">@endif
+<link rel="stylesheet" href="@vasset('css/tcmg-ltr.css')">
 </head>
 <body>
 @yield('content')
@@ -388,7 +388,8 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
             '/careers': 'التقديم على وظيفة',
             '/internship': 'طلب تدريب',
             '/subscriptions': 'الاشتراك في القائمة البريدية',
-            '/power-of-attorney': 'توكيل محامي'
+            '/power-of-attorney': 'توكيل محامي',
+            '/corporate': 'أعمال الشركات'
         };
         return map[p] || 'نموذج الموقع';
     }
@@ -403,9 +404,12 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         box.textContent = text;
         box.style.color = ok ? '#7ee2a8' : '#ff9a9a';
     }
+    var EN = document.documentElement.lang === 'en';
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form || form.tagName !== 'FORM') return;
+        /* Business-registration has its own handler; never double-submit it here. */
+        if (form.id === 'businessForm') return;
         /* فورمات الموقع بس: أي فورم ليه action (زي تسجيل الدخول) بيسيب المتصفح يبعته عادي */
         if (form.getAttribute('action')) return;
         /* فورمات البحث/الفلترة المحلية في الصفحة: بتتعامل مع نفسها، مش فورم موقع */
@@ -419,31 +423,41 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
         var fd = new FormData();
         fd.append('form', label());
         var hasValue = false;
+        var privacyBox = form.querySelector('#agreeToPrivacy');
+        if (privacyBox) { fd.append('agree', privacyBox.checked ? '1' : '0'); }
+        /* Careers/internship: if View Results was not used, take the job from the filter dropdown. */
+        if (form.querySelector('[name="cv"]') && !form.querySelector('input[name="job"]')) {
+            var jobHead = document.querySelector('[data-tcmg-dd="job"] h3');
+            var jobVal = jobHead ? jobHead.textContent.trim() : '';
+            if (jobVal && ['المسمى الوظيفى', 'Job Title'].indexOf(jobVal) === -1) { fd.append('job', jobVal); }
+        }
         named.forEach(function (el) {
-            if (el.type === 'checkbox') { if (el.checked) { fd.append('agree', '1'); } return; }
+            if (el.type === 'checkbox') { if (el.checked) { fd.append(el.name, el.value || '1'); } return; }
             if (el.type === 'file') { if (el.files && el.files[0]) { fd.append(el.name, el.files[0]); hasValue = true; } return; }
             if (el.value) { fd.append(el.name, el.value); hasValue = true; }
         });
-        if (!hasValue) { notice(form, 'يرجى إدخال بياناتك أولاً.', false); return; }
+        if (!hasValue) { notice(form, EN ? 'Please enter your details first.' : 'يرجى إدخال بياناتك أولاً.', false); return; }
         var token = document.querySelector('meta[name="csrf-token"]');
-        fetch('/site-form', {
+        fetch((EN ? '/en' : '') + '/site-form', {
             method: 'POST',
             body: fd,
             headers: token ? { 'X-CSRF-TOKEN': token.getAttribute('content'), 'Accept': 'application/json' } : { 'Accept': 'application/json' }
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (res) {
               if (res.ok && res.j && res.j.ok) {
-                  notice(form, res.j.message || 'تم الاستلام بنجاح.', true);
+                  notice(form, res.j.message || (EN ? 'Received successfully.' : 'تم الاستلام بنجاح.'), true);
                   form.reset();
               } else {
-                  var msg = (res.j && res.j.message) || '';
+                  var msg = '';
+                  if (res.j && res.j.errors) { var firstErr = Object.values(res.j.errors)[0]; if (firstErr && firstErr[0]) msg = firstErr[0]; }
+                  if (!msg) msg = (res.j && res.j.message) || '';
                   if (!msg || msg.indexOf('.') > -1 && msg.indexOf(' ') === -1) {
-                      msg = 'تعذر إرسال البيانات — تأكد من البيانات وحاول مرة أخرى.';
+                      msg = EN ? 'Could not send your details — please check them and try again.' : 'تعذر إرسال البيانات — تأكد من البيانات وحاول مرة أخرى.';
                   }
                   notice(form, msg, false);
               }
           })
-          .catch(function () { notice(form, 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.', false); });
+          .catch(function () { notice(form, EN ? 'Could not connect to the server, please try again.' : 'تعذر الاتصال بالسيرفر، حاول مرة أخرى.', false); });
     }, true);
 })();
 </script>
@@ -482,12 +496,13 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
 </script>
 <script>
 (function(){
-  var MSG_REQ='مطلوب';
-  var MSG_EMAIL='الرجاء إدخال بريد إلكتروني صالح';
-  var MSG_PHONE='رقم الهاتف يجب أن يكون مكونًا من 11 رقمًا فقط';
-  var MSG_MIN20_A='يجب أن يكون على الاقل 20 أحرف';
-  var MSG_MIN20_B='يجب أن يكون على الأقل 20 حرفًا';
-  var MSG_MIN5='يجب أن يكون على الاقل 5 أحرف';
+  var EN=document.documentElement.lang==='en';
+  var MSG_REQ=EN?'Required':'مطلوب';
+  var MSG_EMAIL=EN?'Please enter a valid email address':'الرجاء إدخال بريد إلكتروني صالح';
+  var MSG_PHONE=EN?'Phone number must be 7 to 15 digits (you may start with +)':'رقم الهاتف يجب أن يكون من 7 إلى 15 رقمًا (ويمكن أن يبدأ بـ +)';
+  var MSG_MIN20_A=EN?'Must be at least 20 characters':'يجب أن يكون على الاقل 20 أحرف';
+  var MSG_MIN20_B=EN?'Must be at least 20 characters':'يجب أن يكون على الأقل 20 حرفًا';
+  var MSG_MIN5=EN?'Must be at least 5 characters':'يجب أن يكون على الاقل 5 أحرف';
   function wrapper(el){
     var p=el;
     while(p&&p!==document.body){
@@ -513,7 +528,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     if(!v) return MSG_REQ;
     var n=el.name||'';
     if(n==='email'){ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return MSG_EMAIL; }
-    if(n==='phone'){ if(!/^\d{11}$/.test(v.replace(/[\s-]/g,''))) return MSG_PHONE; }
+    if(n==='phone'){ if(!/^\+?(?:[\s\-()]?\d){7,15}$/.test(v)) return MSG_PHONE; }
     if(n==='howDidYouHearAboutUs'&&v.length<5) return MSG_MIN5;
     if(n==='question'&&v.length<20) return MSG_MIN20_A;
     if(n==='legalCase'&&v.length<20) return min20;
@@ -600,7 +615,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
           e.stopPropagation();
           if(h3){ h3.textContent=c; h3.classList.remove('is-placeholder'); }
           var inp=box.querySelector('input[type=hidden]');
-          if(!inp){ inp=document.createElement('input'); inp.type='hidden'; inp.name='office'; box.appendChild(inp); }
+          if(!inp){ inp=document.createElement('input'); inp.type='hidden'; inp.name=box.getAttribute('data-tcmg-name')||'office'; box.appendChild(inp); }
           inp.value=c;
           close();
         });
@@ -615,6 +630,7 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
 })();
 </script>
 <!-- tcmg-sidebar-tabs -->
+<style>@media(max-width:900px){.tcmg-side-pane{width:100%!important;padding:24px!important;box-sizing:border-box}}</style>
 <script>
 (function(){
   var asides=document.querySelectorAll('.page_sideBar__p3KH_, .page_sideBar__aP5Q4');
@@ -627,12 +643,13 @@ form .error{display:block;margin:0;padding:0;font-size:16px;line-height:24px;fon
     var activeCls = aside.className.indexOf('p3KH_')>-1 ? 'page_activeItem__fQ8h8' : 'page_activeItem__YcKFZ';
     var items=[];
     Array.prototype.forEach.call(list.children,function(li){ if(li&&li.tagName==='LI') items.push(li); });
+    if(window.innerWidth<=900 && panes[0]) panes[0].style.display='block';
     items.forEach(function(li,i){
       li.style.cursor='pointer';
       li.addEventListener('click',function(e){
         e.preventDefault();
         Array.prototype.forEach.call(panes,function(pane,j){
-          pane.style.display = (j===i) ? '' : 'none';
+          pane.style.display = (j===i) ? 'block' : 'none';
         });
         items.forEach(function(o){ o.classList.remove('page_activeItem__fQ8h8','page_activeItem__YcKFZ'); });
         li.classList.add(activeCls);

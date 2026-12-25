@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'title' => 'Book a Corporate Legal Consultation in Egypt | TCMG',
+    'meta' => 'Book a corporate legal consultation in Egypt with TCMG: company formation, business registration and investor support since 1986.',
+    'h1' => 'Book a corporate legal consultation',
+    'company_name' => 'Company Name',
+    'company_email' => 'Company Email',
+    'company_phone' => 'Company Phone',
+    'industry' => 'Industry',
+    'country' => 'Country',
+    'sector' => 'Sector',
+    'sector_placeholder' => 'Choose Sector from List',
+    'attendees' => 'Number of Attendees',
+    'specialty' => 'Specialization',
+    'how_heard' => 'How did you hear about us ?',
+    'how_heard_placeholder' => 'How did you hear about us?',
+    'topic' => 'Consultation Topic ?',
+    'topic_placeholder_singular' => 'Write your consultation here',
+    'newsletter_business' => 'I would like to subscribe to the mailing list to receive the latest updates',
+    'continue' => 'Continue',
+    'sectors' => [
+        'Capital Markets',
+        'Mergers & Acquisitions',
+        'Commercial Arbitration',
+        'Real Estate Development & Construction',
+        'Banking & Financial Services',
+        'Healthcare',
+        'Retail & Consumer',
+        'Litigation',
+    ],
+];

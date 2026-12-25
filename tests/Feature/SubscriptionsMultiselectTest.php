@@ -38,6 +38,7 @@ class SubscriptionsMultiselectTest extends TestCase
             'last_name' => 'مشترك',
             'email' => 'subscriber@example.test',
             'phone' => '01000000000',
+            'agree' => 1,
             'city' => 'القاهرة',
             'country' => 'مصر',
             'sectors' => ['الإندماج والاستحواذ', 'التحكيم التجاري'],

@@ -53,7 +53,7 @@ $registerPublicRoutes = function () {
     Route::get('/sitemap.xml', function () {
         $pages = ['', 'about-us', 'legal-services', 'practices', 'sectors', 'our-professionals', 'offices', 'join-us',
             'internship', 'careers', 'protocol', 'privacy-policy', 'establishing-companies', 'legal-advice',
-            'ask-a-lawyer', 'power-of-attorney', 'cookies', 'corporate', 'subscriptions', 'news-insights', 'foreign-investor', 'business-registration'];
+            'ask-a-lawyer', 'power-of-attorney', 'cookies', 'corporate', 'subscriptions', 'news-insights', 'business-registration'];
         $posts = ['establishing-a-company', 'corporate-lawyer-egypt', 'international-arbitration-lawyer',
             'incorporation-of-a-sole-proprietorship', 'bank-lawyer', 'financial-lawyer', 'legal-consultant',
             'trademark-registration', 'b-ready-2026', 'establishing-a-company-in-saudi-arabia',
@@ -77,7 +77,7 @@ $registerPublicRoutes = function () {
         return response($xml, 200)->header('Content-Type', 'application/xml');
     })->name('sitemap');
 
-    Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|foreign-investor|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions')->name('public.page');
+    Route::get('/{slug}', [PublicSiteController::class, 'page'])->where('slug', 'about-us|legal-services|practices|sectors|our-professionals|offices|join-us|internship|careers|protocol|privacy-policy|establishing-companies|legal-advice|ask-a-lawyer|power-of-attorney|cookies|corporate|subscriptions')->name('public.page');
 
     // مسارات تسجيل الدخول والخروج
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

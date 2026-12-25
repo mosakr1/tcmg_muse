@@ -31,6 +31,17 @@ class LocalizeChrome
         'legal-consultant' => 'international-lawyer-in-egypt',
         'trademark-registration' => 'commercial-lawyer',
     ];
+    /** English article slug => Arabic article slug (null = no Arabic counterpart). */
+    public const EN_ARTICLE_MAP = [
+        'arbitration-lawyer-in-egypt' => 'international-arbitration-lawyer',
+        'b-ready-2026' => 'b-ready-2026',
+        'commercial-lawyer' => 'bank-lawyer',
+        'corporate-lawyer' => 'corporate-lawyer-egypt',
+        'international-lawyer-in-egypt' => 'legal-consultant',
+        'lawyers-in-egypt' => 'lawyer-in-egypt',
+        'mergers-and-acquisition' => null,
+        'tcmg-settlement-misr-travel-sld' => null,
+    ];
     public const EN_ONLY_ARTICLES = ['arbitration-lawyer-in-egypt','commercial-lawyer','corporate-lawyer','international-lawyer-in-egypt','lawyers-in-egypt','mergers-and-acquisition','tcmg-settlement-misr-travel-sld'];
 
     private function switcher(string $html, string $url, string $label): string
@@ -102,13 +113,13 @@ class LocalizeChrome
         $html = preg_replace_callback('~(href|action)="' . $host . '(/[^"]*|#[^"]*)?"~', function ($m) {
             $p = $m[2] ?? '/';
             if (str_starts_with($p, '#')) return $m[1] . '="/en' . $p . '"';
-            if (preg_match('~^/(assets|images|site-reference|css|js|storage)/~', $p) || str_starts_with($p, '/en/') || $p === '/en' || str_starts_with($p, '/auth/') || $p === '/favicon.ico' || $p === '/sitemap.xml') {
+            if (preg_match('~^/(assets|images|site-reference|css|js|storage)/~', $p) || str_starts_with($p, '/en/') || $p === '/en' || str_starts_with($p, '/auth/') || $p === '/favicon.ico') {
                 return $m[1] . '="' . $p . '"';
             }
             return $m[1] . '="/en' . ($p === '/' ? '' : $p) . '"';
         }, $html);
-        // Relative internal links/forms -> /en (skip assets, auth, sitemap).
-        $html = preg_replace_callback('~(href|action)="/(?!en(?:/|"|\?|#)|assets/|images/|site-reference/|css/|js/|favicon|sitemap\.xml|storage/|auth/)~',
+        // Relative internal links/forms -> /en (skip assets, auth; sitemap -> /en/sitemap.xml).
+        $html = preg_replace_callback('~(href|action)="/(?!en(?:/|"|\?|#)|assets/|images/|site-reference/|css/|js/|favicon|storage/|auth/)~',
             fn ($m) => $m[1] . '="/en/', $html);
         $html = preg_replace('~href="/en/(#)~', 'href="/en$1', $html);
         foreach (['site-form','request-consultation','establishing-companies/lead','payment/notice-seen','payment/guest','payment/login','payment/step/specialty','payment/step/lawyer','payment/step/information','payment/confirm','business-registration','password-reset/code','password-reset/reset','signup','login','logout'] as $ep) {
@@ -124,6 +135,7 @@ class LocalizeChrome
                 'Company Formation' => 'Startups',
                 'Corporate Work' => 'Corporate',
                 '>Industries<' => '>Sectors<',
+                '>Services<' => '>Legal Services<',
                 '>About<' => '>About Us<',
                 '>About us<' => '>Learn About Us<',
                 '>Get to Know Us<' => '>Learn About Us<',
@@ -142,8 +154,9 @@ class LocalizeChrome
             return $f;
         }, $html);
         $arUrl = $response->getStatusCode() === 404 ? '/' : (preg_replace('#^/en#', '', $path) ?: '/') . $qs;
-        if (preg_match('~^/en/post/([a-z0-9-]+)$~', $path, $m) && in_array($m[1], self::EN_ONLY_ARTICLES, true)) {
-            $arUrl = '/news-insights';
+        if (preg_match('~^/en/post/([a-z0-9-]+)$~', $path, $m) && array_key_exists($m[1], self::EN_ARTICLE_MAP)) {
+            $mapped = self::EN_ARTICLE_MAP[$m[1]];
+            $arUrl = $mapped ? '/post/' . $mapped : '/news-insights';
         }
         $html = $this->switcher($html, $arUrl, 'عربي');
         $html = preg_replace('~href="/en"([^>]*class="[^"]*tcmg-menu-lang)~', 'href="' . $arUrl . '"$1', $html);
