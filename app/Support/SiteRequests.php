@@ -54,9 +54,26 @@ class SiteRequests {
     public static function markSeen(string $type,int $id): ?string {
         $map=['booking'=>'bookings','business'=>'business_registrations','request'=>'public_consultations'];
         if(!isset($map[$type])||!Schema::hasTable($map[$type])) return null;
+        $user=auth()->user();
+        // Module permission of the target page, checked before marking seen or
+        // revealing whether the record exists.
+        if($type!=='request'){
+            abort_unless($user && $user->canAccessModule('consultations'),403);
+            abort_unless(DB::table($map[$type])->where('id',$id)->exists(),404);
+        } else {
+            $row=DB::table('public_consultations')->where('id',$id)->first();
+            if(!$row){
+                // Do not let a partially-permitted user probe which ids exist.
+                $all=$user && $user->canAccessModule('consultations') && $user->canAccessModule('hr') && $user->canAccessModule('contact');
+                abort_unless($all,403);
+                return null;
+            }
+            $svc=$row->service??'';
+            $module=in_array($svc,['التقديم على وظيفة','طلب تدريب'],true)?'hr':($svc==='الاشتراك في القائمة البريدية'?'contact':'consultations');
+            abort_unless($user && $user->canAccessModule($module),403);
+        }
         if(Schema::hasColumn($map[$type],'seen_at')) DB::table($map[$type])->where('id',$id)->update(['seen_at'=>now()]);
-        foreach(self::notifications() as $n){} // no-op
-        if($type==='request'){ $svc=DB::table('public_consultations')->where('id',$id)->value('service');
+        if($type==='request'){ $svc=$row->service??'';
             if(in_array($svc,['التقديم على وظيفة','طلب تدريب'],true)) return route('hr.index').'#request-'.$id;
             if($svc==='الاشتراك في القائمة البريدية') return route('contacts.index').'#request-'.$id; }
         return route('consultations.index').'#'.$type.'-'.$id;

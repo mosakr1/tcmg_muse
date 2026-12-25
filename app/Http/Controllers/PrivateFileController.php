@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BranchContext;
 use App\Support\SiteRequests;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -12,8 +14,18 @@ class PrivateFileController extends Controller
 {
     public function receipt(Request $request, int $booking): BinaryFileResponse
     {
-        $path = DB::table('bookings')->where('id', $booking)->value('receipt');
-        abort_if(empty($path), 404);
+        $row = DB::table('bookings')->where('id', $booking)->first();
+        abort_if(empty($row?->receipt), 404);
+        // Bookings belong to the Egypt branch unless a branch/country column says otherwise.
+        $branch = 'مصر';
+        foreach (['branch_country', 'country'] as $column) {
+            if (Schema::hasColumn('bookings', $column) && in_array($row->{$column} ?? null, BranchContext::COUNTRIES, true)) {
+                $branch = $row->{$column};
+                break;
+            }
+        }
+        abort_unless(BranchContext::canAccessBranch($branch), 403);
+        $path = $row->receipt;
 
         return $this->serve($request, (string) $path, 'receipt-'.$booking);
     }
@@ -25,8 +37,20 @@ class PrivateFileController extends Controller
 
         $fields = SiteRequests::parse((string) $message);
         abort_if(empty($fields['cv_path']), 404);
+        abort_unless(BranchContext::canAccessBranch(self::officeBranch($fields['المكتب'] ?? null)), 403);
 
         return $this->serve($request, (string) $fields['cv_path'], 'cv-'.$application);
+    }
+
+    /** Map the careers/internship office stored in the application to its dashboard branch. */
+    private static function officeBranch(?string $office): ?string
+    {
+        return match (trim((string) $office)) {
+            'القاهرة', 'Cairo', '' => 'مصر',
+            'الرياض', 'Riyadh' => 'السعودية',
+            'دبى', 'دبي', 'Dubai' => 'الإمارات',
+            default => null, // offices outside the three branches: admin (all branches) only
+        };
     }
 
     private function serve(Request $request, string $path, string $downloadName): BinaryFileResponse

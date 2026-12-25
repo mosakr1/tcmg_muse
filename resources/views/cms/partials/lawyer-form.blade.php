@@ -25,7 +25,7 @@
     <div><label class="{{ $label }}">الصورة</label><input type="file" name="photo" accept="image/*" class="{{ $input }}"></div>
     <div class="flex items-end gap-4">
         <label class="flex items-center gap-2 text-sm text-slate-200">
-            <input type="checkbox" name="is_active" value="1" @checked(!$lawyer || $lawyer->is_active)> ظاهر على الموقع
+            <input type="checkbox" name="is_active" value="1" {{ (!$lawyer || $lawyer->is_active) ? 'checked' : '' }}> ظاهر على الموقع
         </label>
         <button type="submit" class="bg-[#9a6b2f] hover:bg-[#b07f3a] text-white rounded-md px-5 py-2 text-sm font-semibold">{{ $lawyer ? 'حفظ التعديلات' : 'إضافة المحامي' }}</button>
     </div>

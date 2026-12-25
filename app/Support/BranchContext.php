@@ -24,6 +24,14 @@ class BranchContext
         return in_array($user->country, self::COUNTRIES, true) ? $user->country : 'مصر';
     }
 
+    /** Whether the current user may access a record belonging to $branch. Null = no branch office (admin viewing all branches only). */
+    public static function canAccessBranch(?string $branch): bool
+    {
+        $current = self::current();
+        if ($current === self::ALL) return true;
+        return $branch !== null && $current === $branch;
+    }
+
     public static function forNewRecord(): string
     {
         $country = self::current();
