@@ -32,7 +32,7 @@
             @foreach ($navItems as $item)
                 @if (auth()->user()->canAccessModule($item['module']) && ($item['module'] !== 'permissions' || auth()->user()->role === 'admin'))
                 @php
-                    $isActive = $item['route'] && request()->routeIs($item['route']);
+                    $isActive = $item['route'] && (request()->routeIs($item['route']) || ($item['module'] === 'content' && request()->routeIs('cms.*')));
                     $href = $item['route'] ? route($item['route']) : '#';
                 @endphp
 

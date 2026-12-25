@@ -5,8 +5,8 @@
     <div>
         <label class="text-xs text-slate-300">اللغة</label>
         <select name="language" class="w-full bg-[#172440] border border-[#283b61] rounded-md px-3 py-2 text-slate-100">
-            <option value="ar" @selected($a && $a->language==='ar')>العربية</option>
-            <option value="en" @selected($a && $a->language==='en')>English</option>
+            <option value="ar" @selected($a ? $a->language==='ar' : (($dashboardLanguage ?? 'ar') === 'ar'))>العربية</option>
+            <option value="en" @selected($a ? $a->language==='en' : (($dashboardLanguage ?? 'ar') === 'en'))>English</option>
         </select>
     </div>
     <div>

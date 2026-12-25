@@ -6,7 +6,16 @@ use Illuminate\Support\Str;
 use App\Support\ArticleBody;
 class CmsArticleController extends Controller {
     public function index() {
-        return view('cms.articles', ['articles' => Article::orderBy('language')->orderBy('sort_order')->orderBy('id')->get()]);
+        // Show only the articles matching the dashboard language (set by
+        // ApplyUserSettings from the user's System-page language option):
+        // English dashboard -> English articles, Arabic -> Arabic articles.
+        // Adding an article in either language is still possible through
+        // the language field in the add form.
+        $language = app()->getLocale() === 'en' ? 'en' : 'ar';
+        return view('cms.articles', [
+            'articles' => Article::where('language', $language)->orderBy('sort_order')->orderBy('id')->get(),
+            'dashboardLanguage' => $language,
+        ]);
     }
     public function store(Request $request) {
         $data = $this->validated($request);

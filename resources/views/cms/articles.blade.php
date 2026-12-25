@@ -23,7 +23,7 @@
                 <div class="flex items-center gap-4 flex-wrap mb-3">
                     @if ($article->cover_image)<img src="{{ $article->cover_image }}" alt="" class="w-14 h-14 rounded-lg object-cover">@endif
                     <div class="flex-1 min-w-[160px]">
-                        <p class="text-white font-bold text-sm">{{ $article->title }}</p>
+                        <p class="text-white font-bold text-sm" data-no-translate>{{ $article->title }}</p>
                         <p class="text-xs text-slate-300">{{ $article->language === 'en' ? 'English' : 'العربية' }} — {{ $article->published_at?->format('Y-m-d') }} @if(!$article->is_visible)<span class="text-rose-300">— مخفي من الموقع</span>@endif</p>
                     </div>
                     <form method="POST" action="{{ route('cms.articles.move', [$article, 'up']) }}">@csrf<button class="bg-[#172440] border border-[#283b61] rounded-md px-3 py-1.5 text-xs text-slate-100">↑</button></form>

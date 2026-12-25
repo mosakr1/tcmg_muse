@@ -95,7 +95,7 @@
                         </div>
 
                         <div class="relative w-56 sm:w-72">
-                            <input type="text" id="permissionsSearchInput" placeholder="Search..." dir="ltr"
+                            <input type="text" id="permissionsSearchInput" placeholder="بحث..." dir="ltr"
                                 class="w-full h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md pl-8 pr-3 focus:outline-none focus:border-[#9a6b2f]">
                             <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
                                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

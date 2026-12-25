@@ -100,7 +100,7 @@
                 <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ ($siteBookings ?? collect())->count() }} حجز</span>
             </div>
             <div class="overflow-x-hidden">
-                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="بحث..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
 <table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:10%"><col style="width:11%"><col style="width:12%"><col style="width:16%"></colgroup>
                     <thead class="bg-[#172440] text-slate-200"><tr>
                         <th class="px-2.5 py-3 text-start whitespace-nowrap">تاريخ الحجز</th><th class="px-2.5 py-3 text-start whitespace-nowrap">العميل</th>
@@ -155,7 +155,7 @@
                 <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ ($businessRegistrations ?? collect())->count() }} طلب</span>
             </div>
             <div class="overflow-x-hidden">
-                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="بحث..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
 <table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:15%"><col style="width:18%"><col style="width:16%"></colgroup>
                     <thead class="bg-[#172440] text-slate-200"><tr>
                         <th class="px-2.5 py-3 text-start whitespace-nowrap">تاريخ الطلب</th><th class="px-2.5 py-3 text-start whitespace-nowrap">الشركة</th>
@@ -201,7 +201,7 @@
                     <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ $publicConsultations->count() }} طلب</span>
                 </div>
                 <div class="overflow-x-hidden">
-                    <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+                    <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="بحث..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
 <table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:144px"><col style="width:112px"><col style="width:128px"><col style="width:112px"><col style="width:112px"><col style="width:144px"></colgroup>
                         <thead class="bg-[#172440] text-slate-200">
                             <tr>
@@ -274,7 +274,7 @@
                         </div>
 
                         <div class="relative w-56 sm:w-72">
-                            <input type="text" id="consultationsSearchInput" placeholder="Search..." dir="ltr"
+                            <input type="text" id="consultationsSearchInput" placeholder="بحث..." dir="ltr"
                                 class="w-full h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md pl-8 pr-3 focus:outline-none focus:border-[#9a6b2f]">
                             <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
                                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

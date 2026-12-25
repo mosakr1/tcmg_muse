@@ -105,7 +105,7 @@
                             </div>
 
                             <div class="relative w-56 sm:w-72">
-                                <input type="text" id="attendanceSearchInput" placeholder="Search..." dir="ltr"
+                                <input type="text" id="attendanceSearchInput" placeholder="بحث..." dir="ltr"
                                     class="w-full h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md pl-8 pr-3 focus:outline-none focus:border-[#9a6b2f]">
                                 <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -277,7 +277,7 @@
                             </div>
 
                             <div class="relative w-56 sm:w-72">
-                                <input type="text" id="employeesSearchInput" placeholder="Search..." dir="ltr"
+                                <input type="text" id="employeesSearchInput" placeholder="بحث..." dir="ltr"
                                     class="w-full h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md pl-8 pr-3 focus:outline-none focus:border-[#9a6b2f]">
                                 <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -415,7 +415,7 @@
                         <select data-site-entries="applications" dir="rtl" aria-label="المدخلات" class="h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]">
                             <option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option>
                         </select>
-                        <input type="text" data-site-search="applications" placeholder="Search..." dir="ltr" class="w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]">
+                        <input type="text" data-site-search="applications" placeholder="بحث..." dir="ltr" class="w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]">
                     </div>
                     <div class="w-full overflow-x-hidden border border-[#1e2d4a]/50 rounded-lg">
                         <table class="w-full text-xs border-collapse" style="table-layout:fixed">
