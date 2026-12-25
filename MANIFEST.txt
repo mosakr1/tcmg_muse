@@ -1,6 +1,0 @@
-TCMG - navigation fixes: hamburger menu CTA, home page CTAs, article share links (delta over 82f3195e69c36e961d719280e372ee5ff23ad515)
-Base: github.com/mosakr1/tcmg_muse main @ 82f3195e. Unzip at repo root, overwrite.
-
-resources/views/partials/tcmg-menu.blade.php       UPDATED - the "احجز استشارتك الآن" button in the hamburger menu (desktop panel + mobile panel) pointed at /#contact; now /legal-advice#reserve, same as the original. Nothing else in the menu changed.
-resources/views/public/home.blade.php              UPDATED - two links fixed: the hero button "احجز استشارة قانونية" and the inline "الاستشارات القانونية" link, both were /#contact, now /legal-advice#reserve and /legal-advice as on the original.
-resources/views/public/post-*.blade.php (16 files) UPDATED - the Facebook / X / LinkedIn share links on every article pointed at a truncated URL (…/post/b-ready-202, …/post/bank-lawye, one character short on all 16). Now the full article URL. These files also carry the article titles from the previous package (already delivered), so this is a superset of it.

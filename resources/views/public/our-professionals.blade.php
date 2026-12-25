@@ -201,8 +201,9 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function(){ closeList(); });
 
   function matches(card){
-    var q=(nameInput&&nameInput.value||'').trim();
-    if(q && (card.getAttribute('data-name')||'').indexOf(q)===-1) return false;
+    var norm=function(s){return (s||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();};
+    var q=norm(nameInput&&nameInput.value);
+    if(q && norm(card.getAttribute('data-name')).indexOf(q)===-1) return false;
     if(selected['المسمى'] && (card.getAttribute('data-major')||'').indexOf(selected['المسمى'])===-1) return false;
     if(selected['الممارسات'] && !has(parseList(card.getAttribute('data-practices')),selected['الممارسات'])) return false;
     if(selected['القطاعات'] && !has(parseList(card.getAttribute('data-sectors')),selected['القطاعات'])) return false;
