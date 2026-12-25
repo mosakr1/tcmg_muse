@@ -255,6 +255,7 @@
         var target = document.getElementById(decodeURIComponent(hash.slice(1)));
         if (target) { try { target.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { target.scrollIntoView(); } }
       }
+      try { document.dispatchEvent(new Event('DOMContentLoaded')); } catch (e) {}
       try { document.dispatchEvent(new CustomEvent('tcmg:page', { detail: { url: url } })); } catch (e) {}
       if (opts.focus !== false && mode === 'main') {
         var field = inserted.querySelector('input:not([type="hidden"]), textarea, select');
