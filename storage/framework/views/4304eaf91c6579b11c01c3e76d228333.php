@@ -1,8 +1,0 @@
-<?php $__env->startSection('title', $page['title'].' | TCMG'); ?>
-<?php $__env->startSection('content'); ?>
-<section class="page-hero"><div class="container"><div class="eyebrow"><?php echo e($page['eyebrow']); ?></div><h1><?php echo e($page['title']); ?></h1><p><?php echo e($page['intro']); ?></p><a class="btn" href="<?php echo e(route('public.home')); ?>#contact">تواصل مع فريقنا ←</a></div></section>
-<section class="page-content"><div class="container"><?php $__currentLoopData = $page['sections']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $section): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><div class="content-section"><h2><?php echo e($section['title']); ?></h2><?php if(isset($section['text'])): ?><p><?php echo e($section['text']); ?></p><?php endif; ?> <?php if(isset($section['items'])): ?><ul><?php $__currentLoopData = $section['items']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><li><?php echo e($item); ?></li><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></ul><?php endif; ?></div><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div></section>
-<section class="feature-band"><div class="container"><div><h2>هل تحتاج إلى استشارة قانونية؟</h2><p>تحدث مع محامٍ متخصص لمناقشة موقفك.</p></div><a class="btn" href="<?php echo e(route('public.home')); ?>#contact">احجز استشارتك ←</a></div></section>
-<?php $__env->stopSection(); ?>
-
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\tcmg\resources\views/public/page.blade.php ENDPATH**/ ?>
