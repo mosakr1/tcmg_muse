@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\BookingCatalog;
+use App\Support\BranchContext;
 use App\Support\SiteForms;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -336,6 +337,7 @@ class PaymentController extends Controller
             'company_category' => $info['company_category'] ?? null,
             'whatsapp_notifications' => $info['whatsapp_notifications'] ?? false,
             'locale' => app()->getLocale(),
+            'branch_country' => self::bookingBranch($request, $info['phone'] ?? ''),
             'consultation_at' => ! empty($info['consultation_at'])
                 ? date('Y-m-d H:i:s', strtotime($info['consultation_at']))
                 : null,
@@ -463,5 +465,16 @@ class PaymentController extends Controller
             'message' => __('booking.msg_current_step_first'),
             'next_step' => $step,
         ], 422);
+    }
+
+    /** Branch that owns a new booking: registered client's country, else phone country code, else Egypt. */
+    private static function bookingBranch(Request $request, string $phone): string
+    {
+        $userCountry = $request->user()?->country;
+        if (in_array($userCountry, BranchContext::COUNTRIES, true)) return $userCountry;
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (str_starts_with($digits, '966')) return 'السعودية';
+        if (str_starts_with($digits, '971')) return 'الإمارات';
+        return 'مصر';
     }
 }

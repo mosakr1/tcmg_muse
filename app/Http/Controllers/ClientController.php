@@ -77,17 +77,17 @@ class ClientController extends Controller
     public function history(int $user): View
     {
         $client = \App\Models\User::where('role', 'client')->findOrFail($user);
-        $match = function ($q) use ($client) {
-            $q->where(function ($w) use ($client) {
-                if (Schema::hasColumn($q->from, 'user_id')) $w->orWhere('user_id', $client->id);
+        $match = function ($q, string $table) use ($client) {
+            $q->where(function ($w) use ($client, $table) {
+                if (Schema::hasColumn($table, 'user_id')) $w->orWhere('user_id', $client->id);
                 if ($client->email) $w->orWhere('email', $client->email);
                 if (!empty($client->phone)) $w->orWhere('phone', $client->phone);
             });
             return $q;
         };
-        $bookings = Schema::hasTable('bookings') ? $match(DB::table('bookings'))->orderByDesc('created_at')->get() : collect();
-        $requests = Schema::hasTable('public_consultations') ? $match(DB::table('public_consultations'))->orderByDesc('created_at')->get() : collect();
-        $business = Schema::hasTable('business_registrations') ? $match(DB::table('business_registrations'))->orderByDesc('created_at')->get() : collect();
+        $bookings = Schema::hasTable('bookings') ? $match(DB::table('bookings'), 'bookings')->orderByDesc('created_at')->get() : collect();
+        $requests = Schema::hasTable('public_consultations') ? $match(DB::table('public_consultations'), 'public_consultations')->orderByDesc('created_at')->get() : collect();
+        $business = Schema::hasTable('business_registrations') ? $match(DB::table('business_registrations'), 'business_registrations')->orderByDesc('created_at')->get() : collect();
         return view('clients.history', compact('client', 'bookings', 'requests', 'business'));
     }
 }

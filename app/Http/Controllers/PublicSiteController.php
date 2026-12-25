@@ -52,7 +52,7 @@ class PublicSiteController extends Controller
                     'date' => $a->published_at?->format('Y-m-d') ?? '',
                     'author' => 'By TCMG - RESEARCH DEPARTMENT ',
                     'alt' => $a->title,
-                    'image' => $a->cover_image,
+                    'image' => $a->cover_image ?: '/assets/images/ArticlesRecourses/covers/B-Ready-2026-TCMG-AR-v2.jpeg',
                     'title' => $a->title,
                 ])->all();
             }

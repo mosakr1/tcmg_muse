@@ -37,7 +37,11 @@ class PrivateFileController extends Controller
 
         $fields = SiteRequests::parse((string) $message);
         abort_if(empty($fields['cv_path']), 404);
-        abort_unless(BranchContext::canAccessBranch(self::officeBranch($fields['المكتب'] ?? null)), 403);
+        // Offices outside the three dashboard branches (بغداد/تشنغدو/عمّان/جنين)
+        // have no branch owner, so any user with hr permission may open the CV;
+        // branch offices (القاهرة/الرياض/دبى) stay restricted to their branch.
+        $officeBranch = self::officeBranch($fields['المكتب'] ?? null);
+        abort_unless($officeBranch === null || BranchContext::canAccessBranch($officeBranch), 403);
 
         return $this->serve($request, (string) $fields['cv_path'], 'cv-'.$application);
     }
@@ -49,7 +53,7 @@ class PrivateFileController extends Controller
             'القاهرة', 'Cairo', '' => 'مصر',
             'الرياض', 'Riyadh' => 'السعودية',
             'دبى', 'دبي', 'Dubai' => 'الإمارات',
-            default => null, // offices outside the three branches: admin (all branches) only
+            default => null, // offices outside the three branches: no branch owner (see cv())
         };
     }
 

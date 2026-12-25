@@ -136,6 +136,7 @@ class ContactController extends Controller
     public function updateSubscriberStatus(Request $request, int $subscriber): RedirectResponse
     {
         $validated = $request->validate(['status' => ['required','in:new,active,unsubscribed']]);
+        \App\Support\SiteRequests::authorizeRow('request', 'public_consultations', $subscriber);
         \App\Support\SiteRequests::updateStatus($subscriber, $validated['status']);
         return back()->with('success', 'تم تحديث حالة المشترك بنجاح.');
     }

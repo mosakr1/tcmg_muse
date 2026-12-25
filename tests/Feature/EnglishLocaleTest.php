@@ -139,7 +139,7 @@ class EnglishLocaleTest extends TestCase
         $html = $this->get('/en/our-professionals')->assertOk()->getContent();
         $names = ['Omar Abu Daif', 'Mohamed Abu Daif', 'Hisham Mahmoud', 'Khalaf Hussein',
             'Suha Khairy', 'Fawzia Yahya', 'Karam Morris', 'Mayada Mahmoud', 'Aya Mohamed',
-            'Ramadan Mohamed', 'Doaa Kandil', 'Ahmed Said', 'Mohamed Said', 'Ahmed Emara', 'Hussam Nour'];
+            'Ramadan Rizk', 'Doaa Kandil', 'Ahmed Said', 'Mohamed Said', 'Ahmed Emara', 'Hussam Nour'];
         $pos = -1;
         foreach ($names as $name) {
             $next = strpos($html, 'data-name="' . $name . '"');

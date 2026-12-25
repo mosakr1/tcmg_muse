@@ -9,6 +9,7 @@ use App\Support\BranchContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Support\SiteForms;
+use App\Support\SiteRequests;
 
 class ConsultationController extends Controller
 {
@@ -34,9 +35,11 @@ class ConsultationController extends Controller
 
         $siteBookings = Schema::hasTable('bookings')
             ? DB::table('bookings')->orderByDesc('created_at')->get()
+                ->filter(fn ($row) => SiteRequests::allowed('booking', $row))->values()
             : collect();
         $businessRegistrations = Schema::hasTable('business_registrations')
             ? DB::table('business_registrations')->orderByDesc('created_at')->get()
+                ->filter(fn ($row) => SiteRequests::allowed('business', $row))->values()
             : collect();
 
         return view('consultations.index', [
@@ -84,7 +87,7 @@ class ConsultationController extends Controller
         if (Schema::hasColumn('bookings', 'admin_notes')) {
             $data['admin_notes'] = $validated['admin_notes'] ?? null;
         }
-        $before = DB::table('bookings')->where('id', $booking)->first();
+        $before = SiteRequests::authorizeRow('booking', 'bookings', $booking);
         DB::table('bookings')->where('id', $booking)->update($data);
         if ($before && ($before->payment_status ?? null) !== 'confirmed' && $validated['payment_status'] === 'confirmed' && !empty($before->email)) {
             $en = ($before->locale ?? 'ar') === 'en';
@@ -97,7 +100,7 @@ class ConsultationController extends Controller
                 \App\Models\Record::create(['module' => 'consultations', 'data' => [
                     'booking_id' => $booking,
                     'consultation' => $row->topic ?? $row->specialty ?? 'استشارة',
-                    'country' => 'مصر',
+                    'country' => SiteRequests::branchFor('booking', $row) ?? 'مصر',
                     'client' => $row->name ?? '',
                     'department' => $row->specialty ?? '',
                     'date' => $row->consultation_at ?? $row->created_at ?? '',
@@ -121,6 +124,7 @@ class ConsultationController extends Controller
         if (Schema::hasColumn('business_registrations', 'admin_notes')) {
             $data['admin_notes'] = $validated['admin_notes'] ?? null;
         }
+        SiteRequests::authorizeRow('business', 'business_registrations', $registration);
         DB::table('business_registrations')->where('id', $registration)->update($data);
 
         return back()->with('success', 'تم تحديث حالة طلب تأسيس الشركة بنجاح.');
@@ -130,6 +134,7 @@ class ConsultationController extends Controller
     {
         abort_unless(Schema::hasTable('public_consultations'), 404);
         $validated = $request->validate(['status' => ['required', 'in:new,reviewing,contacted,in_progress,completed,cancelled']]);
+        SiteRequests::authorizeRow('request', 'public_consultations', $id);
         if (Schema::hasColumn('public_consultations', 'status')) {
             DB::table('public_consultations')->where('id', $id)->update(['status' => $validated['status'], 'updated_at' => now()]);
         }
@@ -141,8 +146,7 @@ class ConsultationController extends Controller
         abort_unless(in_array($target, ['tasks', 'cases', 'meetings'], true), 404);
         $tables = ['booking' => 'bookings', 'business' => 'business_registrations', 'request' => 'public_consultations'];
         abort_unless(isset($tables[$type]) && Schema::hasTable($tables[$type]) && Schema::hasTable('records'), 404);
-        $row = DB::table($tables[$type])->where('id', $id)->first();
-        abort_unless($row, 404);
+        $row = SiteRequests::authorizeRow($type, $tables[$type], $id);
         $exists = \App\Models\Record::where('module', $target)->get()->contains(fn ($r) => ($r->data['source_type'] ?? null) === $type && ($r->data['source_id'] ?? null) == $id);
         if ($exists) {
             return back()->with('success', 'تم تحويل هذا الطلب من قبل.');

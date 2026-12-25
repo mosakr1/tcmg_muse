@@ -2,6 +2,7 @@
 // English chrome strings (header/footer/menu/cookies/widget). Keys are the Arabic source strings.
 return [
  'map' => [
+        'الفروع' => 'Offices',
   'من نحن' => 'About',
   'الخدمات القانونية' => 'Services',
   'الممارسات' => 'Practices',

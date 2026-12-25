@@ -24,5 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Error responses bypass web middleware post-processing, so run the
+        // locale + chrome localization manually for the 404 page: /en/*
+        // must render the English chrome, Arabic paths stay Arabic.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, \Illuminate\Http\Request $request) {
+            if (!$request->expectsJson() && $request->segment(1) === 'en') {
+                \Illuminate\Support\Facades\App::setLocale('en');
+                $response = response()->view('errors.404', [], 404);
+                $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+                return (new LocalizeChrome())->handle($request, fn () => $response);
+            }
+        });
     })->create();

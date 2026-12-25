@@ -83,6 +83,7 @@ class HrController extends Controller
     public function updateApplicationStatus(Request $request, int $application)
     {
         $validated = $request->validate(['status' => ['required','in:new,reviewing,interview,accepted,rejected']]);
+        \App\Support\SiteRequests::authorizeRow('request', 'public_consultations', $application);
         \App\Support\SiteRequests::updateStatus($application, $validated['status']);
         return back()->with('success', 'تم تحديث حالة الطلب بنجاح.');
     }

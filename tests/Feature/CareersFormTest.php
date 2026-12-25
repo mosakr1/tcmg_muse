@@ -32,6 +32,7 @@ class CareersFormTest extends TestCase
     {
         Mail::fake();
         Storage::fake('public');
+        Storage::fake('local');
 
         $this->post('/site-form', [
             'form' => 'التقديم على وظيفة',
@@ -53,7 +54,7 @@ class CareersFormTest extends TestCase
         $this->assertStringContainsString('المكتب: الرياض', $row->message);
         $this->assertStringContainsString('الوظيفة: محامي', $row->message);
         $this->assertStringContainsString('السيرة الذاتية: cvs/', $row->message);
-        Storage::disk('public')->assertExists(
+        Storage::disk('local')->assertExists(
             trim(str_replace('السيرة الذاتية: ', '', explode(' (', collect(explode("\n", $row->message))
                 ->first(fn ($line) => str_starts_with($line, 'السيرة الذاتية: ')))[0]))
         );
