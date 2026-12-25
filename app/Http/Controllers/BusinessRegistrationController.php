@@ -21,9 +21,7 @@ class BusinessRegistrationController extends Controller
 
     public function index(): View
     {
-        $view = app()->getLocale() === 'en' && view()->exists('public.en.business-registration')
-            ? 'public.en.business-registration'
-            : 'public.business-registration';
+        $view = 'public.business-registration';
 
         return view($view, [
             'sectors' => BookingCatalog::BUSINESS_SECTORS,
