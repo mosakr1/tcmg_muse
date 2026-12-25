@@ -59,6 +59,29 @@ class ArticleBody
             . '<div class="p-[10px] md:p-[80px]"><div class="' . self::CONTAINER_CLASS . '">' . $blocks . '</div></div></section>';
     }
 
+    /**
+     * Add the static articles' date/author line above the title and the
+     * author block above the text, with the exact static classes, when a
+     * CMS-created article body does not already carry them. Seeded/static
+     * bodies (which contain the research-department byline) are untouched.
+     */
+    public static function withMeta(?string $html, ?string $date, string $lang = 'ar'): ?string
+    {
+        if (!$html || str_contains($html, 'TCMG - RESEARCH DEPARTMENT')) return $html;
+        $date = $date ?: date('Y-m-d');
+        $meta = '<div class="text-[#bbb] flex items-center justify-center gap-2 text-[12px] md:text-[20px] z-10 relative">'
+            . '<span>' . e($date) . ' </span><span class="font-bold">|</span>'
+            . '<span>By TCMG - RESEARCH DEPARTMENT</span></div>';
+        $label = $lang === 'en' ? 'Author' : 'الكاتب';
+        $author = '<div class="mb-10"><div class="text-[#bbb] font-bold mb-4 text-lg md:text-[20px]">'
+            . $label . ' : <span>TCMG - RESEARCH DEPARTMENT</span></div></div>';
+        $h1 = strpos($html, '<h1');
+        if ($h1 !== false) $html = substr($html, 0, $h1) . $meta . substr($html, $h1);
+        $container = strpos($html, '<div class="' . self::CONTAINER_CLASS . '">');
+        if ($container !== false) $html = substr($html, 0, $container) . $author . substr($html, $container);
+        return $html;
+    }
+
     private static function buildBlocks(string $plain, array $images): string
     {
         $parts = preg_split("/\n\s*\n/", str_replace("\r\n", "\n", $plain));

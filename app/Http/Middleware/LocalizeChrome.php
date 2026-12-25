@@ -44,6 +44,18 @@ class LocalizeChrome
     ];
     public const EN_ONLY_ARTICLES = ['arbitration-lawyer-in-egypt','commercial-lawyer','corporate-lawyer','international-lawyer-in-egypt','lawyers-in-egypt','mergers-and-acquisition','tcmg-settlement-misr-travel-sld'];
 
+    /** Visible CMS article with this slug in the given language? */
+    private static function dbArticleExists(string $lang, string $slug): bool
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('articles')) return false;
+            return \App\Models\Article::where('language', $lang)
+                ->where('slug', $slug)->where('is_visible', true)->exists();
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     private function switcher(string $html, string $url, string $label): string
     {
         $html = preg_replace('#<span class="tcmg-lang" aria-disabled="true">EN</span>#',
@@ -82,8 +94,13 @@ class LocalizeChrome
         if (!$isEn) {
             $enUrl = $response->getStatusCode() === 404 ? '/en' : '/en' . ($path === '/' ? '' : $path) . $qs;
             if (preg_match('~^/post/([a-z0-9-]+)$~', $path, $m)) {
-                $mapped = self::ARTICLE_MAP[$m[1]] ?? null;
-                $enUrl = $mapped ? '/en/post/' . $mapped : '/en/news-insights';
+                if (array_key_exists($m[1], self::ARTICLE_MAP)) {
+                    $mapped = self::ARTICLE_MAP[$m[1]];
+                    $enUrl = $mapped ? '/en/post/' . $mapped : '/en/news-insights';
+                } else {
+                    // CMS article: same slug in English only if it exists.
+                    $enUrl = self::dbArticleExists('en', $m[1]) ? '/en/post/' . $m[1] : '/en/news-insights';
+                }
             }
             $html = $this->switcher($html, $enUrl, 'EN');
             // Overlay language icon: same page in English, not EN home.
@@ -154,9 +171,14 @@ class LocalizeChrome
             return $f;
         }, $html);
         $arUrl = $response->getStatusCode() === 404 ? '/' : (preg_replace('#^/en#', '', $path) ?: '/') . $qs;
-        if (preg_match('~^/en/post/([a-z0-9-]+)$~', $path, $m) && array_key_exists($m[1], self::EN_ARTICLE_MAP)) {
-            $mapped = self::EN_ARTICLE_MAP[$m[1]];
-            $arUrl = $mapped ? '/post/' . $mapped : '/news-insights';
+        if (preg_match('~^/en/post/([a-z0-9-]+)$~', $path, $m)) {
+            if (array_key_exists($m[1], self::EN_ARTICLE_MAP)) {
+                $mapped = self::EN_ARTICLE_MAP[$m[1]];
+                $arUrl = $mapped ? '/post/' . $mapped : '/news-insights';
+            } else {
+                // CMS article: Arabic same slug only if it exists, else list.
+                $arUrl = self::dbArticleExists('ar', $m[1]) ? '/post/' . $m[1] : '/news-insights';
+            }
         }
         $html = $this->switcher($html, $arUrl, 'عربي');
         $html = preg_replace('~(<a class="tcmg-lang" href=")[^"]*("[^>]*>عربي</a>)~', '$1' . $arUrl . '$2', $html);
