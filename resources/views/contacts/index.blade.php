@@ -312,6 +312,56 @@
             </div>
         </section>
 
+
+        <!-- المشتركين في القائمة البريدية -->
+        <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
+            <div class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
+                <h2 class="text-lg font-bold text-white text-right">المشتركين في القائمة البريدية</h2>
+                <span class="text-xs text-slate-300">{{ count($siteSubscribers ?? []) }} مشترك</span>
+            </div>
+            <div class="p-6 space-y-4 min-w-0">
+
+                    <div dir="ltr" class="flex flex-wrap items-center gap-2.5">
+                        <select data-site-entries="subscribers" dir="rtl" aria-label="المدخلات" class="h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]">
+                            <option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                        </select>
+                        <input type="text" data-site-search="subscribers" placeholder="Search..." dir="ltr" class="w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]">
+                    </div>
+                <div class="w-full overflow-x-hidden border border-[#1e2d4a]/50 rounded-lg">
+                    <table class="w-full text-xs border-collapse" style="table-layout:fixed">
+                        <colgroup><col style="width:15%"><col style="width:18%"><col style="width:20%"><col style="width:25%"><col style="width:22%"></colgroup>
+                        <thead class="bg-[#172440] text-slate-200"><tr>
+                            <th class="py-3 px-2.5 text-start">تاريخ الاشتراك</th><th class="py-3 px-2.5 text-start">المشترك</th>
+                            <th class="py-3 px-2.5 text-start">بيانات التواصل</th><th class="py-3 px-2.5 text-start">القطاعات / الممارسات</th>
+                            <th class="py-3 px-2.5 text-start">الحالة</th>
+                        </tr></thead>
+                        <tbody>
+                        @forelse (($siteSubscribers ?? []) as $sub)
+                            <tr id="request-{{ $sub->id }}" data-site-row="subscribers" class="border-b border-[#1e2d4a]/60 text-slate-200 align-top">
+                                <td class="py-3 px-2.5 break-words">{{ $sub->created_at }}</td>
+                                <td class="py-3 px-2.5 break-words">{{ $sub->name }}</td>
+                                <td class="py-3 px-2.5 break-words">{{ $sub->phone }}<br>{{ $sub->email }}</td>
+                                <td class="py-3 px-2.5 break-words">{{ $sub->fields['القطاعات'] ?? '' }}@if(!empty($sub->fields['الممارسات']))<br><span class="text-slate-400">{{ $sub->fields['الممارسات'] }}</span>@endif</td>
+                                <td class="py-3 px-2.5">
+                                    <form method="POST" action="{{ route('contacts.subscribers.status', $sub->id) }}" class="space-y-2">@csrf
+                                        <select name="status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">
+                                            @foreach (['new'=>'جديد','active'=>'مشترك','unsubscribed'=>'ألغى الاشتراك'] as $value=>$label)
+                                                <option value="{{ $value }}" @selected(($sub->status ?? 'new') === $value)>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="bg-[#9a6b2f] hover:bg-[#b07f3a] text-white rounded-md px-2.5 py-1.5 font-semibold w-[138px]">حفظ الحالة</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">لا يوجد مشتركين في القائمة البريدية حاليًا.</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <!-- 3. الاجتماعات -->
         <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
             <div class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
@@ -509,7 +559,7 @@
                     <div dir="ltr" class="flex justify-start pt-2">
                         <button type="submit"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
-                            <span>&larr;</span>
+                            <span class="tcmg-save-arrow">&larr;</span>
                             <span>حفظ</span>
                         </button>
                     </div>
@@ -569,7 +619,7 @@
                     <div dir="ltr" class="flex justify-start pt-2">
                         <button type="submit"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
-                            <span>&larr;</span>
+                            <span class="tcmg-save-arrow">&larr;</span>
                             <span>حفظ</span>
                         </button>
                     </div>
@@ -619,7 +669,7 @@
                     <div dir="ltr" class="flex justify-start pt-2">
                         <button type="submit"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
-                            <span>&larr;</span>
+                            <span class="tcmg-save-arrow">&larr;</span>
                             <span>حفظ</span>
                         </button>
                     </div>
@@ -629,6 +679,17 @@
     </div>
 @endsection
 
+
+    <script>
+    document.querySelectorAll('[data-site-search]').forEach(function(input){
+        var key=input.getAttribute('data-site-search');
+        var select=document.querySelector('[data-site-entries="'+key+'"]');
+        var rows=Array.from(document.querySelectorAll('[data-site-row="'+key+'"]'));
+        function apply(){var term=input.value.trim().toLowerCase();var limit=select.value==='all'?rows.length:parseInt(select.value,10);var shown=0;
+            rows.forEach(function(row){var match=!term||row.textContent.toLowerCase().includes(term);var visible=match&&shown<limit;row.style.display=visible?'':'none';if(visible)shown++;});}
+        input.addEventListener('input',apply);select.addEventListener('change',apply);apply();
+    });
+    </script>
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {

@@ -22,6 +22,7 @@
                 ['label' => 'إدارة الإجازات', 'route' => 'leaves.index', 'module' => 'leaves_management', 'icon' => 'calendar-check'],
                 ['label' => 'صلاحيات الدخول', 'route' => 'permissions.index', 'module' => 'permissions', 'icon' => 'lock'],
                 ['label' => 'الاستشارات القانونية', 'route' => 'consultations.index', 'module' => 'consultations', 'icon' => 'gavel'],
+                ['label' => 'محتوى الموقع', 'route' => 'cms.lawyers.index', 'module' => 'content', 'icon' => 'layout-grid'],
                 ['label' => 'النظام', 'route' => 'system.index', 'module' => 'system', 'icon' => 'settings'],
             ];
         @endphp

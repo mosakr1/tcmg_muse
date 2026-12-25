@@ -78,13 +78,17 @@ class BookingCatalog
 
     public static function service(string $service): array
     {
-        return self::SERVICES[self::normalizeService($service)];
+        $key = self::normalizeService($service);
+        $data = self::SERVICES[$key];
+        $data['price'] = Prices::price($key);
+        $data['old_price'] = Prices::oldPrice($key);
+        return $data;
     }
 
     public static function totals(string $service): array
     {
         $price = self::service($service)['price'];
-        $vat = (int) ceil($price * 0.10);
+        $vat = (int) ceil($price * Prices::taxPercent() / 100);
 
         return ['price' => $price, 'subtotal' => $price, 'vat' => $vat, 'total' => $price + $vat];
     }

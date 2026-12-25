@@ -294,7 +294,7 @@ class PublicConsultationController extends Controller
         }
         if ($request->hasFile('cv')) {
             $file = $request->file('cv');
-            $stored = $file->store('cvs', 'public');
+            $stored = $file->store('cvs', 'local');
             $parts[] = 'السيرة الذاتية: '.$stored.' ('.$file->getClientOriginalName().')';
         }
 

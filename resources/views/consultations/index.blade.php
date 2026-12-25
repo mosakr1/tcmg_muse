@@ -40,51 +40,7 @@
     @endphp
 
     <div class="space-y-6 w-full max-w-full min-w-0">
-        @if (!empty($showPublicConsultations))
-            <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
-                <div dir="rtl" class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">طلبات الاستشارة الواردة من الموقع</h2>
-                        <p class="text-xs text-slate-300 mt-1">طلبات الزوار غير المصنفة على فرع؛ تظهر لمدير النظام عند اختيار «الكل» فقط.</p>
-                    </div>
-                    <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-3 py-2">{{ $publicConsultations->count() }} طلب</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table dir="rtl" class="w-full text-xs border-collapse min-w-[900px]">
-                        <thead class="bg-[#172440] text-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 text-right">تاريخ الطلب</th>
-                                <th class="px-4 py-3 text-right">الاسم</th>
-                                <th class="px-4 py-3 text-right">رقم الهاتف</th>
-                                <th class="px-4 py-3 text-right">البريد الإلكتروني</th>
-                                <th class="px-4 py-3 text-right">نوع الخدمة</th>
-                                <th class="px-4 py-3 text-right">تفاصيل الطلب</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#1e2d4a]/60 text-slate-200">
-                            @forelse ($publicConsultations as $publicRequest)
-                                <tr class="align-top hover:bg-[#172440]/40">
-                                    <td class="px-4 py-3 whitespace-nowrap text-slate-300">{{ $publicRequest->created_at }}</td>
-                                    <td class="px-4 py-3 font-semibold">{{ $publicRequest->name }}</td>
-                                    <td class="px-4 py-3 whitespace-nowrap"><a class="text-sky-300 hover:underline" dir="ltr" href="tel:{{ $publicRequest->phone }}">{{ $publicRequest->phone }}</a></td>
-                                    <td class="px-4 py-3">
-                                        @if ($publicRequest->email)
-                                            <a class="text-sky-300 hover:underline" dir="ltr" href="mailto:{{ $publicRequest->email }}">{{ $publicRequest->email }}</a>
-                                        @else
-                                            <span class="text-slate-500">غير متوفر</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-4 py-3">{{ $publicRequest->service ?: 'غير محدد' }}</td>
-                                    <td class="px-4 py-3 whitespace-normal min-w-[260px]">{{ $publicRequest->message ?: 'لا توجد تفاصيل إضافية' }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">لا توجد طلبات جديدة من الموقع حاليًا.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        @endif
+
 <!-- Row 1: Charts (الاستشارات القانونية على اليمين + عدد الاستشارات القانونية على الشمال) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full max-w-full min-w-0">
             <!-- Right in RTL: الاستشارات القانونية Pie Chart -->
@@ -134,6 +90,153 @@
             </section>
         </div>
 
+        {{-- حجوزات الاستشارات المدفوعة من موقع العملاء --}}
+        <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
+            <div class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">حجوزات الاستشارات</h2>
+                    <p class="text-xs text-slate-300 mt-1">مراجعة إيصال InstaPay وتأكيد الدفع وتغيير حالة الحجز.</p>
+                </div>
+                <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ ($siteBookings ?? collect())->count() }} حجز</span>
+            </div>
+            <div class="overflow-x-hidden">
+                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+<table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:10%"><col style="width:11%"><col style="width:12%"><col style="width:16%"></colgroup>
+                    <thead class="bg-[#172440] text-slate-200"><tr>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">تاريخ الحجز</th><th class="px-2.5 py-3 text-start whitespace-nowrap">العميل</th>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">الخدمة / التخصص</th><th class="px-2.5 py-3 text-start whitespace-nowrap">الإجمالي</th>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">طريقة الدفع</th><th class="px-2.5 py-3 text-start whitespace-nowrap">إيصال الدفع</th>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">الحالة والدفع</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-[#1e2d4a]/60 text-slate-200">
+                    @forelse (($siteBookings ?? collect()) as $booking)
+                        <tr id="booking-{{ $booking->id }}" class="align-top hover:bg-[#172440]/40">
+                            <td class="px-2.5 py-3 whitespace-nowrap text-slate-300 break-words">{{ $booking->created_at }}@if(!empty($booking->consultation_at))<br><span class="text-slate-400">الموعد: {{ $booking->consultation_at }}</span>@endif</td>
+                            <td class="px-2.5 py-3 break-words"><span class="font-semibold">{{ $booking->name ?: 'غير متوفر' }}</span><br>
+                                <a class="text-sky-300 hover:underline" dir="ltr" href="tel:{{ $booking->phone }}">{{ $booking->phone }}</a><br>
+                                <a class="text-sky-300 hover:underline" dir="ltr" href="mailto:{{ $booking->email }}">{{ $booking->email }}</a>
+                                @if(!empty($booking->topic))<br><span class="text-slate-300">{{ $booking->topic }}</span>@endif</td>
+                            <td class="px-2.5 py-3 break-words">{{ $booking->service ?: $booking->service_key }}<br><span class="text-slate-400">{{ $booking->specialty }} @if(!empty($booking->lawyer))— {{ $booking->lawyer }}@endif</span></td>
+                            <td class="px-2.5 py-3 whitespace-nowrap break-words">{{ number_format($booking->total ?? 0) }} جنيه</td>
+                            <td class="px-2.5 py-3 break-words">{{ $booking->payment_method ?: 'غير محدد' }}</td>
+                            <td class="px-2.5 py-3 break-words">@if(!empty($booking->receipt))<a class="text-sky-300 hover:underline" target="_blank" rel="noopener" href="{{ route('consultations.bookings.receipt', $booking->id) }}">عرض الإيصال</a> <span class="text-slate-500">|</span> <a class="text-sky-300 hover:underline" href="{{ route('consultations.bookings.receipt', [$booking->id, 'download' => 1]) }}">تحميل</a>@else<span class="text-slate-500">لا يوجد إيصال</span>@endif</td>
+                            <td class="px-2.5 py-3 break-words">
+                                <form method="POST" action="{{ route('consultations.bookings.status', $booking->id) }}" class="flex flex-col gap-2 min-w-[190px]">
+                                    @csrf
+                                    <select name="status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">
+                                        @foreach (['pending_payment' => 'بانتظار الدفع', 'confirmed' => 'مؤكد', 'completed' => 'مكتمل', 'cancelled' => 'ملغي'] as $value => $label)
+                                            <option value="{{ $value }}" @selected(($booking->status ?? '') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <select name="payment_status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">
+                                        @foreach (['pending' => 'الدفع قيد المراجعة', 'confirmed' => 'تم تأكيد الدفع', 'rejected' => 'الدفع مرفوض'] as $value => $label)
+                                            <option value="{{ $value }}" @selected(($booking->payment_status ?? 'pending') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="bg-[#9a6b2f] hover:bg-[#b07f3a] text-white rounded-md px-2.5 py-1.5 font-semibold w-[138px]">حفظ الحالة</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">لا توجد حجوزات من الموقع حاليًا.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {{-- طلبات تأسيس الشركات من موقع العملاء --}}
+        <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
+            <div class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">طلبات تأسيس الشركات</h2>
+                    <p class="text-xs text-slate-300 mt-1">متابعة طلبات أعمال وتأسيس الشركات الواردة من موقع العملاء.</p>
+                </div>
+                <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ ($businessRegistrations ?? collect())->count() }} طلب</span>
+            </div>
+            <div class="overflow-x-hidden">
+                <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+<table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:15%"><col style="width:18%"><col style="width:16%"></colgroup>
+                    <thead class="bg-[#172440] text-slate-200"><tr>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">تاريخ الطلب</th><th class="px-2.5 py-3 text-start whitespace-nowrap">الشركة</th>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">بيانات التواصل</th><th class="px-2.5 py-3 text-start whitespace-nowrap">الدولة / القطاع</th>
+                        <th class="px-2.5 py-3 text-start whitespace-nowrap">تفاصيل الطلب</th><th class="px-2.5 py-3 text-start whitespace-nowrap">الحالة</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-[#1e2d4a]/60 text-slate-200">
+                    @forelse (($businessRegistrations ?? collect()) as $registration)
+                        <tr id="business-{{ $registration->id }}" class="align-top hover:bg-[#172440]/40">
+                            <td class="px-2.5 py-3 whitespace-nowrap text-slate-300 break-words">{{ $registration->created_at }}</td>
+                            <td class="px-2.5 py-3 font-semibold break-words">{{ $registration->company_name ?: ($registration->name ?? 'غير متوفر') }}</td>
+                            <td class="px-2.5 py-3 break-words"><a class="text-sky-300 hover:underline" dir="ltr" href="tel:{{ $registration->phone }}">{{ $registration->phone }}</a><br>
+                                <a class="text-sky-300 hover:underline" dir="ltr" href="mailto:{{ $registration->email }}">{{ $registration->email }}</a></td>
+                            <td class="px-2.5 py-3 break-words">{{ $registration->country }}<br><span class="text-slate-400">{{ $registration->sector ?? $registration->industry ?? '' }} @if(!empty($registration->major))— {{ $registration->major }}@endif</span></td>
+                            <td class="px-2.5 py-3 whitespace-normal min-w-[240px] break-words">{{ $registration->message ?: ($registration->details ?? 'لا توجد تفاصيل إضافية') }}</td>
+                            <td class="px-2.5 py-3 break-words">
+                                <form method="POST" action="{{ route('consultations.business.status', $registration->id) }}" class="flex flex-col gap-2 min-w-[170px]">
+                                    @csrf
+                                    <select name="status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">
+                                        @foreach (['new' => 'جديد', 'contacted' => 'تم التواصل', 'in_progress' => 'قيد التنفيذ', 'completed' => 'مكتمل', 'cancelled' => 'ملغي'] as $value => $label)
+                                            <option value="{{ $value }}" @selected(($registration->status ?? 'new') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="bg-[#9a6b2f] hover:bg-[#b07f3a] text-white rounded-md px-2.5 py-1.5 font-semibold w-[138px]">حفظ الحالة</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">لا توجد طلبات تأسيس شركات من الموقع حاليًا.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        @if (!empty($showPublicConsultations))
+            <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
+                <div dir="rtl" class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">طلبات الاستشارة الواردة</h2>
+                        <p class="text-xs text-slate-300 mt-1">طلبات الزوار غير المصنفة على فرع؛ تظهر لمدير النظام عند اختيار «الكل» فقط.</p>
+                    </div>
+                    <span class="text-xs text-slate-200 bg-[#172440] border border-[#283b61] rounded-md px-2.5 py-2">{{ $publicConsultations->count() }} طلب</span>
+                </div>
+                <div class="overflow-x-hidden">
+                    <div dir="ltr" class="flex flex-wrap items-center gap-2.5 px-6 py-3"><select class="tcmg-entries h-9 bg-[#172440] border border-[#283b61] text-slate-200 text-xs rounded-md px-3"><option value="all">الكل</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option></select><input type="text" placeholder="Search..." dir="ltr" class="tcmg-search w-56 sm:w-72 h-9 bg-[#172440] border border-[#283b61] text-white placeholder:text-slate-400 text-xs rounded-md px-3 focus:outline-none focus:border-[#9a6b2f]"></div>
+<table class="w-full text-xs border-collapse min-w-full" style="table-layout:fixed"><colgroup><col style="width:144px"><col style="width:112px"><col style="width:128px"><col style="width:112px"><col style="width:112px"><col style="width:144px"></colgroup>
+                        <thead class="bg-[#172440] text-slate-200">
+                            <tr>
+                                <th class="px-2.5 py-3 text-right break-words">تاريخ الطلب</th>
+                                <th class="px-2.5 py-3 text-right break-words">الاسم</th>
+                                <th class="px-2.5 py-3 text-right break-words">رقم الهاتف</th>
+                                <th class="px-2.5 py-3 text-right break-words">البريد الإلكتروني</th>
+                                <th class="px-2.5 py-3 text-right break-words">نوع الخدمة</th>
+                                <th class="px-2.5 py-3 text-right break-words">تفاصيل الطلب</th><th class="px-2.5 py-3 text-right break-words">حالة المتابعة</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#1e2d4a]/60 text-slate-200">
+                            @forelse ($publicConsultations as $publicRequest)
+                                <tr id="request-{{ $publicRequest->id }}" class="align-top hover:bg-[#172440]/40">
+                                    <td class="px-2.5 py-3 whitespace-nowrap text-slate-300 break-words">{{ $publicRequest->created_at }}</td>
+                                    <td class="px-2.5 py-3 font-semibold break-words">{{ $publicRequest->name }}</td>
+                                    <td class="px-2.5 py-3 whitespace-nowrap break-words"><a class="text-sky-300 hover:underline" dir="ltr" href="tel:{{ $publicRequest->phone }}">{{ $publicRequest->phone }}</a></td>
+                                    <td class="px-2.5 py-3 break-words">
+                                        @if ($publicRequest->email)
+                                            <a class="text-sky-300 hover:underline" dir="ltr" href="mailto:{{ $publicRequest->email }}">{{ $publicRequest->email }}</a>
+                                        @else
+                                            <span class="text-slate-500">غير متوفر</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-2.5 py-3 break-words">{{ $publicRequest->service ?: 'غير محدد' }}</td>
+                                    <td class="px-2.5 py-3 whitespace-normal min-w-[260px] break-words">{{ $publicRequest->message ?: 'لا توجد تفاصيل إضافية' }}</td><td class="px-2.5 py-3 break-words"><form method="POST" action="{{ route('consultations.requests.status', $publicRequest->id) }}" class="flex flex-col gap-2">@csrf<select name="status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">@foreach (['new'=>'جديد','reviewing'=>'قيد المراجعة','contacted'=>'تم التواصل','in_progress'=>'قيد التنفيذ','completed'=>'مكتمل','cancelled'=>'ملغي'] as $value=>$label)<option value="{{ $value }}" @selected(($publicRequest->status ?? 'new')===$value)>{{ $label }}</option>@endforeach</select><button type="submit" class="bg-[#9a6b2f] hover:bg-[#b07f3a] text-white rounded-md px-2.5 py-1.5 font-semibold w-[138px]">حفظ الحالة</button></form></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">لا توجد طلبات جديدة من الموقع حاليًا.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
         <!-- Row 2: الاستشارات القانونية Table -->
         <section class="bg-[#121d33] rounded-xl border border-[#1e2d4a]/50 overflow-hidden w-full max-w-full min-w-0">
             <div dir="ltr" class="px-6 py-4 border-b border-[#1e2d4a]/60 flex items-center justify-between gap-4">
@@ -389,8 +492,8 @@
 
                     <div dir="ltr" class="flex justify-start pt-1">
                         <button type="submit"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
-                            <span>&larr;</span>
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition w-[138px]">
+                            <span class="tcmg-save-arrow">&larr;</span>
                             <span>حفظ</span>
                         </button>
                     </div>
@@ -926,4 +1029,5 @@ window.tcmgDataReload = function () {
             }
         });
     </script>
+<script>document.querySelectorAll('.tcmg-search').forEach(function(inp){var sec=inp.closest('section');var sel=sec.querySelector('.tcmg-entries');function run(){var term=inp.value.trim().toLowerCase();var limit=sel.value==='all'?Infinity:parseInt(sel.value);var shown=0;sec.querySelectorAll('tbody tr').forEach(function(r){var ok=(!term||r.textContent.toLowerCase().includes(term))&&shown<limit;r.style.display=ok?'':'none';if(ok)shown++;});}inp.addEventListener('input',run);sel.addEventListener('change',run);run();});</script>
 @endpush

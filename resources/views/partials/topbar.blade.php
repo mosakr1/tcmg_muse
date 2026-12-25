@@ -49,16 +49,29 @@
         </a>
 
         <!-- Notifications Icon with Badge -->
-        <a href="#" class="hidden sm:inline-block relative text-slate-200 hover:text-white transition" title="الإشعارات">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V4a2 2 0 10-4 0v1.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span
-                class="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#4f46e5] text-white text-[11px] font-bold flex items-center justify-center leading-none">
-                5
-            </span>
-        </a>
+        <div class="relative hidden sm:block" id="notifications-wrapper">
+            <button type="button" id="notifications-btn" class="relative text-slate-200 hover:text-white transition" title="الإشعارات" aria-haspopup="true" aria-expanded="false">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V4a2 2 0 10-4 0v1.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                @php $notifCount = \App\Support\SiteRequests::newCount(); @endphp
+                @if ($notifCount > 0)
+                <span class="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#4f46e5] text-white text-[11px] font-bold flex items-center justify-center leading-none">{{ $notifCount }}</span>
+                @endif
+            </button>
+            <div id="notifications-dropdown" class="hidden absolute mt-3 w-80 max-w-[90vw] rounded-xl bg-[#121d33] border border-[#283b61] shadow-2xl z-50 overflow-hidden" style="{{ app()->getLocale()==='en' ? 'right:0' : 'left:0' }}">
+                <div class="px-4 py-3 border-b border-[#283b61] text-sm font-bold text-white">الإشعارات الجديدة</div>
+                <div class="max-h-96 overflow-y-auto">
+                @forelse (\App\Support\SiteRequests::notifications() as $notif)
+                    <a href="{{ route('notifications.open', [$notif['type'], $notif['id']]) }}" class="block px-4 py-3 border-b border-[#1e2d4a] hover:bg-[#172440] transition">
+                        <div class="text-xs font-semibold text-white">{{ $notif['title'] }}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $notif['name'] }} · {{ $notif['date'] }}</div>
+                    </a>
+                @empty
+                    <div class="px-4 py-6 text-center text-xs text-slate-400">لا توجد إشعارات جديدة</div>
+                @endforelse
+                </div>
+            </div>
+            <script>(function(){var b=document.getElementById('notifications-btn'),d=document.getElementById('notifications-dropdown');if(!b||!d)return;b.addEventListener('click',function(e){e.stopPropagation();d.classList.toggle('hidden');b.setAttribute('aria-expanded',!d.classList.contains('hidden'));});document.addEventListener('click',function(e){if(!d.contains(e.target))d.classList.add('hidden');});})();</script>
+        </div>
 
         <!-- Branch selector: only the administrator can switch branches. Flags are image files (emoji flags show as "EG"/"SA" on Windows). -->
         @php

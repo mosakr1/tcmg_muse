@@ -39,6 +39,7 @@ class ContactController extends Controller
 
             'countries' => $countries,
             'categories' => $categories,
+            'siteSubscribers' => \App\Support\SiteRequests::byService(['الاشتراك في القائمة البريدية']),
         ]);
     }
 
@@ -131,5 +132,11 @@ class ContactController extends Controller
             'meeting_date' => ['required', 'string', 'max:50'],
         ]);
         return $this->saveRecord($request, 'meetings', $validated);
+    }
+    public function updateSubscriberStatus(Request $request, int $subscriber): RedirectResponse
+    {
+        $validated = $request->validate(['status' => ['required','in:new,active,unsubscribed']]);
+        \App\Support\SiteRequests::updateStatus($subscriber, $validated['status']);
+        return back()->with('success', 'تم تحديث حالة المشترك بنجاح.');
     }
 }

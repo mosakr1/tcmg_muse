@@ -43,13 +43,37 @@ class PublicSiteController extends Controller
     public function articles()
     {
         if (view()->exists('public.news-insights')) {
-            return $this->localized('news-insights', 'public.news-insights');
+            $lang = app()->getLocale() === 'en' ? 'en' : 'ar';
+            $db = \App\Models\Article::visibleFor($lang);
+            $data = [];
+            if ($db->isNotEmpty()) {
+                $data['dbCards'] = $db->map(fn($a) => [
+                    'link' => ($lang === 'en' ? '/en/post/' : '/post/') . $a->slug,
+                    'date' => $a->published_at?->format('Y-m-d') ?? '',
+                    'author' => 'By TCMG - RESEARCH DEPARTMENT ',
+                    'alt' => $a->title,
+                    'image' => $a->cover_image,
+                    'title' => $a->title,
+                ])->all();
+            }
+            return $this->localized('news-insights', 'public.news-insights', $data);
         }
         return view('public.articles', ['articles' => $this->getArticles()]);
     }
 
     public function article(string $slug)
     {
+        $lang = app()->getLocale() === 'en' ? 'en' : 'ar';
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('articles')) {
+                $dbArticle = \App\Models\Article::where('language', $lang)->where('slug', $slug)->first();
+                if ($dbArticle && !$dbArticle->is_visible) abort(404);
+                if ($dbArticle && $dbArticle->body_html) {
+                    return view('public.article-db', ['article' => $dbArticle]);
+                }
+            }
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) { throw $e; }
+        catch (\Throwable $e) {}
         // English-only articles (e.g. mergers-and-acquisition) have no Arabic
         // view, so check the English view before the Arabic one.
         if (app()->getLocale() === 'en' && view()->exists('public.en.post-' . $slug)) {

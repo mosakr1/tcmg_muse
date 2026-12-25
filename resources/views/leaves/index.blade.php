@@ -270,7 +270,7 @@
                         <div dir="ltr" class="flex justify-start pt-1">
                             <button type="submit"
                                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
-                                <span>&larr;</span>
+                                <span class="tcmg-save-arrow">&larr;</span>
                                 <span>حفظ</span>
                             </button>
                         </div>

@@ -32,6 +32,7 @@ class HrController extends Controller
             'hrTotal' => count($employees),
             'countries' => $countries,
             'roles' => $roles,
+            'siteApplications' => \App\Support\SiteRequests::byService(['التقديم على وظيفة','طلب تدريب']),
         ]);
     }
 
@@ -78,5 +79,11 @@ class HrController extends Controller
         ]);
 
         return $this->saveRecord($request, 'hr', $validated);
+    }
+    public function updateApplicationStatus(Request $request, int $application)
+    {
+        $validated = $request->validate(['status' => ['required','in:new,reviewing,interview,accepted,rejected']]);
+        \App\Support\SiteRequests::updateStatus($application, $validated['status']);
+        return back()->with('success', 'تم تحديث حالة الطلب بنجاح.');
     }
 }

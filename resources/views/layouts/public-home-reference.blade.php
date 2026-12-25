@@ -463,7 +463,7 @@ document.querySelectorAll('[data-href]').forEach(function(el){el.addEventListene
 </script>
 <!-- tcmg-restored -->
 <style>
-.tcmg-toast{position:fixed;right:31px;bottom:36px;width:312px;height:64px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;align-items:center;gap:10px;padding:0 16px;z-index:99999;overflow:hidden;font-family:'janna reg',sans-serif;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.tcmg-toast{position:fixed;right:31px;bottom:36px;width:312px;height:64px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;align-items:center;gap:10px;padding:0 16px;z-index:2147483647;overflow:hidden;font-family:'janna reg',sans-serif;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
 .tcmg-toast.show{opacity:1;transform:translateY(0)}
 .tcmg-toast .tcmg-toast-icon{width:22px;height:22px;border-radius:50%;background:#03C107;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
 .tcmg-toast .tcmg-toast-icon svg{width:12px;height:12px;display:block}
@@ -711,9 +711,9 @@ html::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#0d152c}
 <style>[class*='options']>*:hover,[class*='Options']>*:hover,[role='option']:hover,[role='listbox']>*:hover,.tcmg-option:hover{background:#e8edf5!important;cursor:pointer}select option:hover{background:#eef2f7}</style><script>(function(){var EN=document.documentElement.lang==='en';function msg(el,text){var e=el.parentElement.querySelector('.tcmg-field-error');if(!e){e=document.createElement('div');e.className='tcmg-field-error';e.style.cssText='position:absolute;top:100%;left:0;right:0;color:#d92d20;font-size:13px;line-height:1.3;margin-top:2px;text-align:center;pointer-events:none';el.parentElement.style.position='relative';el.parentElement.appendChild(e);}e.textContent=text||'';el.style.borderColor=text?'#d92d20':'';return !text;}
 function check(el){var v=(el.value||'').trim(),n=el.name||'';if(!v)return msg(el,'');
 if(/name/.test(n)&&!/^\S+\s+\S+/.test(v))return msg(el,EN?'Enter first and last name':'اكتب الاسم الأول واسم العائلة');
-if(n==='phone'&&!/^(?:01\d{9}|\+\d{10,14})$/.test(v.replace(/[\s-]/g,'')))return msg(el,EN?'Enter a valid phone number, e.g. 01012345678 or +966501234567':'اكتب رقم هاتف صحيح، مثل 01012345678 أو +966501234567');
+if(n==='phone'&&!/^(?:01\d{9}|0\d{8,9}|\+\d{10,14})$/.test(v.replace(/[\s-]/g,'')))return msg(el,EN?'Enter a valid phone number, e.g. 01012345678 or +966501234567':'اكتب رقم هاتف صحيح، مثل 01012345678 أو +966501234567');
 if(n==='email'&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v))return msg(el,EN?'Invalid email address':'البريد الإلكتروني غير صحيح');
 return msg(el,'');}
-document.addEventListener('submit',function(e){var f=e.target;if(!f.querySelector)return;var bad=false;f.querySelectorAll('input[name*="name"],input[name="phone"],input[name="email"]').forEach(function(el){if(el.value.trim()&&!check(el))bad=true;});if(bad){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('blur',function(e){if(e.target&&/name|phone|email/.test(e.target.name||''))check(e.target);},true);
+document.addEventListener('submit',function(e){var f=e.target;if(!f.querySelector||!f.closest('#contact'))return;var bad=false;f.querySelectorAll('input[name="name"],input[name="phone"],input[name="email"]').forEach(function(el){if(el.value.trim()&&!check(el))bad=true;});if(bad){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('blur',function(e){if(e.target&&e.target.closest&&e.target.closest('#contact')&&['name','phone','email'].includes(e.target.name||''))check(e.target);},true);
 document.addEventListener('input',function(e){if(e.target&&e.target.style)e.target.style.borderColor='';},true);})();</script></body></html>

@@ -143,7 +143,11 @@
             border-bottom: 1.6px solid #ffffff;
             transform: rotate(-45deg) translateY(-0.5px);
         }
-    </style>
+    html[dir="ltr"] .tcmg-save-arrow{display:inline-block;transform:scaleX(-1)}
+#tcmg-sidebar-shell a{padding-top:.62rem!important;padding-bottom:.62rem!important}
+#tcmg-sidebar-shell{height:100dvh}
+@media (max-height:820px){#tcmg-sidebar-shell a{padding-top:.28rem!important;padding-bottom:.28rem!important;font-size:.82rem!important}}
+</style>
 
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/tcmg-type.css') }}">
@@ -840,6 +844,8 @@
     @auth
         @include('partials.profile-modals')
     @endauth
+<style>tr.tcmg-notif-target{outline:2px solid #9a6b2f;outline-offset:-2px;background:rgba(154,107,47,.18)!important;transition:background 1s}</style>
+<script>window.addEventListener('load',function(){if(!location.hash)return;var el=document.querySelector(location.hash);if(!el)return;el.style.display='';el.classList.add('tcmg-notif-target');setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'});},150);setTimeout(function(){el.classList.remove('tcmg-notif-target');},2000);});</script>
 </body>
 
 </html>

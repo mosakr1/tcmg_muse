@@ -303,7 +303,7 @@ class PaymentController extends Controller
         $info = $flow['information'];
         $totals = BookingCatalog::totals($flow['service']);
         $receipt = $request->hasFile('receipt')
-            ? $request->file('receipt')->store('receipts', 'public')
+            ? $request->file('receipt')->store('receipts', 'local')
             : null;
 
         $booking = [
@@ -335,6 +335,7 @@ class PaymentController extends Controller
             'company_name' => $info['company_name'] ?? null,
             'company_category' => $info['company_category'] ?? null,
             'whatsapp_notifications' => $info['whatsapp_notifications'] ?? false,
+            'locale' => app()->getLocale(),
             'consultation_at' => ! empty($info['consultation_at'])
                 ? date('Y-m-d H:i:s', strtotime($info['consultation_at']))
                 : null,
@@ -366,7 +367,10 @@ class PaymentController extends Controller
         ];
         SiteForms::notify('contact@tcmglaw.com', 'حجز استشارة جديد - TCMG', $lines, $booking['email'] ?: null, $booking['name']);
         if (! empty($booking['email'])) {
-            SiteForms::notify($booking['email'], __('booking.msg_booking_success'), $lines);
+            $clientLines = app()->getLocale() === 'en'
+                ? ['Your booking has been received.', 'Booking: #'.$id, 'Service: '.$booking['service'], 'Lawyer: '.$booking['lawyer'], 'Appointment: '.($info['consultation_at'] ?? '-'), 'Total: '.$booking['total']]
+                : ['تم استلام حجزك بنجاح.', 'رقم الحجز: #'.$id, 'الخدمة: '.$booking['service'], 'المحامي: '.$booking['lawyer'], 'الموعد: '.($info['consultation_at'] ?? '-'), 'الإجمالي: '.$booking['total']];
+            SiteForms::notify($booking['email'], __('booking.msg_booking_success'), $clientLines);
         }
         $flow['booking_id'] = $id;
         $flow['current_step'] = $finalStep;

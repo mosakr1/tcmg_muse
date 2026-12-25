@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CaseController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CmsArticleController;
+use App\Http\Controllers\CmsLawyerController;
+use App\Http\Controllers\CmsPriceController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CourtController;
@@ -11,6 +14,7 @@ use App\Http\Controllers\HrController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\SocialAuthController;
@@ -104,12 +108,18 @@ Route::middleware(['auth', 'role.selected', 'user.settings'])->group(function ()
         return redirect()->back();
     })->name('branch.switch');
 
+    Route::get('/notifications/{type}/{id}', function (string $type, int $id) {
+        $url = \App\Support\SiteRequests::markSeen($type, $id);
+        abort_unless($url, 404);
+        return redirect($url);
+    })->name('notifications.open');
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('module.permission:dashboard')->name('dashboard');
 
     Route::prefix('contacts')->name('contacts.')->middleware('module.permission:contact')->group(function () {
         Route::get('/', [ContactController::class, 'index'])->name('index');
         Route::post('/', [ContactController::class, 'storeContact'])->name('store');
         Route::post('/promotions', [ContactController::class, 'storePromotion'])->name('promotions.store');
+        Route::post('/subscribers/{subscriber}/status', [ContactController::class, 'updateSubscriberStatus'])->name('subscribers.status');
         Route::put('/promotions/{record}', [ContactController::class, 'updatePromotion'])->name('promotions.update');
         Route::delete('/promotions/{record}', [ContactController::class, 'destroyPromotion'])->name('promotions.destroy');
         Route::post('/meetings', [ContactController::class, 'storeMeeting'])->name('meetings.store');
@@ -121,6 +131,7 @@ Route::middleware(['auth', 'role.selected', 'user.settings'])->group(function ()
 
     Route::prefix('clients')->name('clients.')->middleware('module.permission:clients')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
+        Route::get('/{user}/history', [ClientController::class, 'history'])->whereNumber('user')->name('history');
         Route::post('/', [ClientController::class, 'store'])->name('store');
         Route::put('/{record}', [ClientController::class, 'update'])->name('update');
         Route::delete('/{record}', [ClientController::class, 'destroy'])->name('destroy');
@@ -151,6 +162,8 @@ Route::middleware(['auth', 'role.selected', 'user.settings'])->group(function ()
     Route::prefix('hr')->name('hr.')->middleware('module.permission:hr')->group(function () {
         Route::get('/', [HrController::class, 'index'])->name('index');
         Route::post('/', [HrController::class, 'store'])->name('store');
+        Route::post('/applications/{application}/status', [HrController::class, 'updateApplicationStatus'])->name('applications.status');
+        Route::get('/applications/{application}/cv', [PrivateFileController::class, 'cv'])->name('applications.cv');
         Route::put('/{record}', [HrController::class, 'update'])->name('update');
         Route::delete('/{record}', [HrController::class, 'destroy'])->name('destroy');
     });
@@ -184,6 +197,33 @@ Route::middleware(['auth', 'role.selected', 'user.settings'])->group(function ()
         Route::post('/', [ConsultationController::class, 'store'])->name('store');
         Route::put('/{record}', [ConsultationController::class, 'update'])->name('update');
         Route::delete('/{record}', [ConsultationController::class, 'destroy'])->name('destroy');
+        Route::post('/bookings/{booking}/status', [ConsultationController::class, 'updateBookingStatus'])->name('bookings.status');
+        Route::get('/bookings/{booking}/receipt', [PrivateFileController::class, 'receipt'])->name('bookings.receipt');
+        Route::post('/business-registrations/{registration}/status', [ConsultationController::class, 'updateBusinessStatus'])->name('business.status');
+        Route::post('/requests/{id}/status', [ConsultationController::class, 'updateRequestStatus'])->name('requests.status');
+        Route::post('/convert/{type}/{id}/{target}', [ConsultationController::class, 'convert'])->name('convert');
+    });
+
+
+    Route::prefix('cms/lawyers')->name('cms.lawyers.')->middleware('module.permission:content')->group(function () {
+        Route::get('/', [CmsLawyerController::class, 'index'])->name('index');
+        Route::post('/', [CmsLawyerController::class, 'store'])->name('store');
+        Route::put('/{lawyer}', [CmsLawyerController::class, 'update'])->name('update');
+        Route::delete('/{lawyer}', [CmsLawyerController::class, 'destroy'])->name('destroy');
+        Route::post('/{lawyer}/move/{direction}', [CmsLawyerController::class, 'move'])->whereIn('direction', ['up', 'down'])->name('move');
+    });
+
+    Route::prefix('cms/articles')->name('cms.articles.')->middleware('module.permission:content')->group(function () {
+        Route::get('/', [CmsArticleController::class, 'index'])->name('index');
+        Route::post('/', [CmsArticleController::class, 'store'])->name('store');
+        Route::put('/{article}', [CmsArticleController::class, 'update'])->name('update');
+        Route::delete('/{article}', [CmsArticleController::class, 'destroy'])->name('destroy');
+        Route::post('/{article}/move/{direction}', [CmsArticleController::class, 'move'])->whereIn('direction', ['up', 'down'])->name('move');
+    });
+
+    Route::prefix('cms/prices')->name('cms.prices.')->middleware('module.permission:content')->group(function () {
+        Route::get('/', [CmsPriceController::class, 'index'])->name('index');
+        Route::post('/', [CmsPriceController::class, 'update'])->name('update');
     });
 
     Route::prefix('system')->name('system.')->middleware('module.permission:system')->group(function () {

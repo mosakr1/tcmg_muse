@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class PermissionController extends Controller
 {
-    private const MODULES = ['dashboard', 'contact', 'clients', 'cases', 'courts', 'tasks', 'hr', 'leaves', 'permissions', 'consultations', 'system', 'leaves_request', 'leaves_management'];
+    private const MODULES = ['dashboard', 'contact', 'clients', 'cases', 'courts', 'tasks', 'hr', 'leaves', 'permissions', 'consultations', 'content', 'system', 'leaves_request', 'leaves_management'];
     private const ROLE_MAP = [
         'محامي' => 'lawyer', 'مستشار قانوني' => 'legal_consultant', 'موظف إداري' => 'admin_staff',
         'محاسب' => 'accountant', 'سكرتارية' => 'secretary',
@@ -55,7 +55,7 @@ class PermissionController extends Controller
                 ['key'=>'dashboard','label'=>'الصفحة الرئيسية'], ['key'=>'contact','label'=>'الاتصال'],
                 ['key'=>'clients','label'=>'العملاء'], ['key'=>'cases','label'=>'القضايا'], ['key'=>'courts','label'=>'المحكمة'],
                 ['key'=>'tasks','label'=>'المهام و الأعمال'], ['key'=>'hr','label'=>'الموارد البشرية'], ['key'=>'leaves_request','label'=>'طلب الإجازة ومتابعة طلباتي'], ['key'=>'leaves_management','label'=>'إدارة الإجازات (مراجعة وموافقة/رفض)'],
-                ['key'=>'permissions','label'=>'صلاحيات الدخول'], ['key'=>'consultations','label'=>'الاستشارات القانونية'], ['key'=>'system','label'=>'النظام'],
+                ['key'=>'permissions','label'=>'صلاحيات الدخول'], ['key'=>'consultations','label'=>'الاستشارات القانونية'], ['key'=>'content','label'=>'محتوى الموقع'], ['key'=>'system','label'=>'النظام'],
             ],
         ]);
     }

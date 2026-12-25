@@ -95,7 +95,7 @@
                                     <button type="submit"
                                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-xs font-semibold transition">
                                         <span>حفظ</span>
-                                        <span>&larr;</span>
+                                        <span class="tcmg-save-arrow">&larr;</span>
                                     </button>
                                 </div>
                             </form>
@@ -127,7 +127,7 @@
                                 <button type="button" id="tcmgSystemAvatarBtn"
                                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-xs font-semibold transition">
                                     <span>تغيير الصورة الشخصية</span>
-                                    <span>&larr;</span>
+                                    <span class="tcmg-save-arrow">&larr;</span>
                                 </button>
                             </div>
                         </div>
@@ -180,7 +180,7 @@
                                     <button type="submit"
                                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-xs font-semibold transition">
                                         <span>حفظ</span>
-                                        <span>&larr;</span>
+                                        <span class="tcmg-save-arrow">&larr;</span>
                                     </button>
                                 </div>
                             </form>
@@ -230,7 +230,7 @@
                                     <button type="submit"
                                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-xs font-semibold transition">
                                         <span>حفظ</span>
-                                        <span>&larr;</span>
+                                        <span class="tcmg-save-arrow">&larr;</span>
                                     </button>
                                 </div>
                             </form>
@@ -284,7 +284,7 @@
                                     <button type="submit"
                                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-xs font-semibold transition">
                                         <span>حفظ</span>
-                                        <span>&larr;</span>
+                                        <span class="tcmg-save-arrow">&larr;</span>
                                     </button>
                                 </div>
                             </form>

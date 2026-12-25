@@ -170,7 +170,7 @@
                                         <div class="flex items-center justify-start gap-2">
                                             <input type="checkbox" class="tcmg-checkbox client-row-checkbox"
                                                 value="{{ $clientId }}">
-                                            <span class="col-name">{{ $client['name'] ?? '' }}</span>
+                                            @if(str_starts_with((string)$clientId,'user-'))<a class="col-name text-sky-300 hover:underline" href="{{ route('clients.history', (int) substr((string)$clientId,5)) }}" title="سجل العميل">{{ $client['name'] ?? '' }}</a>@else<span class="col-name">{{ $client['name'] ?? '' }}</span>@endif
                                         </div>
                                     </td>
                                     <td class="py-3 px-2.5 text-center w-24 min-w-[96px] col-country">
@@ -320,7 +320,7 @@
                     <button type="submit"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#172440] hover:bg-[#1e2d4a] border border-[#283b61] text-white text-sm font-semibold transition">
                         <span>حفظ</span>
-                        <span>&larr;</span>
+                        <span class="tcmg-save-arrow">&larr;</span>
                     </button>
                 </div>
             </form>
