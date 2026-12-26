@@ -13,7 +13,7 @@
   <section class="page_hero__XqF8Q text-center"><h1>{{ __('sectors.h1') }}</h1></section>
   <section class="page_services__D_sgO" style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px;padding:60px 0 80px">
     @foreach(__('sectors.items') as $sector)
-      <div class="page_service__xGUqP"><span>{{ $sector }}</span><a href="mailto:Corporate@tcmglaw.com">{{ __('sectors.contact') }}<img alt="Arrow Left" loading="lazy" width="20" height="20" style="margin-left:8px;margin-right:0" src="{{ asset('site-reference/arrow-left.svg') }}"></a></div>
+      <div class="page_service__xGUqP" id="sector-{{ $loop->iteration }}" style="scroll-margin-top:110px"><span>{{ $sector }}</span><a href="mailto:Corporate@tcmglaw.com">{{ __('sectors.contact') }}<img alt="Arrow Left" loading="lazy" width="20" height="20" style="margin-left:8px;margin-right:0" src="{{ asset('site-reference/arrow-left.svg') }}"></a></div>
     @endforeach
   </section>
 </main>

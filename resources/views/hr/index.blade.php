@@ -429,8 +429,8 @@
                             @forelse (($siteApplications ?? []) as $app)
                                 <tr id="request-{{ $app->id }}" data-site-row="applications" class="border-b border-[#1e2d4a]/60 text-slate-200 align-top">
                                     <td class="py-3 px-2.5 break-words">{{ $app->created_at }}</td>
-                                    <td class="py-3 px-2.5 break-words">{{ $app->name }}<br><span class="text-slate-400">{{ $app->service }}</span></td>
-                                    <td class="py-3 px-2.5 break-words">{{ $app->fields['الوظيفة'] ?? '-' }}<br><span class="text-slate-400">{{ $app->fields['المكتب'] ?? '' }}</span></td>
+                                    <td class="py-3 px-2.5 break-words">{{ $app->name }}<br><span class="text-slate-400">{{ \App\Support\DisplayValue::label($app->service) }}</span></td>
+                                    <td class="py-3 px-2.5 break-words">{{ \App\Support\DisplayValue::label($app->fields['الوظيفة'] ?? '-') }}<br><span class="text-slate-400">{{ \App\Support\DisplayValue::label($app->fields['المكتب'] ?? '') }}</span></td>
                                     <td class="py-3 px-2.5 break-words">{{ $app->phone }}<br>{{ $app->email }}</td>
                                     <td class="py-3 px-2.5 break-words">@if(!empty($app->fields['cv_path']))<a class="text-sky-300 hover:underline" href="{{ route('hr.applications.cv', $app->id) }}" target="_blank" rel="noopener">عرض</a> <span class="text-slate-500">|</span> <a class="text-sky-300 hover:underline" href="{{ route('hr.applications.cv', [$app->id, 'download' => 1]) }}">تحميل</a>@else لا توجد سيرة ذاتية @endif</td>
                                     <td class="py-3 px-2.5">

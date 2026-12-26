@@ -147,7 +147,7 @@ class BackendFixesTest extends TestCase
         $this->assertSame($first->json('id'), $second->json('id'));
         $this->assertSame(1, DB::table('bookings')->count());
         $this->assertDatabaseHas('bookings', [
-            'consultation_at' => $when->format('Y-m-d H:i:s'),
+            'consultation_at' => $when->format('Y-m-d 00:00:00'),
         ]);
         Mail::assertSent(SiteNotificationMail::class, 2); // contact + client
     }

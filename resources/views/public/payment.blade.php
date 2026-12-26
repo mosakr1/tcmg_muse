@@ -10,7 +10,7 @@
   $paymentStep = $clientType === 'company' ? 4 : 5;
   $isEn = app()->getLocale() === 'en';
   $enPrefix = $isEn ? 'en.' : '';
-  $specialtyLabel = collect($specialties)->firstWhere('title', $flow['specialty'] ?? null)['title_label'] ?? ($flow['specialty'] ?? '');
+  $specialtyLabel = \App\Support\BookingCatalog::specialtyLabel($flow['specialty'] ?? null);
 @endphp
 <main class="booking-wrap {{ $clientType === 'individual' && $step === 2 ? 'is-specialty-step' : '' }} {{ $step === $lawyerStep ? 'is-lawyer-step' : '' }}" dir="{{ $isEn ? 'ltr' : 'rtl' }}" lang="{{ app()->getLocale() }}">
   <div class="booking-inner">
@@ -89,7 +89,7 @@
       <section class="booking-pane" data-pane="2" @if($step !== 2) hidden @endif>
         <div class="booking-specialties">
           @foreach($specialties as $specialty)
-            <button type="button" class="booking-specialty {{ ($flow['specialty'] ?? null) === $specialty['title'] ? 'is-selected' : '' }}" data-specialty="{{ $specialty['title'] }}" data-specialty-label="{{ $specialty['title_label'] }}">
+            <button type="button" class="booking-specialty {{ \App\Support\BookingCatalog::normalizeSpecialty($flow['specialty'] ?? null) === $specialty['key'] ? 'is-selected' : '' }}" data-specialty="{{ $specialty['key'] }}" data-specialty-label="{{ $specialty['title_label'] }}">
               <h2>{{ $specialty['title_label'] }}</h2>
               <span class="booking-specialty-desc"><span class="booking-radio" aria-hidden="true"></span><span>{{ $specialty['desc_label'] }}</span></span>
               <span class="booking-book-now"><span>{{ __('booking.book_now') }}</span><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></span>
@@ -148,7 +148,7 @@
             <span class="page_label__vuoWt" id="bookingClientCategoryLabel">{{ __('booking.client_category_label') }}</span>
             <div class="booking-sector-control booking-client-category-control">
               <button class="page_heading__OXF6h booking-sector-button booking-client-category-button" id="bookingClientCategoryButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="bookingClientCategoryOptions" aria-labelledby="bookingClientCategoryLabel bookingClientCategoryValue"><h3 class="{{ $selectedClientCategory ? '' : 'is-placeholder' }}" id="bookingClientCategoryValue">{{ $selectedClientCategory ?: __('booking.client_category') }}</h3><img alt="" width="24" height="24" src="{{ asset('assets/icons/form/mdi_arrow-down-drop.svg') }}"></button>
-              <ul class="page_options__UpTYM booking-sector-options booking-client-category-options" id="bookingClientCategoryOptions" role="listbox" aria-labelledby="bookingClientCategoryLabel" hidden>@foreach([['أفراد', __('booking.category_individual')], ['مؤسسات وشركات', __('booking.category_company')]] as [$category, $categoryLabel])<li id="booking_client_category_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="{{ $selectedClientCategory === $category ? 'true' : 'false' }}" data-value="{{ $category }}">{{ $categoryLabel }}</li>@endforeach</ul>
+              <ul class="page_options__UpTYM booking-sector-options booking-client-category-options" id="bookingClientCategoryOptions" role="listbox" aria-labelledby="bookingClientCategoryLabel" hidden>@foreach([['individual', __('booking.category_individual')], ['company', __('booking.category_company')]] as [$category, $categoryLabel])<li id="booking_client_category_option_{{ $loop->index }}" role="option" tabindex="-1" aria-selected="{{ $selectedClientCategory === $category ? 'true' : 'false' }}" data-value="{{ $category }}">{{ $categoryLabel }}</li>@endforeach</ul>
             </div>
             <input id="bookingClientCategory" name="client_category" type="hidden" value="{{ $selectedClientCategory }}">
             <div class="booking-error" data-error-for="client_category"></div>
@@ -202,7 +202,6 @@
             <span>{{ __('booking.agree_prefix') }} <a href="{{ url(($isEn ? '/en' : '').'/privacy-policy') }}">{{ __('booking.privacy_policy') }}</a> {{ __('booking.and') }} <a href="{{ url(($isEn ? '/en' : '').'/cookies') }}">{{ __('booking.terms_of_service') }}</a></span>
           </label></div>
           <div class="booking-error" id="bookingTermsError"></div>
-          <div class="booking-success" id="bookingPaymentSuccess" role="status"></div>
           <div class="booking-form-error" id="bookingPaymentError" role="alert"></div>
         </div>
         @include('public.partials.booking-summary')
@@ -231,7 +230,6 @@
     </label>
     <div class="booking-error" id="bookingReceiptError"></div>
     <button type="button" id="bookingReceiptNext">{{ __('booking.continue') }}<img alt="" width="24" height="24" src="{{ asset('assets/icons/form/arrow-left-white.png') }}"></button>
-    <div class="booking-success" id="bookingReceiptSuccess" role="status"></div>
   </div>
 </div>
 
@@ -328,8 +326,14 @@
     if (terms) terms.checked = terms.defaultChecked;
   }
 
-  function render(step) {
-    if (step < currentStep) clearBookingFieldsFromStep(step);
+  /* كل خطوة ليها حالة في تاريخ المتصفح زي الأصلي: زرار الرجوع بيرجع
+     خطوة لورا والتقديم بيرجعها، والبيانات المكتوبة بتفضل زي ما هي.
+     التنقل جوه الصفحة (زرار الرجوع بتاع الخطوات) بيضيف حالة جديدة،
+     والرجوع/التقديم بتاع المتصفح بيقرأ الحالة من غير ما يضيف ولا يمسح */
+  function render(step, opts) {
+    opts = opts || {};
+    var prevStep = currentStep;
+    if (step < currentStep && !opts.preserve) clearBookingFieldsFromStep(step);
     var specialtyInput = document.getElementById('bookingSpecialty');
     var selectedSpecialty = document.querySelector('[data-specialty].is-selected');
     if (specialtyInput && !specialtyInput.value && selectedSpecialty) {
@@ -356,7 +360,14 @@
     url.searchParams.set('service', config.service);
     url.searchParams.set('client_type', config.clientType);
     url.searchParams.set('step', String(step));
-    history.replaceState(null, '', url.toString());
+    var state = { tcmgBooking: 1, step: step };
+    if (opts.fromHistory) {
+      /* الرجوع/التقديم: العنوان والحالة موجودين أصلًا في التاريخ */
+    } else if (opts.replace || step === prevStep) {
+      history.replaceState(state, '', url.toString());
+    } else {
+      history.pushState(state, '', url.toString());
+    }
     saveLocal();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -551,7 +562,7 @@
     error.classList.remove('is-visible');
     setBusy(button, true);
     try {
-      var result = await post(config.urls.lawyer, jsonBody({ lawyer: @json($lawyer['name']) }));
+      var result = await post(config.urls.lawyer, jsonBody({ lawyer: @json($lawyer['key']) }));
       if (!result.ok) {
         error.textContent = result.data.message || @json(__('booking.msg_continue_fail'));
         error.classList.add('is-visible');
@@ -753,11 +764,8 @@
     var button = event.currentTarget;
     var input = document.getElementById('bookingReceipt');
     var error = document.getElementById('bookingReceiptError');
-    var success = document.getElementById('bookingReceiptSuccess');
     error.textContent = '';
     error.classList.remove('is-visible');
-    success.textContent = '';
-    success.classList.remove('is-visible');
     if (!input.files || !input.files[0]) {
       error.textContent = @json(__('booking.msg_receipt_required'));
       error.classList.add('is-visible');
@@ -777,11 +785,7 @@
         error.classList.add('is-visible');
         return;
       }
-      success.textContent = result.data.message;
-      success.classList.add('is-visible');
-      var paymentSuccess = document.getElementById('bookingPaymentSuccess');
-      paymentSuccess.textContent = result.data.message;
-      paymentSuccess.classList.add('is-visible');
+      window.location.href = result.data.redirect_url;
     } catch (e) {
       error.textContent = @json(__('booking.msg_conn_error'));
       error.classList.add('is-visible');
@@ -790,10 +794,32 @@
     }
   });
 
+  function stepFromHistory(event) {
+    var state = event ? event.state : window.history.state;
+    if (state && state.tcmgBooking) return Number(state.step) || 1;
+    var step = Number(new URL(window.location.href).searchParams.get('step'));
+    return step >= 1 ? step : 1;
+  }
+  function onPaymentPage() {
+    return /(^|\/)payment$/.test(window.location.pathname.replace(/\/+$/, ''));
+  }
+  window.addEventListener('popstate', function (event) {
+    /* لو الرجوع خرج من صفحة الحجز لصفحة تانية، التنقل العام هو المسؤول */
+    if (!onPaymentPage()) return;
+    if (event.state && event.state.tcmgNav) return;
+    if (!document.getElementById('bookingTitle')) { window.location.reload(); return; }
+    render(stepFromHistory(event), { fromHistory: true, preserve: true });
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      /* رجوع من كاش المتصفح: نفس الخطوة والبيانات زي ما اتسابت */
+      if (onPaymentPage()) render(stepFromHistory(null), { fromHistory: true, preserve: true });
+    } else {
+      clearBookingFields(document);
+    }
+  });
   clearBookingFields(document);
-  window.addEventListener('pageshow', function () { clearBookingFields(document); });
-  window.addEventListener('popstate', function () { clearBookingFields(document); });
-  render(currentStep);
+  render(currentStep, { replace: true });
 })();
 </script>
 @endsection

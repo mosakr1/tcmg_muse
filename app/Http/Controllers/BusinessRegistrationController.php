@@ -106,6 +106,9 @@ class BusinessRegistrationController extends Controller
 
         $id = DB::table('business_registrations')->insertGetId($record);
 
+        // The requester is registered in Clients only once the team accepts
+        // and starts handling the request (see ConsultationController).
+
         $lines = [
             "طلب تسجيل أعمال جديد #{$id}",
             'الشركة: '.$record['company_name'],

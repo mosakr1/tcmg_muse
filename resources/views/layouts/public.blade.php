@@ -218,6 +218,9 @@ document.addEventListener('DOMContentLoaded',function(){
 
 // inline bar search: the field takes the links' place, the magnifier turns into the X
  (function(){
+  /* instant nav re-runs page scripts; a second copy would toggle the
+     search open+closed on one click, so bind this only once */
+  if(window.__tcmgBarSearchInit) return; window.__tcmgBarSearchInit=1;
   var bar=null,wrap=null,btnEl=null,normalIcon='',wrapBar=null;
   var closeIcon='<img src="/images/menu/close.svg" alt="" width="26" height="26">';
   function ensure(){
@@ -226,6 +229,8 @@ document.addEventListener('DOMContentLoaded',function(){
    var host=bar.querySelector('.Nav_menu__wS9Y3')||bar.querySelector('.navlinks');
    if(!host) return false;
    if(!wrap||!wrap.isConnected){
+    wrap=host.querySelector('.tcmg-searchwrap');
+    if(wrap) return true;
     wrap=document.createElement('div');
     wrap.className='tcmg-searchwrap';
     wrap.innerHTML='<div class="tcmg-search"><img class="tcmg-search-ico" src="/images/menu/searchwhite.svg" alt=""><input type="text" name="search" placeholder="كيف يمكننا مساعدتك ؟" aria-label="بحث"></div>';

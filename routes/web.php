@@ -17,6 +17,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\PublicSearchController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\PublicConsultationController;
 use App\Http\Controllers\PaymentController;
@@ -46,12 +47,15 @@ $registerPublicRoutes = function () {
     Route::post('/payment/step/lawyer', [PaymentController::class, 'lawyer'])->name('public.payment.step.lawyer');
     Route::post('/payment/step/information', [PaymentController::class, 'information'])->middleware('throttle:20,1')->name('public.payment.step.information');
     Route::get('/payment/checkout', [PaymentController::class, 'checkout'])->name('public.payment.checkout');
+    Route::get('/payment/confirmation', [PaymentController::class, 'confirmation'])->name('public.payment.confirmation');
+    Route::get('/payment/confirmation/download', [PaymentController::class, 'downloadConfirmation'])->name('public.payment.confirmation.download');
     Route::post('/payment/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1')->name('public.payment.confirm');
     Route::get('/signup', [BookingAuthController::class, 'showSignup'])->name('signup');
     Route::post('/signup', [BookingAuthController::class, 'signup'])->middleware('throttle:10,1')->name('signup.store');
     Route::get('/password-reset', [BookingAuthController::class, 'showPasswordReset'])->name('password.reset');
     Route::post('/password-reset/code', [BookingAuthController::class, 'sendResetCode'])->middleware('throttle:5,1')->name('password.reset.code');
     Route::post('/password-reset/reset', [BookingAuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset.update');
+    Route::get('/site-search', [PublicSearchController::class, 'indexPage'])->name('public.search');
     Route::get('/news-insights', [PublicSiteController::class, 'articles'])->name('public.articles');
     Route::get('/post/{slug}', [PublicSiteController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('public.article');
     Route::get('/sitemap.xml', function () {

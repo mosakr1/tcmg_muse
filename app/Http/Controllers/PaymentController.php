@@ -8,6 +8,7 @@ use App\Support\SiteForms;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -137,17 +138,17 @@ class PaymentController extends Controller
         }
 
         $data = $request->validate([
-            'specialty' => ['required', Rule::in(array_column(BookingCatalog::SPECIALTIES, 'title'))],
+            'specialty' => ['required', Rule::in(array_merge(array_column(BookingCatalog::SPECIALTIES, 'key'), array_column(BookingCatalog::SPECIALTIES, 'title')))],
         ], [
             'specialty.required' => __('booking.msg_specialty_required'),
             'specialty.in' => __('booking.msg_specialty_invalid'),
         ]);
 
-        $flow['specialty'] = $data['specialty'];
+        $flow['specialty'] = BookingCatalog::normalizeSpecialty($data['specialty']);
         $flow['current_step'] = 3;
         $this->saveFlow($request, $flow);
 
-        return response()->json(['ok' => true, 'next_step' => 3, 'specialty' => $data['specialty']]);
+        return response()->json(['ok' => true, 'next_step' => 3, 'specialty' => $flow['specialty']]);
     }
 
     public function lawyer(Request $request): JsonResponse
@@ -163,10 +164,10 @@ class PaymentController extends Controller
         }
 
         $data = $request->validate([
-            'lawyer' => ['nullable', Rule::in([BookingCatalog::lawyer($flow['service'])['name']])],
+            'lawyer' => ['nullable', Rule::in([BookingCatalog::LAWYER_KEY, BookingCatalog::lawyer($flow['service'])['name'], __('booking.lawyer_name', [], 'en')])],
         ]);
 
-        $flow['lawyer'] = $data['lawyer'] ?? BookingCatalog::lawyer($flow['service'])['name'];
+        $flow['lawyer'] = BookingCatalog::normalizeLawyer($data['lawyer'] ?? null);
         $next = $isCompany ? 3 : 4;
         $flow['current_step'] = $next;
         $this->saveFlow($request, $flow);
@@ -201,7 +202,7 @@ class PaymentController extends Controller
             'topic.min' => __('booking.msg_topic_min'),
         ];
 
-            $rules['client_category'] = ['required', Rule::in(SiteForms::clientCategoryInputs())];
+            $rules['client_category'] = ['required', Rule::in(array_merge(['individual', 'company'], SiteForms::clientCategoryInputs()))];
             $rules['newsletter'] = ['nullable', 'boolean'];
             $messages['client_category.required'] = __('booking.msg_category_required');
             $messages['client_category.in'] = __('booking.msg_category_required');
@@ -220,7 +221,7 @@ class PaymentController extends Controller
             'topic' => trim($data['topic']),
             'company_name' => null,
             'company_category' => null,
-            'client_category' => SiteForms::normalizeClientCategory($data['client_category']),
+            'client_category' => BookingCatalog::normalizeClientCategory($data['client_category']),
             'newsletter' => $request->boolean('newsletter'),
             'consultation_at' => $data['consultation_at'] ?? null,
             'whatsapp_notifications' => false,
@@ -253,6 +254,54 @@ class PaymentController extends Controller
             'total' => BookingCatalog::totals($flow['service'])['total'],
             'applePayTimeout' => (int) env('APPLE_PAY_CODE_TIMEOUT', 300),
         ]);
+    }
+
+
+    public function confirmation(Request $request): View|RedirectResponse
+    {
+        $data = $this->confirmationData($request);
+        if (! $data) {
+            return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment');
+        }
+        return view('public.booking-confirmation', $data);
+    }
+
+    public function downloadConfirmation(Request $request): Response|RedirectResponse
+    {
+        $data = $this->confirmationData($request);
+        if (! $data) {
+            return redirect()->route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment');
+        }
+        $filename = preg_replace('/[^A-Za-z0-9_-]/', '-', $data['reference']).'.html';
+        return response()->view('public.booking-confirmation-download', $data)
+            ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
+    }
+
+    private function confirmationData(Request $request): ?array
+    {
+        $flow = $this->flow($request);
+        $bookingId = $flow['booking_id'] ?? null;
+        $booking = $bookingId ? DB::table('bookings')->where('id', $bookingId)->first() : null;
+        if (!$booking) {
+            return null;
+        }
+        $locale = app()->getLocale();
+        $serviceKey = BookingCatalog::serviceKey($booking->service ?? null, $booking->service_key ?? null) ?? $flow['service'];
+        return [
+            'booking' => $booking,
+            'reference' => $booking->reference ?? ('#'.$booking->id),
+            'service' => $serviceKey,
+            'serviceLabel' => BookingCatalog::serviceLabel($booking->service ?? null, $locale, $booking->service_key ?? null),
+            'clientTypeLabel' => BookingCatalog::clientTypeLabel($booking->client_type ?? null, $locale),
+            'specialtyLabel' => BookingCatalog::specialtyLabel($booking->specialty ?? null, $locale),
+            'lawyerLabel' => BookingCatalog::lawyerLabel($booking->lawyer ?? null, $locale),
+            'appointment' => BookingCatalog::isOffice($booking->service ?? null, $booking->service_key ?? null)
+                ? BookingCatalog::formatDate($booking->consultation_at ?? null) : null,
+            'price' => (int) ($booking->subtotal ?? $booking->price ?? 0),
+            'vat' => (int) ($booking->vat ?? 0),
+            'total' => (int) ($booking->total ?? 0),
+        ];
     }
 
     public function confirm(Request $request): JsonResponse
@@ -292,12 +341,16 @@ class PaymentController extends Controller
         $existingId = ($idempotencyKey && isset($seenKeys[$idempotencyKey]))
             ? $seenKeys[$idempotencyKey]
             : ($flow['booking_id'] ?? null);
-        if ($existingId && DB::table('bookings')->where('id', $existingId)->exists()) {
+        if ($existingId && ($existing = DB::table('bookings')->where('id', $existingId)->first())) {
+            $flow['booking_id'] = (int) $existingId;
+            $this->saveFlow($request, $flow);
             return response()->json([
                 'ok' => true,
                 'id' => (int) $existingId,
+                'reference' => $existing->reference ?? ('#'.$existingId),
                 'duplicate' => true,
                 'message' => __('booking.msg_booking_success'),
+                'redirect_url' => route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment.confirmation'),
             ]);
         }
 
@@ -311,11 +364,11 @@ class PaymentController extends Controller
             'email' => $info['email'],
             'name' => $info['name'],
             'phone' => $info['phone'],
-            'client_type' => $info['client_category'] ?? $service['client_label'],
-            'specialty' => $flow['specialty'] ?? null,
-            'lawyer' => $flow['lawyer'] ?? BookingCatalog::lawyer($flow['service'])['name'],
+            'client_type' => BookingCatalog::normalizeClientCategory($info['client_category'] ?? null) ?? $service['client_type'],
+            'specialty' => BookingCatalog::normalizeSpecialty($flow['specialty'] ?? null),
+            'lawyer' => BookingCatalog::normalizeLawyer($flow['lawyer'] ?? null),
             'topic' => $info['topic'],
-            'service' => $service['label'],
+            'service' => $flow['service'],
             'price' => $totals['price'],
             'subtotal' => $totals['subtotal'],
             'vat' => $totals['vat'],
@@ -338,8 +391,9 @@ class PaymentController extends Controller
             'whatsapp_notifications' => $info['whatsapp_notifications'] ?? false,
             'locale' => app()->getLocale(),
             'branch_country' => self::bookingBranch($request, $info['phone'] ?? ''),
-            'consultation_at' => ! empty($info['consultation_at'])
-                ? date('Y-m-d H:i:s', strtotime($info['consultation_at']))
+            'reference' => $this->uniqueReference(),
+            'consultation_at' => $flow['service'] === 'office' && ! empty($info['consultation_at'])
+                ? date('Y-m-d 00:00:00', strtotime($info['consultation_at']))
                 : null,
         ] as $column => $value) {
             if (in_array($column, $columns, true)) {
@@ -352,26 +406,29 @@ class PaymentController extends Controller
             $seenKeys[$idempotencyKey] = $id;
             $request->session()->put('booking_idempotency', $seenKeys);
         }
+        $reference = $booking['reference'] ?? ('#'.$id);
+        $appointment = $flow['service'] === 'office' ? BookingCatalog::formatDate($info['consultation_at'] ?? null) : null;
         $lines = [
-            "حجز جديد #{$id}",
-            'الخدمة: '.$booking['service'],
+            "حجز جديد {$reference}",
+            'الخدمة: '.BookingCatalog::serviceLabel($booking['service'], 'ar'),
             'الاسم: '.$booking['name'],
             'الهاتف: '.$booking['phone'],
             'البريد: '.$booking['email'],
-            'فئة العميل: '.$booking['client_type'],
-            'التخصص: '.($booking['specialty'] ?? '-'),
-            'المحامي: '.$booking['lawyer'],
+            'فئة العميل: '.BookingCatalog::clientTypeLabel($booking['client_type'], 'ar'),
+            'التخصص: '.(BookingCatalog::specialtyLabel($booking['specialty'], 'ar') ?: '-'),
+            'المحامي: '.BookingCatalog::lawyerLabel($booking['lawyer'], 'ar'),
             'الموضوع: '.$booking['topic'],
-            'موعد الاستشارة: '.($info['consultation_at'] ?? '-'),
+            ...($appointment ? ['موعد الاستشارة: '.$appointment] : []),
             'طريقة الدفع: '.$booking['payment_method'],
-            'الإجمالي: '.$booking['total'],
+            'الإجمالي: EGP '.number_format($booking['total']),
             'الحالة: '.$booking['status'],
         ];
         SiteForms::notify('contact@tcmglaw.com', 'حجز استشارة جديد - TCMG', $lines, $booking['email'] ?: null, $booking['name']);
         if (! empty($booking['email'])) {
-            $clientLines = app()->getLocale() === 'en'
-                ? ['Your booking has been received.', 'Booking: #'.$id, 'Service: '.$booking['service'], 'Lawyer: '.$booking['lawyer'], 'Appointment: '.($info['consultation_at'] ?? '-'), 'Total: '.$booking['total']]
-                : ['تم استلام حجزك بنجاح.', 'رقم الحجز: #'.$id, 'الخدمة: '.$booking['service'], 'المحامي: '.$booking['lawyer'], 'الموعد: '.($info['consultation_at'] ?? '-'), 'الإجمالي: '.$booking['total']];
+            $en = app()->getLocale() === 'en';
+            $clientLines = $en
+                ? ['Your booking has been received.', 'Booking reference: '.$reference, 'Client type: '.BookingCatalog::clientTypeLabel($booking['client_type'], 'en'), 'Service: '.BookingCatalog::serviceLabel($booking['service'], 'en'), ...($booking['specialty'] ? ['Specialization: '.BookingCatalog::specialtyLabel($booking['specialty'], 'en')] : []), 'Lawyer: '.BookingCatalog::lawyerLabel($booking['lawyer'], 'en'), ...($appointment ? ['Appointment date: '.$appointment] : []), 'Subtotal: EGP '.number_format($booking['subtotal']), 'VAT: EGP '.number_format($booking['vat']), 'Total: EGP '.number_format($booking['total'])]
+                : ['تم استلام حجزك بنجاح.', 'رقم الحجز: '.$reference, 'فئة العميل: '.BookingCatalog::clientTypeLabel($booking['client_type'], 'ar'), 'الخدمة: '.BookingCatalog::serviceLabel($booking['service'], 'ar'), ...($booking['specialty'] ? ['التخصص: '.BookingCatalog::specialtyLabel($booking['specialty'], 'ar')] : []), 'المحامي: '.BookingCatalog::lawyerLabel($booking['lawyer'], 'ar'), ...($appointment ? ['تاريخ الموعد: '.$appointment] : []), 'الإجمالي الجزئي: EGP '.number_format($booking['subtotal']), 'ضريبة قيمة مضافة: EGP '.number_format($booking['vat']), 'الإجمالي: EGP '.number_format($booking['total'])];
             SiteForms::notify($booking['email'], __('booking.msg_booking_success'), $clientLines);
         }
         $flow['booking_id'] = $id;
@@ -381,8 +438,18 @@ class PaymentController extends Controller
         return response()->json([
             'ok' => true,
             'id' => $id,
+            'reference' => $reference,
             'message' => __('booking.msg_booking_success'),
+            'redirect_url' => route(($request->segment(1) === 'en' ? 'en.' : '').'public.payment.confirmation'),
         ]);
+    }
+
+    private function uniqueReference(): string
+    {
+        do { $reference = BookingCatalog::generateReference(); }
+        while (DB::getSchemaBuilder()->hasColumn('bookings', 'reference')
+            && DB::table('bookings')->where('reference', $reference)->exists());
+        return $reference;
     }
 
     private function flow(Request $request, bool $allowQuerySelection = false): array

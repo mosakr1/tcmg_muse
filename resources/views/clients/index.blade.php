@@ -162,7 +162,7 @@
                                         : '';
                                 @endphp
                                 <tr class="hover:bg-[#172440]/50 transition" data-id="{{ $clientId }}"
-                                    data-name="{{ $client['name'] ?? '' }}" data-country="{{ $client['country'] ?? '' }}"
+                                    data-name="{{ $client['name'] ?? '' }}" data-country="{{ \App\Support\DisplayValue::label($client['country'] ?? '') }}"
                                     data-client-type="{{ $client['client_type'] ?? '' }}"
                                     data-phone="{{ $client['phone'] ?? '' }}" data-email="{{ $client['email'] ?? '' }}"
                                     data-delete-url="{{ $clientDeleteUrl }}" data-update-url="{{ $clientUpdateUrl }}">
@@ -178,7 +178,7 @@
                                     </td>
                                     <td
                                         class="py-3 px-2.5 text-center font-mono text-[11px] w-28 min-w-[112px] col-client-type">
-                                        {{ $client['client_type'] ?? 'غير محدد' }}
+                                        {{ \App\Support\DisplayValue::label($client['client_type'] ?? 'غير محدد') }}
                                     </td>
                                     <td class="py-3 px-2.5 text-center font-mono text-[11px] w-28 min-w-[112px] col-phone">
                                         {{ $client['phone'] ?? '' }}

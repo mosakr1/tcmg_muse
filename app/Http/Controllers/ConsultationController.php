@@ -9,6 +9,8 @@ use App\Support\BranchContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Support\SiteForms;
+use App\Support\BookingCatalog;
+use App\Support\BusinessClients;
 use App\Support\SiteRequests;
 
 class ConsultationController extends Controller
@@ -20,7 +22,7 @@ class ConsultationController extends Controller
         $consultationsList = array_map(function ($row) {
             return ['id' => $row['id'], 'consultation' => $row['consultation'] ?? '', 'country' => $row['country'] ?? '',
                 'client' => $row['client'] ?? '', 'department' => $row['department'] ?? '', 'date' => $row['date'] ?? '',
-                'lawyer' => $row['lawyer'] ?? '', 'channel' => $row['channel'] ?? ''];
+                'lawyer' => $row['lawyer'] ?? '', 'channel' => $row['channel'] ?? '', 'booking_id' => $row['booking_id'] ?? null, 'request_id' => $row['request_id'] ?? null];
         }, $this->records('consultations'));
 
         $chartData = $charts->consultationCharts();
@@ -72,6 +74,36 @@ class ConsultationController extends Controller
         return $this->saveRecord($request, 'consultations', $validated);
     }
 
+    public function destroy(Request $request, int $record)
+    {
+        $item = \App\Models\Record::where('module', 'consultations')->findOrFail($record);
+        $bookingId = $item->data['booking_id'] ?? null;
+        $requestId = $item->data['request_id'] ?? null;
+        $item->delete();
+        if ($requestId && Schema::hasTable('public_consultations') && Schema::hasColumn('public_consultations', 'status')) {
+            DB::table('public_consultations')->where('id', $requestId)->update(['status' => 'reviewing', 'updated_at' => now()]);
+        }
+        // Deleting a booking-linked consultation sends BOTH booking fields
+        // back (status pending_payment + payment pending) so both tables
+        // stay in sync.
+        if ($bookingId && Schema::hasTable('bookings')) {
+            $bookingData = ['status' => 'pending_payment', 'updated_at' => now()];
+            if (Schema::hasColumn('bookings', 'payment_status')) {
+                $bookingData['payment_status'] = 'pending';
+            }
+            DB::table('bookings')->where('id', $bookingId)->update($bookingData);
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['deleted' => true, 'message' => 'تم الحذف بنجاح',
+                'booking_id' => $bookingId ? (int) $bookingId : null,
+                'booking_status' => $bookingId ? 'pending_payment' : null,
+                'payment_status' => $bookingId ? 'pending' : null,
+                'request_id' => $requestId ? (int) $requestId : null,
+                'request_status' => $requestId ? 'reviewing' : null]);
+        }
+        return back()->with('status', 'تم حذف السجل بنجاح.');
+    }
+
     public function updateBookingStatus(Request $request, int $booking)
     {
         abort_unless(Schema::hasTable('bookings'), 404);
@@ -80,36 +112,90 @@ class ConsultationController extends Controller
             'payment_status' => ['required', 'in:pending,confirmed,rejected'],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
         ]);
-        $data = ['status' => $validated['status'], 'updated_at' => now()];
+        $before = SiteRequests::authorizeRow('booking', 'bookings', $booking);
+        // Auto-sync both fields (mirrors the live sync in the view):
+        // confirming either one confirms the other, reverting either one
+        // reverts the other. The booking appears in the consultations
+        // table only once BOTH are confirmed; reverting either removes it.
+        $status = $validated['status'];
+        $paymentStatus = $validated['payment_status'];
+        $statusChanged = $before && ($before->status ?? null) !== $status;
+        $paymentChanged = $before && ($before->payment_status ?? 'pending') !== $paymentStatus;
+        if ($statusChanged && !$paymentChanged) {
+            $paymentStatus = in_array($status, ['confirmed', 'completed'], true) ? 'confirmed' : 'pending';
+        } elseif ($paymentChanged && !$statusChanged) {
+            if ($paymentStatus === 'confirmed') {
+                if ($status !== 'completed') $status = 'confirmed';
+            } else {
+                $status = 'pending_payment';
+            }
+        }
+        $validated['status'] = $status;
+        $validated['payment_status'] = $paymentStatus;
+        $data = ['status' => $status, 'updated_at' => now()];
         if (Schema::hasColumn('bookings', 'payment_status')) {
-            $data['payment_status'] = $validated['payment_status'];
+            $data['payment_status'] = $paymentStatus;
         }
         if (Schema::hasColumn('bookings', 'admin_notes')) {
             $data['admin_notes'] = $validated['admin_notes'] ?? null;
         }
-        $before = SiteRequests::authorizeRow('booking', 'bookings', $booking);
         DB::table('bookings')->where('id', $booking)->update($data);
         if ($before && ($before->payment_status ?? null) !== 'confirmed' && $validated['payment_status'] === 'confirmed' && !empty($before->email)) {
             $en = ($before->locale ?? 'ar') === 'en';
-            SiteForms::notify($before->email, $en ? 'Payment confirmed - TCMG' : 'تم تأكيد الدفع - TCMG', $en ? ['Your payment has been confirmed.', 'Booking: #'.$booking, 'Service: '.($before->service ?? ''), 'Total: '.($before->total ?? ''), 'Appointment: '.($before->consultation_at ?? '-')] : ['تم تأكيد دفع حجزك بنجاح.', 'رقم الحجز: #'.$booking, 'الخدمة: '.($before->service ?? ''), 'الإجمالي: '.($before->total ?? ''), 'الموعد: '.($before->consultation_at ?? '-')]);
+            $reference = $before->reference ?? ('#'.$booking);
+            $appointment = BookingCatalog::isOffice($before->service ?? null, $before->service_key ?? null) ? BookingCatalog::formatDate($before->consultation_at ?? null) : null;
+            SiteForms::notify($before->email, $en ? 'Payment confirmed - TCMG' : 'تم تأكيد الدفع - TCMG', $en ? ['Your payment has been confirmed.', 'Booking reference: '.$reference, 'Client type: '.BookingCatalog::clientTypeLabel($before->client_type ?? null, 'en'), 'Service: '.BookingCatalog::serviceLabel($before->service ?? null, 'en', $before->service_key ?? null), ...($before->specialty ? ['Specialization: '.BookingCatalog::specialtyLabel($before->specialty, 'en')] : []), 'Lawyer: '.BookingCatalog::lawyerLabel($before->lawyer ?? null, 'en'), ...($appointment ? ['Appointment date: '.$appointment] : []), 'Total: EGP '.number_format($before->total ?? 0)] : ['تم تأكيد دفع حجزك بنجاح.', 'رقم الحجز: '.$reference, 'فئة العميل: '.BookingCatalog::clientTypeLabel($before->client_type ?? null, 'ar'), 'الخدمة: '.BookingCatalog::serviceLabel($before->service ?? null, 'ar', $before->service_key ?? null), ...($before->specialty ? ['التخصص: '.BookingCatalog::specialtyLabel($before->specialty, 'ar')] : []), 'المحامي: '.BookingCatalog::lawyerLabel($before->lawyer ?? null, 'ar'), ...($appointment ? ['تاريخ الموعد: '.$appointment] : []), 'الإجمالي: EGP '.number_format($before->total ?? 0)]);
         }
-        if ($validated['status'] === 'confirmed' && $validated['payment_status'] === 'confirmed' && Schema::hasTable('records')) {
+        // Confirmed or completed bookings with confirmed payment belong in
+        // the consultations table; completing a booking keeps its row.
+        if (in_array($validated['status'], ['confirmed', 'completed'], true) && $validated['payment_status'] === 'confirmed' && Schema::hasTable('records')) {
             $row = DB::table('bookings')->where('id', $booking)->first();
             $exists = \App\Models\Record::where('module', 'consultations')->get()->contains(fn ($r) => ($r->data['booking_id'] ?? null) == $booking);
             if ($row && !$exists) {
                 \App\Models\Record::create(['module' => 'consultations', 'data' => [
                     'booking_id' => $booking,
-                    'consultation' => $row->topic ?? $row->specialty ?? 'استشارة',
+                    'consultation' => $row->topic ?? BookingCatalog::specialtyLabel($row->specialty ?? null, 'ar') ?: 'استشارة',
                     'country' => SiteRequests::branchFor('booking', $row) ?? 'مصر',
                     'client' => $row->name ?? '',
-                    'department' => $row->specialty ?? '',
-                    'date' => $row->consultation_at ?? $row->created_at ?? '',
-                    'lawyer' => $row->lawyer ?? '',
-                    'channel' => str_contains((string) ($row->service ?? ''), 'office') ? 'مكتبية' : 'هاتفية',
+                    'department' => BookingCatalog::specialtyLabel($row->specialty ?? null, 'ar'),
+                    'date' => BookingCatalog::isOffice($row->service ?? null, $row->service_key ?? null) ? BookingCatalog::formatDate($row->consultation_at ?? $row->created_at ?? null) : BookingCatalog::formatDate($row->created_at ?? null),
+                    'lawyer' => BookingCatalog::lawyerLabel($row->lawyer ?? null, 'ar'),
+                    'channel' => BookingCatalog::isOffice($row->service ?? null, $row->service_key ?? null) ? 'مكتبية' : 'هاتفية',
                 ]]);
             }
+        } elseif (Schema::hasTable('records')) {
+            // Only reverting to pending/cancelled, or payment pending/rejected,
+            // removes the linked consultations row so both tables stay in
+            // sync; re-confirming recreates it once via the dedup check above.
+            \App\Models\Record::where('module', 'consultations')->get()
+                ->filter(fn ($r) => ($r->data['booking_id'] ?? null) == $booking)
+                ->each(fn ($r) => $r->delete());
         }
 
+        if ($request->expectsJson()) {
+            $record = Schema::hasTable('records')
+                ? \App\Models\Record::where('module', 'consultations')->get()->first(fn ($r) => ($r->data['booking_id'] ?? null) == $booking)
+                : null;
+            return response()->json([
+                'message' => 'تم تحديث حالة الحجز بنجاح.',
+                'booking_id' => $booking,
+                'status' => $status,
+                'payment_status' => $paymentStatus,
+                'consultation' => $record ? [
+                    'id' => $record->id,
+                    'consultation' => $record->data['consultation'] ?? '',
+                    'country' => $record->data['country'] ?? '',
+                    'client' => $record->data['client'] ?? '',
+                    'department' => $record->data['department'] ?? '',
+                    'channel' => $record->data['channel'] ?? '',
+                    'date' => $record->data['date'] ?? '',
+                    'lawyer' => $record->data['lawyer'] ?? '',
+                    'booking_id' => $booking,
+                    'delete_url' => route('consultations.destroy', $record->id),
+                    'update_url' => route('consultations.update', $record->id),
+                ] : null,
+            ]);
+        }
         return back()->with('success', 'تم تحديث حالة الحجز بنجاح.');
     }
 
@@ -124,9 +210,47 @@ class ConsultationController extends Controller
         if (Schema::hasColumn('business_registrations', 'admin_notes')) {
             $data['admin_notes'] = $validated['admin_notes'] ?? null;
         }
-        SiteRequests::authorizeRow('business', 'business_registrations', $registration);
+        $row = SiteRequests::authorizeRow('business', 'business_registrations', $registration);
         DB::table('business_registrations')->where('id', $registration)->update($data);
-
+        $taskCreated = false;
+        // The requester becomes a client once the team accepts and starts
+        // handling the request (contacted / in progress / completed), not
+        // when the request is first opened (new). Reverting to new removes
+        // the Clients record created from this request; cancelled keeps it
+        // because the client was already dealt with. Registration
+        // deduplicates by email/phone.
+        $clientCreated = false;
+        $clientRemoved = false;
+        if (in_array($validated['status'], ['contacted', 'in_progress', 'completed'], true)) {
+            $clientCreated = BusinessClients::register($row);
+        } elseif ($validated['status'] === 'new') {
+            $clientRemoved = BusinessClients::removeForBusiness($registration);
+        }
+        if (Schema::hasTable('records')) {
+            if (in_array($validated['status'], ['in_progress', 'completed'], true)) {
+                $exists = \App\Models\Record::where('module', 'tasks')->get()->contains(fn ($r) => ($r->data['business_id'] ?? null) == $registration);
+                if (!$exists) {
+                    $country = SiteRequests::branchFor('business', $row) ?? 'مصر';
+                    \App\Models\Record::create(['module' => 'tasks', 'data' => [
+                        'business_id' => $registration,
+                        'title' => 'تأسيس شركة: ' . ($row->company_name ?? $row->name ?? ''),
+                        'country' => $country, 'category' => 'إجراءات إدارية',
+                        'day' => substr((string) ($row->created_at ?? now()), 0, 10),
+                        'status' => $validated['status'] === 'completed' ? 'مكتملة' : 'معلقة',
+                        'client' => $row->company_name ?? $row->name ?? '',
+                        'phone' => $row->phone ?? '', 'email' => $row->email ?? '',
+                    ]]);
+                    $taskCreated = true;
+                }
+            } else {
+                \App\Models\Record::where('module', 'tasks')->get()
+                    ->filter(fn ($r) => ($r->data['business_id'] ?? null) == $registration)
+                    ->each(fn ($r) => $r->delete());
+            }
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'تم تحديث حالة طلب تأسيس الشركة بنجاح.', 'status' => $validated['status'], 'task_created' => $taskCreated, 'client_created' => $clientCreated, 'client_removed' => $clientRemoved]);
+        }
         return back()->with('success', 'تم تحديث حالة طلب تأسيس الشركة بنجاح.');
     }
 
@@ -134,9 +258,44 @@ class ConsultationController extends Controller
     {
         abort_unless(Schema::hasTable('public_consultations'), 404);
         $validated = $request->validate(['status' => ['required', 'in:new,reviewing,contacted,in_progress,completed,cancelled']]);
-        SiteRequests::authorizeRow('request', 'public_consultations', $id);
+        $row = SiteRequests::authorizeRow('request', 'public_consultations', $id);
         if (Schema::hasColumn('public_consultations', 'status')) {
             DB::table('public_consultations')->where('id', $id)->update(['status' => $validated['status'], 'updated_at' => now()]);
+        }
+        $record = null;
+        if (Schema::hasTable('records')) {
+            if (in_array($validated['status'], ['contacted', 'in_progress', 'completed'], true)) {
+                $record = \App\Models\Record::where('module', 'consultations')->get()->first(fn ($r) => ($r->data['request_id'] ?? null) == $id);
+                if (!$record) {
+                    $fields = SiteRequests::parse($row->message ?? '');
+                    $record = \App\Models\Record::create(['module' => 'consultations', 'data' => [
+                        'request_id' => $id,
+                        'consultation' => $fields['موضوع الاستشارة'] ?? $fields['الموضوع'] ?? $row->service ?? 'استشارة',
+                        'country' => SiteRequests::branchFor('request', $row) ?? 'مصر',
+                        'client' => $row->name ?? '',
+                        'department' => $fields['التخصص'] ?? $row->service ?? '',
+                        'date' => BookingCatalog::formatDate($row->created_at ?? null),
+                        'lawyer' => $fields['المحامي'] ?? '',
+                        'channel' => 'هاتفية',
+                    ]]);
+                }
+            } else {
+                \App\Models\Record::where('module', 'consultations')->get()
+                    ->filter(fn ($r) => ($r->data['request_id'] ?? null) == $id)
+                    ->each(fn ($r) => $r->delete());
+            }
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'تم تحديث حالة الطلب بنجاح.', 'status' => $validated['status'], 'request_id' => $id,
+                'consultation' => $record ? [
+                    'id' => $record->id, 'consultation' => $record->data['consultation'] ?? '',
+                    'country' => $record->data['country'] ?? '', 'client' => $record->data['client'] ?? '',
+                    'department' => $record->data['department'] ?? '', 'channel' => $record->data['channel'] ?? '',
+                    'date' => $record->data['date'] ?? '', 'lawyer' => $record->data['lawyer'] ?? '',
+                    'request_id' => $id,
+                    'delete_url' => route('consultations.destroy', $record->id),
+                    'update_url' => route('consultations.update', $record->id),
+                ] : null]);
         }
         return back()->with('success', 'تم تحديث حالة الطلب بنجاح.');
     }
@@ -157,7 +316,7 @@ class ConsultationController extends Controller
         $base = ['source_type' => $type, 'source_id' => $id, 'client' => $name, 'phone' => $row->phone ?? '', 'email' => $row->email ?? ''];
         $data = match ($target) {
             'tasks' => $base + ['title' => $title, 'country' => 'مصر', 'category' => 'تواصل مع عميل', 'day' => substr((string) $date, 0, 10), 'status' => 'معلقة'],
-            'cases' => $base + ['title' => $title, 'category' => $row->specialty ?? $row->service ?? 'قانون تجاري وشركات', 'lawyer' => $row->lawyer ?? '', 'price' => $row->total ?? '', 'first_session' => '', 'status' => 'جديدة', 'last_session' => '', 'next_session' => substr((string) $date, 0, 10), 'last_action' => 'تم التحويل من طلب موقع', 'judgment_status' => '', 'expenses' => '', 'tasks_label' => '', 'report_status' => ''],
+            'cases' => $base + ['title' => $title, 'category' => $row->specialty ?? $row->service ?? 'قانون تجاري وشركات', 'lawyer' => BookingCatalog::lawyerLabel($row->lawyer ?? null, 'ar'), 'price' => $row->total ?? '', 'first_session' => '', 'status' => 'جديدة', 'last_session' => '', 'next_session' => substr((string) $date, 0, 10), 'last_action' => 'تم التحويل من طلب موقع', 'judgment_status' => '', 'expenses' => '', 'tasks_label' => '', 'report_status' => ''],
             default => $base + ['title' => $title, 'country' => 'مصر', 'meeting_date' => substr((string) $date, 0, 16)],
         };
         \App\Models\Record::create(['module' => $target, 'data' => $data]);

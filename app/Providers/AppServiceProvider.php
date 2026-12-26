@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
         // Asset URLs carry the file's modification time, so a changed stylesheet or script is a
         // changed URL and the browser can never keep serving an old one after an update.
         Blade::directive('vasset', function (string $expression) {
-            return "<?php echo e(asset($expression) . '?v=' . (@filemtime(public_path($expression)) ?: 1)); ?>";
+            return "<?php echo e(asset($expression) . '?v=' . (@md5_file(public_path($expression)) ?: 1)); ?>";
         });
     }
 }

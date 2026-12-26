@@ -86,7 +86,7 @@ class BookingFlowTest extends TestCase
         $this->postJson('/payment/confirm', ['payment_method' => 'card', 'terms' => 1])
             ->assertOk()->assertJsonPath('ok', true);
         $this->assertDatabaseHas('bookings', [
-            'service_key' => 'online', 'specialty' => 'أسرة', 'total' => 1099,
+            'service_key' => 'online', 'service' => 'online', 'specialty' => 'family', 'lawyer' => 'hesham-mahmoud', 'client_type' => 'individual', 'total' => 1099,
             'payment_method' => 'card',
         ]);
     }

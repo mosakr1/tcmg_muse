@@ -14,10 +14,10 @@
             <thead class="bg-[#172440] text-slate-200"><tr><th class="px-2.5 py-3 text-start">التاريخ</th><th class="px-2.5 py-3 text-start">الخدمة / الطلب</th><th class="px-2.5 py-3 text-start">الحالة</th><th class="px-2.5 py-3 text-start">التفاصيل</th></tr></thead>
             <tbody class="divide-y divide-[#1e2d4a]/60 text-slate-200">
             @forelse ($rows as $row)
-                <tr class="hover:bg-[#172440]/40"><td class="px-2.5 py-3 break-words">{{ $row->created_at }}</td>
-                <td class="px-2.5 py-3 break-words">{{ $row->$field ?? $row->topic ?? '' }}</td>
+                <tr class="hover:bg-[#172440]/40"><td class="px-2.5 py-3 break-words">{{ \App\Support\BookingCatalog::formatDate($row->created_at) }}@if(!empty($row->reference))<br><bdi dir="ltr">{{ $row->reference }}</bdi>@endif@if(!empty($row->consultation_at) && \App\Support\BookingCatalog::isOffice($row->service ?? null, $row->service_key ?? null))<br>الموعد: <bdi dir="ltr">{{ \App\Support\BookingCatalog::formatDate($row->consultation_at) }}</bdi>@endif</td>
+                <td class="px-2.5 py-3 break-words">{{ $field === 'service' && isset($row->service_key) ? \App\Support\BookingCatalog::serviceLabel($row->service ?? null, null, $row->service_key ?? null) : \App\Support\DisplayValue::label($row->$field ?? $row->topic ?? '') }}</td>
                 <td class="px-2.5 py-3 break-words">{{ $row->status ?? '' }} @if(!empty($row->payment_status)) / {{ $row->payment_status }} @endif</td>
-                <td class="px-2.5 py-3 break-words">{{ $row->topic ?? $row->message ?? '' }} @if(!empty($row->total)) — {{ number_format($row->total) }} جنيه @endif</td></tr>
+                <td class="px-2.5 py-3 break-words">{{ \App\Support\DisplayValue::message($row->topic ?? $row->message ?? '') }} @if(!empty($row->total)) — {{ number_format($row->total) }} جنيه @endif</td></tr>
             @empty
                 <tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">لا توجد بيانات.</td></tr>
             @endforelse

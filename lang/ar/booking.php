@@ -134,6 +134,17 @@ return [
     'sent_success' => 'تم الإرسال بنجاح',
     'msg_review_data' => 'يرجى مراجعة البيانات.',
     'msg_business_success' => 'تم إرسال طلبك بنجاح. سيتواصل معك فريقنا قريباً.',
+
+    'confirmation_title' => 'تم استلام حجزك بنجاح',
+    'confirmation_next' => 'الخطوة التالية: سيتواصل معك فريقنا خلال ساعة من الحجز في مواعيد العمل الرسمية لتأكيد الموعد واستكمال الإجراءات.',
+    'booking_reference' => 'رقم الحجز',
+    'appointment_date' => 'تاريخ الموعد',
+    'payment_methods' => ['card'=>'بطاقة', 'wallet'=>'محفظة', 'apple_pay'=>'Apple Pay', 'instapay'=>'InstaPay'],
+    'payment_method' => 'طريقة الدفع',
+    'back_home' => 'العودة إلى الرئيسية',
+    'service_label' => 'الخدمة',
+    'lawyer_label' => 'المحامي',
+    'download_booking' => 'تحميل صفحة الحجز',
     'services' => [
         'phone' => 'استشارة هاتفية',
         'online' => 'اجتماع اونلاين',

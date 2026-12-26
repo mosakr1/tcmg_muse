@@ -83,7 +83,7 @@
 .booking-sector-button.is-invalid{border-color:red}
 .booking-sector-options{top:calc(100% + 8px);right:0;left:0;width:auto;margin:0 8px;list-style:none}
 .booking-sector-options li{font-size:18px;line-height:1.4;text-align:right;padding:14px;cursor:pointer;outline:none}
-.booking-sector-options li:focus{background-color:hsla(0,0%,50%,.548);border-radius:10px}
+.booking-sector-options li:hover,.booking-sector-options li:focus{background-color:#e8edf5;color:#0d152c;border-radius:10px}
 .booking-sector-dropdown .booking-error{margin-top:10px}
 /* Information step: client-category uses the same original navy dropdown
    classes as corporate-work sector; phone help is a circled ! with a small
@@ -97,7 +97,7 @@
 .booking-client-category-button.is-invalid{border-color:red}
 .booking-client-category-options{top:calc(100% + 3px);right:0;left:0;width:auto;margin:0;padding:28px 0;background:#1b2438;border-radius:14px;list-style:none}
 .booking-client-category-options li{font-size:19px;line-height:1.4;text-align:right;padding:20px 16px;margin:0;cursor:pointer;outline:none}
-.booking-client-category-options li:focus{background-color:hsla(0,0%,50%,.548);border-radius:10px}
+.booking-client-category-options li:hover,.booking-client-category-options li:focus{background-color:#e8edf5;color:#0d152c;border-radius:10px}
 .booking-client-category-dropdown .booking-error{margin-top:10px}
 .booking-phone-label-row{display:flex;align-items:center;gap:8px}
 .booking-phone-help{position:relative;display:inline-flex;flex:0 0 auto}
@@ -230,3 +230,5 @@
 .booking-step-check{width:38%;height:38%;display:block}
 
 .booking-client-category-dropdown ul:not(#bookingClientCategoryOptions),.booking-client-category-dropdown select{display:none!important}
+/* Booking/payment only: same hover as the site's other client-category lists (reference .page_options__UpTYM li:hover) */
+.booking-wrap .booking-sector-options li:hover,.booking-wrap .booking-sector-options li:focus,.booking-wrap .booking-client-category-options li:hover,.booking-wrap .booking-client-category-options li:focus{background-color:hsla(0,0%,50%,.548)!important;color:#fff!important;border-radius:10px}

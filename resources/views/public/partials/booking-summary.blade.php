@@ -1,6 +1,6 @@
 <aside class="page_cardInfo__040gf booking-summary" aria-label="{{ __('booking.summary_title') }}">
   <div class="page_col__fg86j">
-    <div class="page_heading__31pQH"{{ __('booking.summary_title') }}/div>
+    <div class="page_heading__31pQH">{{ __('booking.summary_title') }}</div>
     <div class="page_row__s55L0"><span>{{ $serviceLabel }}</span><span class="page_price__pBSxo">EGP {{ number_format($price, 0, '', '') }}</span></div>
     <div class="page_row__s55L0"><span>{{ __('booking.sessions') }}</span><span></span></div>
   </div>

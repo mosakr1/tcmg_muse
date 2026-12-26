@@ -134,6 +134,17 @@ return [
     'sent_success' => 'Sent successfully',
     'msg_review_data' => 'Please review your details.',
     'msg_business_success' => 'Your request has been sent successfully. Our team will contact you soon.',
+
+    'confirmation_title' => 'Your booking has been received successfully',
+    'confirmation_next' => 'Next step: our team will contact you within an hour of booking during official working hours to confirm the appointment and complete the process.',
+    'booking_reference' => 'Booking reference',
+    'appointment_date' => 'Appointment date',
+    'payment_methods' => ['card'=>'Card', 'wallet'=>'Wallet', 'apple_pay'=>'Apple Pay', 'instapay'=>'InstaPay'],
+    'payment_method' => 'Payment method',
+    'back_home' => 'Back to home',
+    'service_label' => 'Service',
+    'lawyer_label' => 'Lawyer',
+    'download_booking' => 'Download booking page',
     'services' => [
         'phone' => 'Phone consultation',
         'online' => 'Online meeting',

@@ -108,8 +108,9 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#37
     }).then(function (r) { return r.json(); }).then(function (j) {
       var box = document.getElementById('payDone');
       box.classList.remove('hide');
-      box.textContent = j.ok ? j.message : ((j.errors && Object.values(j.errors).flat()[0]) || j.message || 'Could not complete the booking.');
-      box.style.color = j.ok ? '#17633a' : '#c0392b';
+      if (j.ok && j.redirect_url) { window.location.href = j.redirect_url; return; }
+      box.textContent = (j.errors && Object.values(j.errors).flat()[0]) || j.message || 'Could not complete the booking.';
+      box.style.color = '#c0392b';
     }).catch(function () {
       var box = document.getElementById('payDone');
       box.classList.remove('hide');

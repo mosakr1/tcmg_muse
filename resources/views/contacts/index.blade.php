@@ -341,7 +341,7 @@
                                 <td class="py-3 px-2.5 break-words">{{ $sub->created_at }}</td>
                                 <td class="py-3 px-2.5 break-words">{{ $sub->name }}</td>
                                 <td class="py-3 px-2.5 break-words">{{ $sub->phone }}<br>{{ $sub->email }}</td>
-                                <td class="py-3 px-2.5 break-words">{{ $sub->fields['القطاعات'] ?? '' }}@if(!empty($sub->fields['الممارسات']))<br><span class="text-slate-400">{{ $sub->fields['الممارسات'] }}</span>@endif</td>
+                                <td class="py-3 px-2.5 break-words">{{ \App\Support\DisplayValue::label($sub->fields['القطاعات'] ?? '') }}@if(!empty($sub->fields['الممارسات']))<br><span class="text-slate-400">{{ \App\Support\DisplayValue::label($sub->fields['الممارسات']) }}</span>@endif</td>
                                 <td class="py-3 px-2.5">
                                     <form method="POST" action="{{ route('contacts.subscribers.status', $sub->id) }}" class="space-y-2">@csrf
                                         <select name="status" class="bg-[#172440] border border-[#283b61] rounded-md px-2 py-1.5 text-slate-100 w-[138px]">

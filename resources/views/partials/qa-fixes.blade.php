@@ -1,7 +1,7 @@
 {{-- QA fixes 2026-12-19: working search, copy-link, careers/internship
      View Results prefill, dropdown close behaviour, Escape handling. --}}
 <style>
-.tcmg-search-results{position:absolute;top:calc(100% + 8px);inset-inline-start:0;width:100%;max-height:320px;overflow:auto;background:#1a2137;border:1px solid rgba(255,255,255,.25);border-radius:10px;z-index:10002;list-style:none;margin:0;padding:8px 0;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.tcmg-search-results{position:fixed;z-index:2147483646;max-height:320px;overflow:auto;background:#1a2137;border:1px solid rgba(255,255,255,.25);border-radius:10px;list-style:none;margin:0;padding:8px 0;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .tcmg-search-results li a{display:block;padding:10px 16px;color:#fff;text-decoration:none;font-size:16px;text-align:start}
 .tcmg-search-results li a:hover,.tcmg-search-results li a.active{background:rgba(255,255,255,.1)}
 .tcmg-search-results .none{padding:10px 16px;color:#cbd5e1;font-size:15px;text-align:start}
@@ -17,59 +17,9 @@
 </style>
 <script>
 (function(){
- var EN=document.documentElement.lang==='en';
+ if(window.__tcmgQaFixesInit) return; window.__tcmgQaFixesInit=1;
+ var EN=document.documentElement.lang==='en'||location.pathname.indexOf('/en')===0;
  var P=EN?'/en':'';
- var PAGES=[
-  ['/','الصفحة الرئيسية','Home','الرئيسية مكتب محاماة','law firm home',''],
-  ['/about-us','من نحن','About Us','تعرف علينا قصتنا','about story',''],
-  ['/legal-services','الخدمات القانونية','Legal Services','خدماتنا','services',''],
-  ['/legal-advice','الاستشارات القانونية','Legal Advice','حجز استشارة احجز موعد','book consultation appointment',''],
-  ['/ask-a-lawyer','اسأل محامي','Ask a Lawyer','سؤال استشارة سريعة','question ask',''],
-  ['/power-of-attorney','توكيل محامي','Power of Attorney','توكيلات وكالة','poa mandate',''],
-  ['/practices','الممارسات','Practices','تأسيس الشركات التقاضي الملكية الفكرية الضرائب التأمين العقارات الأموال العامة التوظيف التحكيم','company formation litigation intellectual property tax insurance real estate public funds employment arbitration',''],
-  ['/sectors','القطاعات','Sectors','أسواق المال الاندماج والاستحواذ التحكيم التجاري التطوير العقاري الخدمات البنكية الرعاية الصحية التجزئة والمستهلك','capital markets mergers acquisitions commercial arbitration real estate banking financial healthcare retail consumer industries',''],
-  ['/our-professionals','خبراؤنا','Our Professionals','المحامين الفريق الشركاء','lawyers team partners attorneys',''],
-  ['/news-insights','أخبار ورؤى','News & Insights','المقالات الأخبار','articles news insights blog',''],
-  ['/offices','فروعنا','Offices','المكاتب القاهرة دبي الرياض تشنغدو عمان جنين بغداد مصر الامارات السعودية الصين الاردن فلسطين العراق','branches cairo dubai riyadh chengdu amman jenin baghdad egypt uae saudi china jordan palestine iraq contact',''],
-  ['/corporate','أعمال الشركات','Corporate','حوكمة عقود شركات','corporate governance contracts',''],
-  ['/establishing-companies','تأسيس الشركات','Establishing Companies','تأسيس شركة محاكي خطة التأسيس سجل تجاري','company formation simulator incorporation',''],
-  ['/business-registration','تسجيل الأعمال','Business Registration','المستثمر الأجنبي فعالية تسجيل','foreign investor event registration',''],
-  ['/join-us','انضم إلينا','Join Us','ابدأ رحلتك معنا وظائف','start your journey careers',''],
-  ['/careers','الوظائف','Careers','المحامين توظيف قدم سيرة ذاتية','jobs vacancies apply cv lawyers',''],
-  ['/internship','التدريب','Internship','المتدربين تدريب صيفي','interns training',''],
-  ['/protocol','بروتوكولات التعاون','Protocol','العلاقات العامة شراكات','cooperation partnerships public relations',''],
-  ['/subscriptions','الاشتراكات','Subscriptions','القائمة البريدية النشرة البريدية اشترك','newsletter mailing list subscribe',''],
-  ['/privacy-policy','سياسة الخصوصية','Privacy Policy','خصوصية بيانات','privacy data',''],
-  ['/cookies','سياسة ملفات تعريف الارتباط','Cookies Policy','الكوكيز ملفات تعريف الارتباط','cookies',''],
-  ['/payment','حجز استشارة','Book a Consultation','الدفع حجز موعد استشارة','payment booking checkout',''],
-  ['/login','تسجيل الدخول','Login','دخول حساب','sign in account',''],
-  ['/signup','إنشاء حساب','Sign Up','تسجيل حساب جديد','register create account',''],
-  ['/password-reset','استعادة كلمة المرور','Reset Password','نسيت كلمة المرور','forgot password recovery',''],
-  ['/post/b-ready-2026','مشروع جاهزية الأعمال B-READY 2026','B-READY 2026 Project','البنك الدولي جاهزية الأعمال','world bank b-ready',''],
-  ['/post/bank-lawyer','محامي متخصص في قضايا البنوك','Bank Lawyer','تعثر القروض الشيك بدون رصيد بنوك','bank loans bounced cheque','ar'],
-  ['/post/corporate-lawyer-egypt','أفضل محامي شركات في مصر','Corporate Lawyer in Egypt','محامي شركات رواد الأعمال','corporate lawyer entrepreneurs','ar'],
-  ['/post/establishing-a-company-in-saudi-arabia','تأسيس شركة في السعودية','Establishing a Company in Saudi Arabia','السعودية تأسيس','saudi arabia formation','ar'],
-  ['/post/establishing-a-company-in-the-united-emirates','تأسيس شركة في الإمارات','Establishing a Company in the UAE','الامارات دبي تأسيس','uae dubai formation','ar'],
-  ['/post/establishing-a-company','تأسيس شركة في مصر','Establishing a Company in Egypt','تأسيس مصر','egypt formation','ar'],
-  ['/post/establishment-of-a-limited-liability-company','تأسيس شركة ذات مسؤولية محدودة','Limited Liability Company','مسؤولية محدودة','llc limited liability','ar'],
-  ['/post/financial-lawyer','محامي مالي','Financial Lawyer','تعويضات أموال عامة','compensation public funds','ar'],
-  ['/post/foreign-marriage-lawyer','توثيق زواج الأجانب في مصر','Foreign Marriage Lawyer','زواج الاجانب توثيق','foreign marriage documentation','ar'],
-  ['/post/incorporation-of-a-joint-stock-company','تأسيس شركة مساهمة','Joint Stock Company','شركة مساهمة','joint stock incorporation','ar'],
-  ['/post/incorporation-of-a-sole-proprietorship','تأسيس شركة فردية','Sole Proprietorship','منشأة فردية شركة فردية','sole proprietorship','ar'],
-  ['/post/intellectual-property-protection','حماية الملكية الفكرية','Intellectual Property Protection','ملكية فكرية حماية','intellectual property','ar'],
-  ['/post/international-arbitration-lawyer','محامي تحكيم دولي','International Arbitration Lawyer','تحكيم تجاري دولي','international arbitration','ar'],
-  ['/post/lawyer-in-egypt','محامي في مصر','Lawyer in Egypt','افضل المحامين مصر','best lawyers egypt','ar'],
-  ['/post/legal-consultant','مستشار قانوني','Legal Consultant','استشارات قانونية مستشار','legal consultant advice','ar'],
-  ['/post/trademark-registration','تسجيل العلامة التجارية','Trademark Registration','علامة تجارية تسجيل','trademark brand','ar'],
-  ['/post/arbitration-lawyer-in-egypt','محامي تحكيم في مصر','Arbitration Lawyer in Egypt','تحكيم','arbitration','en'],
-  ['/post/commercial-lawyer','محامي تجاري','Commercial Lawyer in Egypt','تجاري معاملات منازعات','commercial transactions disputes compliance','en'],
-  ['/post/corporate-lawyer','محامي شركات','Corporate Lawyer in Egypt','شركات دورة حياة الشركة','corporate lifecycle','en'],
-  ['/post/international-lawyer-in-egypt','محامي دولي في مصر','International Lawyer in Egypt','مغتربين شركات أجنبية','expats foreign companies','en'],
-  ['/post/lawyers-in-egypt','محامي في مصر','Lawyer in Egypt','اختيار محامي توكيل','find choose hire lawyer','en'],
-  ['/post/mergers-and-acquisition','الاندماج والاستحواذ','Mergers & Acquisitions','اندماج استحواذ','mergers acquisitions m&a','en'],
-  ['/post/tcmg-settlement-misr-travel-sld','تسوية مصر للسياحة وSLD','Misr Travel & SLD Settlement','تسوية نزاع مصر للسياحة','settlement dispute misr travel','en']
- ];
- function norm(s){return (s||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
  function closeOverlay(){
   var menu=document.getElementById('tcmgMobileMenu');
   if(!menu||!menu.classList.contains('open')) return;
@@ -78,26 +28,107 @@
   document.documentElement.classList.remove('tcmg-scroll-lock');
  }
  function results(input){
-  var box=input.closest('.tcmg-search')||input.closest('.Nav_search__rpVWQ')||input.parentElement; if(!box) return null;
-  var ul=box.querySelector('.tcmg-search-results');
-  if(!ul){ul=document.createElement('ul');ul.className='tcmg-search-results';ul.hidden=true;box.appendChild(ul);}
+  var ul=document.querySelector('.tcmg-search-results');
+  if(!ul){ul=document.createElement('ul');ul.className='tcmg-search-results';ul.hidden=true;document.body.appendChild(ul);}
+  var r=input.getBoundingClientRect();
+  ul.style.top=(r.bottom+8)+'px';ul.style.left=r.left+'px';ul.style.width=r.width+'px';
+  ul.style.direction=document.documentElement.dir||'rtl';
   return ul;
  }
- function search(input){
-  var ul=results(input); if(!ul) return [];
-  var q=norm(input.value);
-  if(!q){ul.hidden=true;ul.innerHTML='';return [];}
-  var words=q.split(/\s+/);
-  var hits=PAGES.filter(function(p){
-    if(p[5]&&p[5]!==(EN?'en':'ar')) return false;
-    var hay=norm(p[1]+' '+p[2]+' '+(p[3]||'')+' '+(p[4]||''));
-    return words.every(function(w){return hay.indexOf(w)>-1;});
-  }).slice(0,8);
-  ul.innerHTML=hits.length?hits.map(function(p){
-    return '<li><a href="'+P+(p[0]==='/'?'':p[0])+'">'+(EN?p[2]:p[1])+'</a></li>';
-  }).join(''):'<li class="none">'+(EN?'No results found':'لا توجد نتائج')+'</li>';
-  ul.hidden=false;
-  return hits;
+ var searchTimer=null,searchSeq=0;
+ /* قفل البحث وفتحه تاني يبدأ فاضي: نمسح الكلام والنتائج من كل
+    الخانات (توب بار + هامبورجر ديسكتوب وموبايل) ونلغي أي طلب
+    بحث لسه جاي عشان ما يرجّعش نتائج قديمة بعد المسح. */
+ function clearSearchState(){
+  searchSeq++; clearTimeout(searchTimer);
+  document.querySelectorAll('.tcmg-search input,#menu-search,#menu-search-mob').forEach(function(i){i.value='';});
+  document.querySelectorAll('.tcmg-search-results').forEach(function(u){u.hidden=true;u.innerHTML='';});
+ }
+ window.tcmgSearchClear=clearSearchState;
+ /* أي قفل أو فتح لخانة البحث (عدسة، X، ضغطة بره، قفل الهامبورجر،
+    إخفاء بحث الموبايل) يمسح الحالة، فإعادة الفتح تبقى فاضية دايمًا. */
+ var wasBarOpen=document.body.classList.contains('tcmg-bar-searchopen');
+ new MutationObserver(function(){
+  var now=document.body.classList.contains('tcmg-bar-searchopen');
+  if(now!==wasBarOpen){wasBarOpen=now;clearSearchState();}
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
+ var menuEl=document.getElementById('tcmgMobileMenu');
+ if(menuEl){
+  var wasMenuOpen=menuEl.classList.contains('open');
+  new MutationObserver(function(){
+   var now=menuEl.classList.contains('open');
+   if(now!==wasMenuOpen){wasMenuOpen=now;clearSearchState();}
+  }).observe(menuEl,{attributes:true,attributeFilter:['class']});
+  var mobWrap=menuEl.querySelector('.tcmg-mob-searchwrap');
+  if(mobWrap) new MutationObserver(clearSearchState)
+   .observe(mobWrap,{attributes:true,attributeFilter:['hidden']});
+ }
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ /* البحث زي الأصلي: النتائج لستة جوه الهيدر نفسه، اللينك ما بيتغيرش
+    ومفيش صفحة نتائج، ولو مفيش نتائج الخانة بتقفل من غير أي رسالة.
+    فهرس محلي للصفحات بيظهر فورًا، ونتائج السيرفر (مقالات/محامين)
+    بتندمج فوقه — فالبحث شغال حتى لو الـendpoint وقع أو الكاش قديم. */
+ var LOCAL=EN?[
+  ['About Us','/about-us','firm history since 1986'],['Legal Services','/legal-services','services'],
+  ['Practices','/practices','arbitration litigation contracts mergers acquisitions'],
+  ['Sectors','/sectors','banking real estate energy technology'],
+  ['Our Professionals','/our-professionals','lawyers team experts attorneys'],
+  ['Offices','/offices','branches locations address'],['Dubai — Offices','/offices#dubai','Dubai UAE branch'],['Riyadh — Offices','/offices#riyadh','Riyadh Saudi branch'],['Cairo — Offices','/offices#cairo','Cairo Egypt branch'],['Amman — Offices','/offices#amman','Amman Jordan branch'],['Jenin — Offices','/offices#jenin','Jenin Palestine branch'],['Chengdu — Offices','/offices#chengdu','Chengdu China branch'],['Baghdad — Offices','/offices#baghdad','Baghdad Iraq branch'],
+  ['Articles','/news-insights','news insights blog'],['Legal Advice','/legal-advice','consultation booking lawyer price appointment'],
+  ['Ask a Lawyer','/ask-a-lawyer','question legal advice'],['Establishing Companies','/establishing-companies','company formation setup registration business'],
+  ['Power of Attorney','/power-of-attorney','poa authorization agent'],['Corporate','/corporate','companies contracts governance'],
+  ['Careers','/careers','jobs vacancies hiring'],['Internship','/internship','training students'],
+  ['Join Us','/join-us','careers internship protocol'],['Protocol','/protocol','public relations'],
+  ['Business Registration','/business-registration','company formation register']
+ ]:[
+  ['من نحن','/about-us','المكتب تاريخ 1986'],['الخدمات القانونية','/legal-services','خدمات قانونية'],
+  ['الممارسات','/practices','تحكيم تقاضي عقود اندماج استحواذ قضايا'],
+  ['القطاعات','/sectors','بنوك عقارات طاقة تكنولوجيا'],
+  ['خبراؤنا','/our-professionals','محامين محامون فريق خبراء محامي'],
+  ['فروعنا','/offices','فروع عناوين مكاتب'],['دبي — فروعنا','/offices#dubai','دبي دبى الإمارات فرع'],['الرياض — فروعنا','/offices#riyadh','الرياض السعودية فرع'],['القاهرة — فروعنا','/offices#cairo','القاهرة مصر فرع'],['عمّان — فروعنا','/offices#amman','عمّان عمان الأردن فرع'],['جنين — فروعنا','/offices#jenin','جنين فلسطين فرع'],['تشنغدو — فروعنا','/offices#chengdu','تشنغدو الصين فرع'],['بغداد — فروعنا','/offices#baghdad','بغداد العراق فرع'],
+  ['المقالات','/news-insights','مقالات أخبار'],['الاستشارات القانونية','/legal-advice','استشارة حجز محامي أسعار موعد'],
+  ['اسأل محامي','/ask-a-lawyer','سؤال استشارة محامي'],['تأسيس الشركات','/establishing-companies','تأسيس شركة شركات تسجيل السعودية الإمارات مصر'],
+  ['توكيل محامي','/power-of-attorney','توكيل وكالة تفويض محامي'],['أعمال الشركات','/corporate','شركات عقود حوكمة أعمال'],
+  ['الوظائف','/careers','وظائف توظيف شغل'],['التدريب','/internship','تدريب طلاب متدربين'],
+  ['انضم إلينا','/join-us','وظائف تدريب علاقات عامة'],['العلاقات العامة','/protocol','بروتوكول علاقات'],
+  ['تسجيل الأعمال','/business-registration','تأسيس شركة تسجيل أعمال']
+ ];
+ function norm(s){return String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');}
+ function localHits(q){
+  var toks=norm(q).split(/\s+/).filter(Boolean);
+  return LOCAL.filter(function(p){
+   var hay=norm(p[0]+' '+p[2]);
+   return toks.some(function(t){return hay.indexOf(t)>-1;});
+  }).map(function(p){return {title:p[0],url:P+p[1],type:EN?'Page':'صفحة'};});
+ }
+ function show(ul,hits){
+  ul.innerHTML=hits.slice(0,8).map(function(r){
+    return '<li><a href="'+esc(r.url)+'"><span style="color:#c9a45c;font-size:12px">'+esc(r.type)+'</span><br>'+esc(r.title)+'</a></li>';
+  }).join('');
+  ul.hidden=!hits.length;
+ }
+ function search(input,immediate){
+  var ul=results(input); if(!ul) return;
+  var q=input.value.trim();
+  clearTimeout(searchTimer);
+  if(q.length<2){ul.hidden=true;ul.innerHTML='';return;}
+  var local=localHits(q);
+  show(ul,local);
+  var seq=++searchSeq;
+  var run=function(){
+   fetch(P+'/site-search?format=json&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
+    .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+     if(seq!==searchSeq) return; /* اتقفل/اتمسح أثناء الطلب */
+     var hits=(d&&d.results)||[];
+     var seen={},merged=[];
+     hits.concat(local).forEach(function(h){if(!seen[h.url]){seen[h.url]=1;merged.push(h);}});
+     if(!merged.length){ul.hidden=true;ul.innerHTML='';
+       if(immediate){if(window.tcmgSearchClose)window.tcmgSearchClose();input.blur();closeOverlay();}
+       return;}
+     show(ul,merged);
+    }).catch(function(){ /* النتائج المحلية معروضة أصلًا */ });
+  };
+  if(immediate) run(); else searchTimer=setTimeout(run,250);
  }
  document.addEventListener('input',function(e){
   if(e.target.matches&&e.target.matches('.tcmg-search input,#menu-search,#menu-search-mob')) search(e.target);
@@ -105,9 +136,8 @@
  document.addEventListener('keydown',function(e){
   var input=e.target;
   if(input.matches&&input.matches('.tcmg-search input,#menu-search,#menu-search-mob')){
-   if(e.key==='Enter'){e.preventDefault();var hits=search(input);
-     if(hits.length) location.href=P+(hits[0][0]==='/'?'':hits[0][0]);}
-   if(e.key==='Escape'){var ul=results(input);if(ul)ul.hidden=true;
+   if(e.key==='Enter'){e.preventDefault();search(input,true);}
+   if(e.key==='Escape'){clearSearchState();
      if(window.tcmgSearchClose)window.tcmgSearchClose();input.blur();closeOverlay();}
    return;
   }
@@ -116,13 +146,41 @@
      if(!l.id) l.remove(); else l.hidden=true;});
    var sb=document.querySelector('.sselect-list'); if(sb) sb.hidden=true;
    document.querySelectorAll('.tcmg-multi-options').forEach(function(l){l.hidden=true;});
+   clearSearchState();
    if(window.tcmgSearchClose)window.tcmgSearchClose();
    closeOverlay();
   }
  });
+ function closeSearchFully(){
+  clearSearchState();
+  document.querySelectorAll('.tcmg-search input,#menu-search,#menu-search-mob').forEach(function(i){i.blur();});
+  if(window.tcmgSearchClose)window.tcmgSearchClose();
+  closeOverlay();
+ }
+ document.addEventListener('tcmg:page',closeSearchFully);
  document.addEventListener('click',function(e){
-  if(!e.target.closest||!e.target.closest('.tcmg-search,.Nav_search__rpVWQ')){
-   document.querySelectorAll('.tcmg-search-results').forEach(function(u){u.hidden=true;});
+  var hit=e.target.closest?e.target.closest('.tcmg-search-results a'):null;
+  if(hit){
+   var href=hit.getAttribute('href')||'';
+   closeSearchFully();
+   /* نفس الصفحة + مرسى: قفزة فورية للحتة المقصودة من غير سحب */
+   var hashAt=href.indexOf('#');
+   if(hashAt>-1){
+    var path=href.slice(0,hashAt)||location.pathname;
+    var here=location.pathname.replace(/\/+$/,'')||'/';
+    if((path.replace(/\/+$/,'')||'/')===here){
+     var target=document.getElementById(decodeURIComponent(href.slice(hashAt+1)));
+     if(target){e.preventDefault();
+       try{history.pushState({tcmgNav:1,url:href,scroll:window.scrollY},'',href);}catch(_){}
+       target.scrollIntoView({block:'start',behavior:'auto'});
+       document.dispatchEvent(new CustomEvent('tcmg:anchor',{detail:{hash:href.slice(hashAt)}}));
+       return;}
+    }
+   }
+   return;
+  }
+  if(!e.target.closest||!e.target.closest('.tcmg-search,.Nav_search__rpVWQ,.tcmg-search-results,#menu-search,#menu-search-mob')){
+   clearSearchState();
   }
   // copy-link buttons in article share rows
   var btn=e.target.closest?e.target.closest('button'):null;

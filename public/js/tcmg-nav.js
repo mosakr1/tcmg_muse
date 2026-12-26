@@ -221,6 +221,7 @@
       var inserted = null;
       if (mode === 'main') {
         pageState[prevKey] = { mode: 'main', main: curMain, scroll: prevScroll, title: prevTitle };
+        jumpTo(opts.scroll || 0);
         inserted = document.importNode(newMain, true);
         curMain.parentNode.replaceChild(inserted, curMain);
       } else {
@@ -253,13 +254,108 @@
       try { hash = new URL(url).hash; } catch (e) {}
       if (hash && hash.length > 1) {
         var target = document.getElementById(decodeURIComponent(hash.slice(1)));
-        if (target) { try { target.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { target.scrollIntoView(); } }
+        if (target) {
+          if (target.style && target.style.display === 'none') target.style.display = '';
+          try { target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+          catch (e) { try { target.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (_) { target.scrollIntoView(); } }
+        }
       }
       try { document.dispatchEvent(new Event('DOMContentLoaded')); } catch (e) {}
       try { document.dispatchEvent(new CustomEvent('tcmg:page', { detail: { url: url } })); } catch (e) {}
+      if (!hash) jumpTo(opts.scroll || 0);
       if (opts.focus !== false && mode === 'main') {
         var field = inserted.querySelector('input:not([type="hidden"]), textarea, select');
         if (field) { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
+      }
+    });
+  }
+
+
+  /* ---- route progress bar, exactly as the original (Next.js) site ----
+     Reference CSS: .Nav_nav__o8sSc .route-progress{top:0;height:2px;width:100%;
+     background:#fff;box-shadow:0 0 8px hsla(0,0%,100%,.6);transform-origin:left;
+     transform:scaleX(0);opacity:0} [dir=rtl] origin right;
+     .loading{opacity:1;transform:scaleX(.8);transition:transform 8s
+     cubic-bezier(.1,.8,.2,1),opacity .2s}
+     .done{opacity:0;transform:scaleX(1);transition:transform .25s ease-out,
+     opacity .3s .2s}  Content itself swaps with no fade/slide in the original,
+     the bar/footer persist, scroll jumps to top, back restores scroll. */
+  var progressEl = null, progressTimer = 0;
+  function progressBar() {
+    var nav = document.querySelector(REF_NAV);
+    if (!nav) return null;
+    if (progressEl && progressEl.parentNode === nav) return progressEl;
+    progressEl = nav.querySelector('.route-progress');
+    if (!progressEl) {
+      progressEl = document.createElement('span');
+      progressEl.className = 'route-progress';
+      progressEl.setAttribute('aria-hidden', 'true');
+      nav.appendChild(progressEl);
+    }
+    var rtl = (nav.getAttribute('dir') || document.documentElement.getAttribute('dir') || '') === 'rtl';
+    progressEl.style.cssText = 'position:absolute;top:0;left:0;height:2px;width:100%;background:#fff;' +
+      'box-shadow:0 0 8px hsla(0,0%,100%,.6);pointer-events:none;z-index:60;' +
+      'transform-origin:' + (rtl ? 'right' : 'left') + ';transform:scaleX(0);opacity:0;';
+    if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+    return progressEl;
+  }
+  function progressStart() {
+    var el = progressBar(); if (!el) return;
+    clearTimeout(progressTimer);
+    el.classList.remove('done');
+    el.style.transition = 'none'; el.style.transform = 'scaleX(0)'; el.style.opacity = '0';
+    void el.offsetWidth;
+    el.classList.add('loading');
+    el.style.transition = 'transform 8s cubic-bezier(.1,.8,.2,1),opacity .2s';
+    el.style.opacity = '1'; el.style.transform = 'scaleX(.8)';
+  }
+  function progressDone() {
+    var el = progressBar(); if (!el) return;
+    el.classList.remove('loading'); el.classList.add('done');
+    el.style.transition = 'transform .25s ease-out,opacity .3s .2s';
+    el.style.transform = 'scaleX(1)'; el.style.opacity = '0';
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(function () {
+      el.classList.remove('done');
+      el.style.transition = 'none'; el.style.transform = 'scaleX(0)';
+    }, 600);
+  }
+
+  /* Next.js prefetches a page when its link is seen/hovered, so the swap is
+     instant on click. Same here for the static public pages: fetch the HTML
+     once, reuse it on click, drop it after use or after 30s. */
+  var prefetchCache = {}, prefetchActive = 0, prefetchQueue = [];
+  function prefetch(url) {
+    var k = key(url);
+    if (!k || k === here() || prefetchCache[k]) return;
+    if (prefetchActive >= 2) { prefetchQueue.push(url); return; }
+    prefetchActive++;
+    prefetchCache[k] = fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .catch(function () { delete prefetchCache[k]; return null; })
+      .then(function (html) {
+        prefetchActive--;
+        var next = prefetchQueue.shift();
+        if (next) prefetch(next);
+        return html;
+      });
+    setTimeout(function () { delete prefetchCache[k]; }, 30000);
+  }
+  function prefetchLinks() {
+    var seen = {};
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      var u = internalTarget(a);
+      if (!u || seen[key(u.href)]) return;
+      seen[key(u.href)] = 1;
+      var warm = function () { prefetch(u.href); };
+      a.addEventListener('mouseenter', warm, { once: true });
+      a.addEventListener('touchstart', warm, { once: true, passive: true });
+      a.addEventListener('focus', warm, { once: true });
+      if ('IntersectionObserver' in window && !a.__tcmgPrefetchObserved && a.closest(REF_NAV)) {
+        a.__tcmgPrefetchObserved = true;
+        new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (en) { if (en.isIntersecting) { obs.disconnect(); warm(); } });
+        }, { rootMargin: '200px' }).observe(a);
       }
     });
   }
@@ -268,15 +364,20 @@
     if (busy) return;
     busy = true;
     var abs = new URL(url, location.href).href;
-    fetch(abs, {
+    progressStart();
+    var cached = prefetchCache[key(abs)];
+    delete prefetchCache[key(abs)];
+    (cached || fetch(abs, {
       credentials: 'same-origin',
       redirect: 'follow',
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
-    }).then(function (html) {
+    })).then(function (html) {
+      if (!html) throw new Error('empty');
       swap(html, abs, opts || {});
+      progressDone();
     }).catch(function () {
       window.location.href = abs;   // never leave him on a dead page
     }).then(function () { busy = false; });
@@ -322,13 +423,24 @@
      الشاشة تتسحب من تحت لفوق) */
   function jumpTo(y) {
     var d = document.documentElement;
+    var top = typeof y === 'number' ? y : 0;
     var prevHtml = d.style.scrollBehavior;
     var prevBody = document.body ? document.body.style.scrollBehavior : '';
     d.style.scrollBehavior = 'auto';
     if (document.body) document.body.style.scrollBehavior = 'auto';
-    try { window.scrollTo(0, typeof y === 'number' ? y : 0); } catch (e) {}
-    d.style.scrollBehavior = prevHtml;
-    if (document.body) document.body.style.scrollBehavior = prevBody;
+    /* behavior:'instant' + direct scrollTop: restoring scroll-behavior in
+       the same frame let the CSS smooth value animate the jump (the page
+       visibly slid from the old scroll position to the top). Keep 'auto'
+       until after the next paint, then restore smooth for in-page anchors. */
+    try { window.scrollTo({ left: 0, top: top, behavior: 'instant' }); } catch (e) { window.scrollTo(0, top); }
+    d.scrollTop = top;
+    if (document.body) document.body.scrollTop = top;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        d.style.scrollBehavior = prevHtml;
+        if (document.body) document.body.style.scrollBehavior = prevBody;
+      });
+    });
   }
 
   /* pages this site owns; anything else (the dashboard, the app) keeps a normal navigation */
@@ -376,7 +488,13 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var u = internalTarget(a);
-    if (!u) return;
+    if (!u) {
+      try {
+        var fu = new URL(a.getAttribute('href'), location.href);
+        if (fu.origin === location.origin && fu.pathname !== location.pathname) progressStart();
+      } catch (err) {}
+      return;
+    }
     if (key(u.href) === here()) {             // already there: just close the drawer
       e.preventDefault(); closeDrawer(); return;
     }
@@ -398,21 +516,25 @@
       if (stEn !== curEn) { window.location.href = st.url; return; }
     } catch (err) {}
     var k = key(st.url);
-    if (pageState[k]) { restore(k, typeof st.scroll === 'number' ? st.scroll : pageState[k].scroll); return; }
+    if (pageState[k]) { progressStart(); restore(k, typeof st.scroll === 'number' ? st.scroll : pageState[k].scroll); progressDone(); return; }
     load(st.url, { push: false, scroll: st.scroll || 0, focus: false });
   });
 
   /* ---- the white underline under the top bar (every public page) ----
-     The bar lives outside <main>, so it survives a swap and can carry the previous
-     page's aria-current. Every pass therefore clears the old mark and rebuilds it
-     from the current path; a page that matches no item (the home page) gets no mark
-     and no underline at all. */
+     The bar lives outside <main>, so it survives an instant swap. Every pass
+     therefore recomputes the mark from the CURRENT path at call time. The old
+     version captured the path once in a closure and bound the listeners
+     (mouseleave / resize / observers / timers) to that first closure, so after
+     navigating inside the site those listeners kept pulling the underline back
+     under the page the site was first opened on until a refresh. Listeners are
+     now bound once but always call the latest sync, and sync reads
+     location.pathname fresh, so no stale page can ever win. */
   function navUnderline() {
     var refBar = document.querySelector('nav.Nav_nav__o8sSc');
     var menu = refBar ? refBar.querySelector('.Nav_menu__wS9Y3') : null;
     var host = menu || document.querySelector('.navlinks');
     if (!host) return;
-    var ind = menu ? menu.querySelector('.Nav_indicator__lIdmm') : null;
+    var ind = menu ? menu.querySelector('.Nav_indicator__lIdmm') : host.querySelector('.tcmg-nav-underline');
     if (!ind) {
       ind = document.createElement('span');
       ind.className = 'tcmg-nav-underline';
@@ -423,29 +545,37 @@
         'width .35s cubic-bezier(.22,1,.36,1),opacity .25s;';
       host.appendChild(ind);
     }
-    var here = location.pathname.replace(/\/+$/, '') || '/';
+    function currentPath() { return location.pathname.replace(/\/+$/, '') || '/'; }
     function links() { return Array.prototype.slice.call(host.querySelectorAll('a')); }
-    function place(a) {
+    function place(a, instant) {
       var hr = host.getBoundingClientRect(), r = a.getBoundingClientRect();
+      if (!hr.width || !r.width) { ind.style.opacity = '0'; return; }
+      if (instant) ind.style.transition = 'none';
       ind.style.transform = 'translateX(' + (r.left - hr.left) + 'px)';
       ind.style.width = r.width + 'px';
       if (!menu) ind.style.top = (r.bottom - hr.top + 8) + 'px';
       ind.style.opacity = '1';
+      if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
     }
-    function sync() {
+    function sync(instant) {
+      var here = currentPath();
       var items = links();
       items.forEach(function (a) {
         a.classList.remove('Nav_active__efpfw');
         if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current');
       });
+      /* an article belongs to the articles section; home (ar/en) gets no mark */
+      var target = here;
+      if (/^\/post\//.test(here)) target = '/news-insights';
+      else if (/^\/en\/post\//.test(here)) target = '/en/news-insights';
       var match = null;
-      if (here !== '/') {
+      if (here !== '/' && here !== '/en') {
         items.forEach(function (a) {
           if (match) return;
           var h = a.getAttribute('href') || '';
           if (!h || h.charAt(0) === '#' || h.indexOf('#') > -1) return;
           var u; try { u = new URL(h, location.href); } catch (e) { return; }
-          if ((u.pathname.replace(/\/+$/, '') || '/') === here) {
+          if ((u.pathname.replace(/\/+$/, '') || '/') === target) {
             a.classList.add('Nav_active__efpfw');
             a.setAttribute('aria-current', 'page');
             match = a;
@@ -453,34 +583,51 @@
         });
       }
       if (document.body.classList.contains('tcmg-bar-searchopen')) { ind.style.opacity = '0'; return; }
-      if (match) place(match); else ind.style.opacity = '0';
+      if (match) place(match, instant); else ind.style.opacity = '0';
     }
+    /* listeners bound once per host, but they must never capture a page:
+       they call whatever sync is current, and sync reads the live path */
+    host.__tcmgUnderlineSync = sync;
     if (!host.__tcmgUnderline) {
       host.__tcmgUnderline = true;
+      var run = function (instant) { if (host.__tcmgUnderlineSync) host.__tcmgUnderlineSync(instant); };
+      var raf = 0;
+      var runSoon = function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame(function () { raf = 0; run(true); });
+      };
       /* mousemove, not mouseover: a pointer that happens to rest over a bar item after a
          load or a back navigation must not pull the underline off the current page */
       host.addEventListener('mousemove', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a') : null;
-        if (a && host.contains(a) && !document.body.classList.contains('tcmg-bar-searchopen')) place(a);
+        if (a && host.contains(a) && !document.body.classList.contains('tcmg-bar-searchopen')) place(a, false);
       });
-      host.addEventListener('mouseleave', function () { sync(); });
-      window.addEventListener('resize', sync);
+      host.addEventListener('mouseleave', function () { run(false); });
+      window.addEventListener('resize', runSoon);
+      window.addEventListener('orientationchange', runSoon);
       if (menu) {
-        new MutationObserver(function () { sync(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        var lastSearch = document.body.classList.contains('tcmg-bar-searchopen');
+        new MutationObserver(function () {
+          var now = document.body.classList.contains('tcmg-bar-searchopen');
+          if (now !== lastSearch) { lastSearch = now; run(true); }
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
-      /* the bar's geometry is not final when the swap lands: the webfont and the logo
+      /* the bar's geometry is not final at first paint: the webfont and the logo
          still shift the items, so re-place once those have settled */
-      window.addEventListener('load', sync, { once: true });
+      window.addEventListener('load', function () { run(true); }, { once: true });
       if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-        document.fonts.ready.then(function () { try { sync(); } catch (e) {} });
+        document.fonts.ready.then(function () { try { run(true); } catch (e) {} });
       }
       if ('ResizeObserver' in window) {
-        try { new ResizeObserver(function () { sync(); }).observe(host); } catch (e) {}
+        try { new ResizeObserver(runSoon).observe(host); } catch (e) {}
       }
     }
-    sync();
-    window.setTimeout(sync, 260);
-    window.setTimeout(sync, 1200);
+    /* place instantly on (re)entry so the line never slides in from the
+       previous page's word or from the markup's placeholder position */
+    sync(true);
+    window.requestAnimationFrame(function () { sync(true); });
+    window.setTimeout(function () { if (host.__tcmgUnderlineSync) host.__tcmgUnderlineSync(true); }, 260);
+    window.setTimeout(function () { if (host.__tcmgUnderlineSync) host.__tcmgUnderlineSync(true); }, 1200);
   }
 
   /* ---- the drawer marks the page you are on ---- */
@@ -561,6 +708,8 @@
   }
 
   function initChrome() {
+    try { progressBar(); } catch (e) {}
+    try { prefetchLinks(); } catch (e) {}
     try { navUnderline(); } catch (e) {}
     try { drawerActive(); } catch (e) {}
     try { updateLangSwitcher(); } catch (e) {}
